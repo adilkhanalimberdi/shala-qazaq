@@ -1,0 +1,10 @@
+# Use only when ports 80/443 on the server are free:
+#   docker compose -f docker-compose.yml -f docker-compose.edge.yml up -d
+services:
+  web:
+    environment:
+      SITE_ADDRESS: survey.alimberdi.tech
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
