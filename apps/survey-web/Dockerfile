@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build context: repository root (needs infra/Caddyfile).
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /web
 COPY apps/survey-web/package.json apps/survey-web/package-lock.json apps/survey-web/.npmrc ./
 RUN npm ci
