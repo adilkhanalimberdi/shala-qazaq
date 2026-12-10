@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+.git
+data
+docs
+.claude
+.env
+.env.*
+infra/.env*
+**/*.pem
+**/*.key

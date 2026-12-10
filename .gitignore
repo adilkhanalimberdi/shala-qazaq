@@ -1,0 +1,40 @@
+# Secrets. `neon init` writes credentials to .env.
+.env
+.env.*
+!.env.example
+!**/.env.*.example
+!**/.env.example
+infra/.env.api
+infra/.env.backup
+*.pem
+*.key
+
+# Agent / tool local state (may hold keys or personal settings)
+.mcp.json
+.claude/settings.local.json
+
+# Data never goes into git: it is people's real messages.
+data/
+*.dump
+*.jsonl
+*.csv
+!db/prompts.csv
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

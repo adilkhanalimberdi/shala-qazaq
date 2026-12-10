@@ -1,0 +1,62 @@
+# Default mode: the server's existing reverse proxy terminates TLS for
+# survey.alimberdi.tech and forwards to 127.0.0.1:8081.
+# If nothing else uses ports 80/443 on the server, add docker-compose.edge.yml
+# and Caddy gets certificates itself.
+name: survey
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  api:
+    <<: *hardening
+    build:
+      context: ../apps/survey-api
+    image: ${API_IMAGE:-survey-api:local}
+    env_file: .env.api
+    environment:
+      SURVEY_TRUST_PROXY: "1"
+      SURVEY_SPOOL_DIR: /spool
+    volumes:
+      - api_spool:/spool
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 256m
+    pids_limit: 128
+    # No ports: reachable only from the web container.
+
+  web:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: apps/survey-web/Dockerfile
+    image: ${WEB_IMAGE:-survey-web:local}
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:8080}
+    ports:
+      - "${WEB_BIND:-127.0.0.1:8081}:8080"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 128m
+    pids_limit: 128
+
+volumes:
+  api_spool:
+  caddy_data:
+  caddy_config:
