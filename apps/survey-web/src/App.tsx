@@ -6,7 +6,6 @@ import { Turnstile } from "./Turnstile";
 type Layout = "yes" | "no" | "unsure";
 type Screen = "intro" | "task" | "done";
 const MAX_EXTRA = 5;
-const KZ_LETTERS = new Set("әғқңөұүһі");
 
 function initialLang(): Lang {
   try {
@@ -31,35 +30,6 @@ function errorText(t: Strings, code: string, minWords: number): string {
     default:
       return t.errors.generic;
   }
-}
-
-function Keycaps({ word, className = "" }: { word: string; className?: string }) {
-  return (
-    <span className={`keycaps ${className}`} aria-hidden="true">
-      {[...word].map((ch, i) => (
-        <span key={i} className={KZ_LETTERS.has(ch.toLowerCase()) ? "key key--kz" : "key"}>
-          {ch}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function HeroKeys() {
-  // калай → қалай: the one thing this whole project is about.
-  return (
-    <span className="keycaps hero-keys" aria-hidden="true">
-      <span className="key key--flip">
-        <span className="flip-from">к</span>
-        <span className="flip-to">қ</span>
-      </span>
-      {[..."алай"].map((ch, i) => (
-        <span key={i} className="key">
-          {ch}
-        </span>
-      ))}
-    </span>
-  );
 }
 
 export function App() {
@@ -87,13 +57,13 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t.title;
+    document.title = t.pageTitle;
     try {
       localStorage.setItem("survey.lang", lang);
     } catch {
       // storage unavailable
     }
-  }, [lang, t.title]);
+  }, [lang, t.pageTitle]);
 
   useEffect(() => {
     api.config().then(setConfig, () => setConfigError(true));
@@ -165,7 +135,6 @@ export function App() {
   return (
     <div className="page">
       <header className="topbar">
-        <span className="brand">SDU NLP</span>
         <div className="lang" role="group" aria-label="Тіл / Язык">
           {(["kk", "ru"] as const).map((l) => (
             <button
@@ -184,27 +153,25 @@ export function App() {
       <main className="main">
         {screen === "intro" && (
           <section className="intro">
-            <HeroKeys />
             <h1 className="title">{t.title}</h1>
             <p className="lead">{t.lead}</p>
 
-            <div className="data">
+            <div className="card">
               <h2 className="data__title">{t.dataTitle}</h2>
               <ul className="data__list">
                 {t.dataPoints.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                <span>{t.consent}</span>
+              </label>
             </div>
-
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>{t.consent}</span>
-            </label>
 
             <fieldset className="choice">
               <legend>{t.layoutQuestion}</legend>
@@ -274,7 +241,6 @@ export function App() {
 
         {screen === "done" && (
           <section className="done">
-            <Keycaps word="рақмет" />
             <h1 className="title" tabIndex={-1}>
               {t.doneTitle}
             </h1>
