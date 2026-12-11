@@ -78,11 +78,17 @@ def words(text: str) -> list[str]:
     return _WORD_RE.findall(text.lower())
 
 
+def distinct_words(text: str) -> int:
+    """Distinct words of 2+ letters. The visible minimum counts these, so
+    "а а а а а а а а а а" is one word, not ten."""
+    return len({w for w in words(text) if len(w) >= 2})
+
+
 def check_rules(text: str, kind: str) -> None:
     limits = LIMITS[kind]
     if len(text) > limits["max_chars"]:
         raise TextRuleError("too_long")
-    if len(words(text)) < limits["min_words"]:
+    if distinct_words(text) < limits["min_words"]:
         raise TextRuleError("too_short")
 
 

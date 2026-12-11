@@ -104,4 +104,6 @@ export function deviceId(): string {
 }
 
 const WORD_RE = /\p{L}+(?:[-'’]\p{L}+)*/gu;
-export const countWords = (text: string) => (text.match(WORD_RE) ?? []).length;
+// Counts distinct words of 2+ letters, same rule as the server ("а а а а" is one word).
+export const countWords = (text: string) =>
+  new Set((text.toLowerCase().match(WORD_RE) ?? []).filter((w) => [...w].length >= 2)).size;

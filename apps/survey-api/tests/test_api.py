@@ -123,7 +123,7 @@ async def test_visible_rules(client: httpx.AsyncClient) -> None:
 
 async def test_junk_is_accepted_silently_but_flagged(client: httpx.AsyncClient) -> None:
     auth, prompts = await start(client)
-    junk = "йцукенгшщз фывапролдж йцукенгшщз фывапролдж ячсмить йцукен фыва пролд жэ ячс"
+    junk = "йцукен фывапр олджэ ячсмит цукенг ывапро лджэяч смитьб кенгшщ вапрол джэячс"
     resp = await client.post("/api/responses", json=answer(prompts[0], junk), headers=auth)
     assert resp.json() == {"ok": True}
     status, flags, _ = latest_response()
