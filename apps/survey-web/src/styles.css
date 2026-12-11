@@ -320,6 +320,13 @@ body {
   padding: 10px 14px 12px;
 }
 
+.bubble--own {
+  margin-left: auto;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-radius: 16px 16px 4px 16px;
+}
+
 .bubble__from {
   font-size: 0.75rem;
   font-weight: 600;
@@ -368,20 +375,10 @@ body {
 .composer__bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 8px 8px 8px 16px;
   border-top: 1px solid var(--line);
-}
-
-.counter {
-  font-size: 0.875rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.counter.is-enough {
-  color: var(--accent);
 }
 
 .composer .primary {

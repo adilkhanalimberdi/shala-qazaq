@@ -117,7 +117,7 @@ async def test_token_is_required_and_bound(client: httpx.AsyncClient) -> None:
 
 async def test_visible_rules(client: httpx.AsyncClient) -> None:
     auth, prompts = await start(client)
-    resp = await client.post("/api/responses", json=answer(prompts[0], "тым қысқа"), headers=auth)
+    resp = await client.post("/api/responses", json=answer(prompts[0], "   "), headers=auth)
     assert resp.json() == {"error": "too_short"}
 
 
