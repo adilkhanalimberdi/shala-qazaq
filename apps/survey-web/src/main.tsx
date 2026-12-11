@@ -1,8 +1,6 @@
 import "@fontsource/onest/400.css";
 import "@fontsource/onest/500.css";
 import "@fontsource/onest/600.css";
-import "@fontsource/tektur/500.css";
-import "@fontsource/tektur/700.css";
 import "./styles.css";
 
 import { StrictMode } from "react";
