@@ -131,8 +131,12 @@ def ensure_backup_role(conn: psycopg.Connection, password: str) -> None:
         cur.execute(statement.format(sql.Identifier(BACKUP_ROLE), sql.Literal(password)))
         cur.execute("grant usage on schema survey to survey_backup")
         cur.execute("grant select on all tables in schema survey to survey_backup")
+        cur.execute("grant select on all sequences in schema survey to survey_backup")
         cur.execute(
             "alter default privileges in schema survey grant select on tables to survey_backup"
+        )
+        cur.execute(
+            "alter default privileges in schema survey grant select on sequences to survey_backup"
         )
     conn.commit()
 

@@ -1,0 +1,9 @@
+[Unit]
+Description=shala-qazaq survey DB backup (pg_dump -> age -> B2)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/home/ubuntu/backups/shala-qazaq-backup.sh

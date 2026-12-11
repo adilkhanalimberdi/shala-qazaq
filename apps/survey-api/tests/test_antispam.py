@@ -76,3 +76,10 @@ def test_latin_and_same_as_target_are_info_only() -> None:
         target="Қалайсың? Ертең сабаққа барасың ба?",
     )
     assert "same_as_target" in same.flags and same.status == "ok"
+
+
+def test_repeated_letters_pass_rules_but_are_flagged() -> None:
+    junk = "а а а а а а а а а а"
+    check_rules(junk, "explain")  # accepted, cleaned up later
+    assert "low_diversity" in run(junk).flags
+    assert run(junk).status == "suspect"
