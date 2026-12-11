@@ -11,7 +11,7 @@ export interface Prompt {
 export interface Config {
   turnstile_site_key: string;
   consent_version: string;
-  limits: Record<Kind, { min_words: number; max_chars: number }>;
+  limits: Record<Kind, { max_chars: number }>;
 }
 
 export class ApiError extends Error {
@@ -103,5 +103,3 @@ export function deviceId(): string {
   }
 }
 
-const WORD_RE = /\p{L}+(?:[-'’]\p{L}+)*/gu;
-export const countWords = (text: string) => (text.match(WORD_RE) ?? []).length;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, countWords, deviceId, type Config, type Kind, type Prompt } from "./api";
+import { api, ApiError, deviceId, type Config, type Kind, type Prompt } from "./api";
 import { strings, type Lang, type Strings } from "./i18n";
 import { Turnstile } from "./Turnstile";
 
@@ -17,10 +17,10 @@ function initialLang(): Lang {
   return "kk";
 }
 
-function errorText(t: Strings, code: string, minWords: number): string {
+function errorText(t: Strings, code: string): string {
   switch (code) {
     case "too_short":
-      return t.errors.too_short(minWords);
+      return t.errors.too_short;
     case "too_long":
     case "rate_limited":
     case "session_expired":
@@ -94,7 +94,7 @@ export function App() {
       setStep(0);
       setScreen("task");
     } catch (e) {
-      setError(errorText(t, e instanceof ApiError ? e.code : "generic", 0));
+      setError(errorText(t, e instanceof ApiError ? e.code : "generic"));
       setCaptcha(null);
       setCaptchaReset((n) => n + 1);
     } finally {
@@ -124,7 +124,7 @@ export function App() {
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "generic";
       if (code === "no_prompt" || code === "rate_limited") setExhausted(true);
-      else setError(errorText(t, code, 0));
+      else setError(errorText(t, code));
     } finally {
       setBusy(false);
     }
@@ -271,7 +271,7 @@ interface TaskProps {
   index: number;
   total: number;
   token: string;
-  limits: { min_words: number; max_chars: number };
+  limits: { max_chars: number };
   honeypot: string;
   onDone: () => void;
 }
@@ -289,9 +289,9 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
     heading.current?.focus();
   }, []);
 
-  const words = countWords(text);
-  const enough = words >= limits.min_words;
-  const instruction = lang === "kk" ? prompt.text_kk : prompt.text_ru;
+  const empty = text.trim() === "";
+  const instruction =
+    prompt.kind === "rewrite" ? t.rewriteTask : lang === "kk" ? prompt.text_kk : prompt.text_ru;
 
   function blockPaste(e: { preventDefault: () => void }) {
     e.preventDefault();
@@ -309,8 +309,8 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
   }
 
   async function submit() {
-    if (!enough) {
-      setError(t.errors.too_short(limits.min_words));
+    if (empty) {
+      setError(t.errors.too_short);
       return;
     }
     setBusy(true);
@@ -326,7 +326,7 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
       });
       onDone();
     } catch (e) {
-      setError(errorText(t, e instanceof ApiError ? e.code : "generic", limits.min_words));
+      setError(errorText(t, e instanceof ApiError ? e.code : "generic"));
       setBusy(false);
     }
   }
@@ -349,7 +349,7 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
       </h1>
 
       {prompt.kind === "rewrite" && prompt.target && (
-        <figure className="bubble">
+        <figure className="bubble bubble--own">
           <figcaption className="bubble__from">{t.rewriteFrom}</figcaption>
           <blockquote className="bubble__text" lang="kk">
             {prompt.target}
@@ -357,7 +357,13 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
         </figure>
       )}
 
-      <p className="hint">{prompt.kind === "explain" ? t.explainHint : t.rewriteHint}</p>
+      {prompt.kind === "explain" ? (
+        <p className="hint">{t.explainHint}</p>
+      ) : (
+        <p className="hint">
+          <strong>{t.rewriteNoReply}</strong> {t.rewriteHint}
+        </p>
+      )}
 
       <div className="composer">
         <label className="sr-only" htmlFor="answer">
@@ -384,10 +390,7 @@ function Task({ t, lang, prompt, index, total, token, limits, honeypot, onDone }
           }}
         />
         <div className="composer__bar">
-          <span className={enough ? "counter is-enough" : "counter"} aria-live="polite">
-            {t.words(words, limits.min_words)}
-          </span>
-          <button type="button" className="primary" disabled={busy} onClick={submit}>
+          <button type="button" className="primary" disabled={busy || empty} onClick={submit}>
             {busy ? t.sending : t.send}
           </button>
         </div>

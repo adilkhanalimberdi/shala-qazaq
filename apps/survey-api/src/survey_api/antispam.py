@@ -1,8 +1,8 @@
 """Server-side checks on submitted text.
 
 Two outcomes:
-- TextRuleError: the text breaks a visible rule (too short, too long).
-  The UI shows the same rule, so honest users never hit this.
+- TextRuleError: the text is empty or too long.
+  There is no minimum length: short real messages are data too.
 - Verdict: the text is stored either way. Junk is marked `suspect`
   silently, so people trying to game the form get no signal to adapt to.
 """
@@ -14,18 +14,19 @@ import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
+# min_words stays at 0 so browser tabs still running the old UI keep working.
 LIMITS = {
-    "explain": {"min_words": 10, "max_chars": 800},
-    "rewrite": {"min_words": 2, "max_chars": 300},
+    "explain": {"min_words": 0, "max_chars": 800},
+    "rewrite": {"min_words": 0, "max_chars": 300},
 }
 
 # Flags that make a response suspect. Others are kept as information.
+# repeated_chars is info only: stretched letters ("кунымееееен") are normal in chat.
 SUSPECT_FLAGS = frozenset(
     {
         "pasted",
         "honeypot",
         "too_fast",
-        "repeated_chars",
         "low_diversity",
         "few_letters",
         "long_token",
@@ -82,7 +83,7 @@ def check_rules(text: str, kind: str) -> None:
     limits = LIMITS[kind]
     if len(text) > limits["max_chars"]:
         raise TextRuleError("too_long")
-    if len(words(text)) < limits["min_words"]:
+    if not text:
         raise TextRuleError("too_short")
 
 

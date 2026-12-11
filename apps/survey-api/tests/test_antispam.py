@@ -37,9 +37,9 @@ def test_words_handles_kazakh_letters_and_hyphens() -> None:
 @pytest.mark.parametrize(
     ("text", "kind", "code"),
     [
-        ("бір екі үш", "explain", "too_short"),
+        ("", "explain", "too_short"),
         ("а" * 801, "explain", "too_long"),
-        ("калай", "rewrite", "too_short"),
+        ("а" * 301, "rewrite", "too_long"),
     ],
 )
 def test_rules(text: str, kind: str, code: str) -> None:
@@ -54,7 +54,6 @@ def test_rules(text: str, kind: str, code: str) -> None:
         (HONEST, {"pasted": True}, "pasted"),
         (HONEST, {"honeypot": True}, "honeypot"),
         (HONEST, {"ms_elapsed": 1500}, "too_fast"),
-        ("ааааааааа бір екі үш төрт бес алты жеті сегіз тоғыз он", {}, "repeated_chars"),
         ("лол лол лол лол лол лол лол лол лол лол лол", {}, "low_diversity"),
         ("йцукенгшщз фывапролдж йцукенгшщз фывапролдж ячсмить", {}, "keyboard_mash"),
         ("1234 5678 !!!! ???? 9999 0000 1111 2222 3333 4444 сәлем", {}, "few_letters"),
@@ -76,6 +75,18 @@ def test_latin_and_same_as_target_are_info_only() -> None:
         target="Қалайсың? Ертең сабаққа барасың ба?",
     )
     assert "same_as_target" in same.flags and same.status == "ok"
+
+
+@pytest.mark.parametrize("text", ["ок", ".", "все се", "бір екі үш"])
+def test_short_texts_are_allowed(text: str) -> None:
+    check_rules(text, "explain")
+    check_rules(text, "rewrite")
+
+
+def test_stretched_letters_are_info_only() -> None:
+    verdict = run("туган кунымееееееен бакытты бол бай бол бәрі жақсы болсын досым")
+    assert "repeated_chars" in verdict.flags
+    assert verdict.status == "ok"
 
 
 def test_repeated_letters_pass_rules_but_are_flagged() -> None:
