@@ -1,0 +1,47 @@
+name: release
+
+# After CI passes on main, build both images and push them to GHCR
+# tagged with the commit SHA and `latest`. The server only pulls.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      REGISTRY: ghcr.io/adilkhanalimberdi/shala-qazaq
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push survey-api
+        run: |
+          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            -t "$REGISTRY/survey-api:$SHA" -t "$REGISTRY/survey-api:latest" apps/survey-api
+          docker push --all-tags "$REGISTRY/survey-api"
+      - name: Build and push survey-web
+        run: |
+          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            -f apps/survey-web/Dockerfile \
+            -t "$REGISTRY/survey-web:$SHA" -t "$REGISTRY/survey-web:latest" .
+          docker push --all-tags "$REGISTRY/survey-web"
+      - name: Log out
+        if: always()
+        run: docker logout ghcr.io

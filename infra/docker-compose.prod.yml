@@ -1,0 +1,59 @@
+# Production compose on the server: ~/projects/shala-qazaq/docker-compose.yaml
+# Images are built by .github/workflows/release.yml; nothing is built here.
+# The host nginx terminates TLS for survey.alimberdi.tech and proxies to 127.0.0.1:8084.
+name: shala-qazaq
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  survey-api:
+    <<: *hardening
+    image: ghcr.io/adilkhanalimberdi/shala-qazaq/survey-api:${SURVEY_TAG:-latest}
+    container_name: shala_survey_api
+    env_file: .env.api
+    environment:
+      SURVEY_TRUST_PROXY: "1"
+      SURVEY_SPOOL_DIR: /spool
+    volumes:
+      - survey_spool:/spool
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 200m
+    pids_limit: 128
+    networks:
+      default:
+        aliases: [api]
+
+  survey-web:
+    <<: *hardening
+    image: ghcr.io/adilkhanalimberdi/shala-qazaq/survey-web:${SURVEY_TAG:-latest}
+    container_name: shala_survey_web
+    depends_on:
+      - survey-api
+    environment:
+      SITE_ADDRESS: ":8080"
+    ports:
+      - "127.0.0.1:8084:8080"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 96m
+    pids_limit: 128
+
+volumes:
+  survey_spool:
+  caddy_data:
+  caddy_config:
