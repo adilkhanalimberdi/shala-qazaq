@@ -1,5 +1,31 @@
 # Deployment
 
+## Production today
+
+| | |
+|---|---|
+| URL | https://survey.alimberdi.tech (DNS proxied by Cloudflare) |
+| Server | shared AWS EC2 host, project dir `~/projects/shala-qazaq` |
+| Containers | `shala_survey_web` (Caddy, `127.0.0.1:8084`), `shala_survey_api` |
+| TLS | host nginx + Let's Encrypt (webroot), config in `infra/nginx/` |
+| Real client IP | nginx `cloudflare-realip.conf` → `X-Forwarded-For` → Caddy → `X-Real-IP` |
+| Database | Neon, branch `production`, API uses role `survey_api` |
+| Images | `ghcr.io/adilkhanalimberdi/shala-qazaq/survey-{api,web}:<sha>` |
+
+Release flow:
+
+1. Push to `main` → `ci` → on success `release` builds and pushes both images (sha + `latest`).
+2. On the server: `cd ~/projects/shala-qazaq && ./deploy.sh <full sha>`.
+   It pins `SURVEY_TAG` in `.env`, pulls, restarts only this project, checks `/api/health` and rolls back on failure.
+
+Nothing is built on the server. Server files: `docker-compose.yaml` (= `infra/docker-compose.prod.yml`), `.env` (tag), `.env.api` (secrets, 600), `deploy.sh`.
+
+Automatic deploy from Actions needs three repo secrets (`DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`); until they exist, run `deploy.sh` by hand.
+
+---
+
+The rest of this file describes the general setup options.
+
 Target: `survey.alimberdi.tech` on our own server, Docker Compose, database on Neon.
 
 ## One-time setup
