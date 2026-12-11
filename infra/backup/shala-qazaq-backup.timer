@@ -1,0 +1,10 @@
+[Unit]
+Description=shala-qazaq survey DB backup every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

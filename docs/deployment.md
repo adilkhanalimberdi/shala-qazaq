@@ -94,26 +94,40 @@ If Cloudflare proxying (orange cloud) is turned on later, add Cloudflare's IP ra
 
 ### Backups
 
+Three layers, so answers survive a mistake, a Neon problem or a server loss:
+
+1. **Neon history.** Neon keeps a short point-in-time history of the `production` branch, so a bad change can be undone from the console (Branches, Restore).
+2. **Encrypted dumps every 6 hours.** `shala-qazaq-backup.timer` on the server runs `infra/backup/shala-qazaq-backup.sh`:
+   `pg_dump` of schema `survey` with the read-only `survey_backup` role, encrypted with `age` to the same recipients as the pp backups, kept 7 days locally in `~/backups/shala-qazaq/` and copied to Backblaze B2 (`pp-backups-7-4/shala-qazaq/daily`, plus `monthly` on the 1st).
+   The age private key is not on the server, so a stolen server disk does not expose answers.
+3. **Spool.** If Neon is down when someone submits, the answer is written to the `survey_spool` volume and replayed later (below).
+
+Check backups:
+
 ```bash
-cp infra/.env.backup.example infra/.env.backup && chmod 600 infra/.env.backup
-# BACKUP_DATABASE_URL = DSN for role survey_backup on the unpooled host
-sudo crontab -u deploy -e
-# 15 3 * * *  /opt/shala-qazaq/infra/backup.sh >> /opt/shala-qazaq/backup.log 2>&1
+systemctl list-timers shala-qazaq-backup.timer
+journalctl -u shala-qazaq-backup.service -n 20
+ls -lh ~/backups/shala-qazaq/
+rclone ls b2:pp-backups-7-4/shala-qazaq/daily | tail
 ```
 
-Copy a dump off the server now and then (laptop or Drive). Test a restore once:
+Restore (on your laptop, where the age key is):
 
 ```bash
-pg_restore --list survey-YYYYMMDD.dump | head
+age -d -i key.txt survey_YYYY-MM-DDTHHMMZ.dump.age > survey.dump
+pg_restore --list survey.dump | head          # check
+pg_restore --no-owner --data-only --schema=survey -d "$TARGET_DSN" survey.dump
 ```
+
+Restore into a fresh Neon branch first, check it, then switch the API's DSN.
 
 ### Spool
 
 If Neon is unreachable when someone submits, the answer goes to the `api_spool` volume. Check and replay:
 
 ```bash
-docker compose exec api ls -l /spool
-docker compose cp api:/spool/responses.jsonl ./responses.jsonl
+docker compose exec survey-api ls -l /spool
+docker compose cp survey-api:/spool/responses.jsonl ./responses.jsonl
 # on your laptop, with the owner .env:
 uv run survey-manage replay-spool responses.jsonl
 ```
