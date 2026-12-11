@@ -71,6 +71,6 @@ def load_settings() -> Settings:
         turnstile_site_key=turnstile_site_key,
         turnstile_hostnames=hostnames,
         trust_proxy=os.environ.get("SURVEY_TRUST_PROXY", "0") == "1",
-        consent_version=os.environ.get("SURVEY_CONSENT_VERSION", "2026-12-v2").strip(),
+        consent_version=os.environ.get("SURVEY_CONSENT_VERSION", "2026-12-v3").strip(),
         spool_dir=os.environ.get("SURVEY_SPOOL_DIR", "").strip() or None,
     )
