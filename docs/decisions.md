@@ -40,3 +40,16 @@ data/                 local only, never in git
 
 `main` is production, `dev` is integration, work happens on short-lived branches.
 See `docs/git-workflow.md`.
+
+## 2026-12-12 Spelling: precision over recall
+
+Autocorrect replaces a typo only when one known word is very close (weighted distance ≤ 0.6)
+and the next candidate is clearly further (gap ≥ 0.5). Everything else goes to suggestions.
+On typos.csv this keeps change precision at 98% (vs 88% for a looser setting), at the cost of
+2 points of accuracy. A wrong replacement annoys more than a missed one.
+Results: `research/autocorrect/README.md`.
+
+## 2026-12-12 Russian word list from wordfreq, research only
+
+The Russian frequency list comes from `wordfreq` (top 50 000). It is a research-only dependency
+(`--group research`); the core package stays dependency-free and loads the list from the lexicon file.
