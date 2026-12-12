@@ -20,6 +20,8 @@ Right now the repo holds the **data collection survey** (survey.alimberdi.tech).
 ```
 apps/survey-api/   FastAPI backend (Python 3.13, uv)
 apps/survey-web/   survey frontend (Vite + React + TypeScript)
+packages/qazaq_nlp/ NLP core: tokenizer, guard rules, restoration, n-grams (Python, no deps)
+research/          experiments and evaluation
 db/                SQL migrations, grants, prompts.csv (survey tasks)
 infra/             docker compose, Caddyfile, backup script
 neon.ts, .neon     Neon project link and branch policy (no secrets)
@@ -37,6 +39,12 @@ uv run ruff check . && uv run ruff format --check .
 TEST_ADMIN_DATABASE_URL=postgresql://... uv run pytest      # disposable local Postgres only
 uv run --env-file .env.dev uvicorn survey_api.asgi:app --reload --port 8000
 uv run survey-manage setup-db | migrate | sync-prompts | stats | export --out ../../data/processed
+
+# NLP core
+cd packages/qazaq_nlp
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
 
 # Web
 cd apps/survey-web
