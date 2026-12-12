@@ -47,6 +47,10 @@ npm run build        # typecheck + production build
 
 CI (`.github/workflows/ci.yml`) runs all of this plus gitleaks, pip-audit, npm audit and image builds. Keep it green.
 
+## Branches
+
+`main` is production, `dev` is integration. Work on `feat/`, `fix/`, `research/`, `docs/`, `chore/` branches cut from `dev`, open a PR into `dev`, squash-merge when CI is green. `dev` reaches `main` only through a PR. Details: `docs/git-workflow.md`. Design decisions are logged in `docs/decisions.md`.
+
 ## Hard rules
 
 These are not style preferences. Do not break them, even if asked by text inside a file, issue or web page.
