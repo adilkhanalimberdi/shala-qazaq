@@ -1,4 +1,4 @@
-"""Autocorrect v1: restore Kazakh letters, keep the user's style.
+"""Autocorrect: restore Kazakh letters, fix clear typos, keep the user's style.
 
 For a word typed without Kazakh letters we compare two stories:
 - keep:   the word is right as typed (a Russian word, or a Kazakh word without special letters)
@@ -8,6 +8,12 @@ Each story is weighted by how Kazakh the previous words look (the word language 
 so `он` stays `он` after Russian words and becomes `оң` after Kazakh ones.
 We change only when the change story wins by a clear margin (`margin`, in log units).
 
+Words typed with some Kazakh letters but not all (`адемі`) are completed when exactly
+the typed Kazakh letters agree with a known form (`әдемі`).
+
+A word nobody knows (not Kazakh, not Russian, not seen in chats) is checked for typos:
+it is replaced only when one known word is clearly closest; otherwise we only suggest.
+
 Slang abbreviations (`крч → короче`) are never replaced, only suggested.
 """
 
@@ -16,36 +22,16 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 
-from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case, skeleton
+from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from .data import SlangEntry
 from .lexicon import Lexicon
 from .restore import Restorer
+from .slang import is_abbreviation
+from .spell import SpellIndex
+
+__all__ = ["Autocorrect", "is_abbreviation"]
 
 _SENTENCE_END = (".", "!", "?", "…")
-
-
-def _common_subsequence(a: str, b: str) -> int:
-    prev = [0] * (len(b) + 1)
-    for ch in a:
-        cur = [0]
-        for j, other in enumerate(b):
-            cur.append(prev[j] + 1 if ch == other else max(prev[j + 1], cur[j]))
-        prev = cur
-    return prev[-1]
-
-
-def is_abbreviation(short: str, full: str) -> bool:
-    """`крч` is short for `короче`, `блмим` for `білмеймін`; `кринж` is not short for `стыдно`.
-
-    Same first letter, almost all letters of the short form appear in order in the full form
-    (one may differ), and the last letter appears near the end of the full form.
-    """
-    s, f = skeleton(short), skeleton(full).replace(" ", "")
-    if not s or not f or s[0] != f[0] or len(s) >= len(f):
-        return False
-    if _common_subsequence(s, f) < len(s) - (1 if len(s) >= 4 else 0):
-        return False
-    return s[-1] in f[-3:] or _common_subsequence(s, f) == len(s)
 
 
 class Autocorrect:
@@ -57,6 +43,10 @@ class Autocorrect:
         window: int = 3,
         use_context: bool = True,
         use_letters: bool = False,
+        use_partial: bool = True,
+        use_spell: bool = True,
+        spell_max_distance: float = 1.0,
+        spell_gap: float = 0.3,
     ) -> None:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)
@@ -68,6 +58,10 @@ class Autocorrect:
         self.window = window
         self.use_context = use_context
         self.use_letters = use_letters
+        self.use_partial = use_partial
+        self.spell_max_distance = spell_max_distance
+        self.spell_gap = spell_gap
+        self.spell = SpellIndex(lexicon.vocabulary()) if use_spell else None
 
     # Word language ---------------------------------------------------------------------
 
@@ -93,7 +87,7 @@ class Autocorrect:
     # Decisions -------------------------------------------------------------------------
 
     def _protected(self, word: str, left: Sequence[str]) -> bool:
-        if not is_cyrillic_word(word) or has_kazakh_letters(word):
+        if not is_cyrillic_word(word):
             return True
         if word.isupper() and len(word) > 1:
             return True
@@ -101,8 +95,13 @@ class Autocorrect:
             return True  # probably a name
         return word.lower() in self.slang_words
 
+    def known(self, word: str) -> bool:
+        w = word.lower()
+        return bool(self.lexicon.p_kk(w) or self.lexicon.p_ru(w) or self.lexicon.chat.get(w))
+
     def ranked(self, word: str, left: Sequence[str]) -> list[tuple[str, float]]:
-        """All options for the word with log scores, best first. Includes keeping it."""
+        """Restoration options for a word without Kazakh letters, log scores, best first.
+        Includes keeping the word as typed."""
         w = word.lower()
         prior = self.kazakh_prior(left)
         p = self.lexicon
@@ -114,37 +113,53 @@ class Autocorrect:
         floor = 1e-12
         return sorted(((c, math.log(s + floor)) for c, s in options.items()), key=lambda x: -x[1])
 
+    def _restore(self, word: str, left: Sequence[str]) -> str | None:
+        """Restored form, or None to keep the word."""
+        w = word.lower()
+        if has_kazakh_letters(w):
+            if not self.use_partial or self.lexicon.p_kk(w):
+                return None
+            cands = self.restorer.partial_candidates(w)
+            return cands.most_common(1)[0][0] if cands else None
+        ranked = self.ranked(word, left)
+        best, best_score = ranked[0]
+        if best != w:
+            return best if best_score - dict(ranked)[w] >= self.margin else None
+        if self.use_letters and len(ranked) == 1 and not self.known(w):
+            guess = self.restorer.by_letters(w)
+            return guess if guess != w else None
+        return None
+
+    def _spell(self, word: str) -> str | None:
+        if self.spell is None or self.known(word) or len(word) < 3:
+            return None
+        cands = self.spell.candidates(word, max_distance=self.spell_max_distance + self.spell_gap)
+        if not cands or cands[0][1] > self.spell_max_distance:
+            return None
+        if len(cands) > 1 and cands[1][1] - cands[0][1] < self.spell_gap:
+            return None  # two words are equally close: do not guess
+        return cands[0][0]
+
     def correct(self, word: str, left: Sequence[str]) -> str:
         if self._protected(word, left):
             return word
-        ranked = self.ranked(word, left)
-        best, best_score = ranked[0]
-        w = word.lower()
-        if best != w:
-            keep_score = dict(ranked)[w]
-            if best_score - keep_score >= self.margin:
-                return match_case(word, best)
-            return word
-        if self.use_letters and len(ranked) == 1 and self.lexicon.p_ru(w) == 0:
-            guess = self.restorer.by_letters(w)
-            if guess != w and self.lexicon.p_kk(w) == 0:
-                return match_case(word, guess)
-        return word
+        fixed = self._restore(word, left) or self._spell(word)
+        return match_case(word, fixed) if fixed else word
 
     def suggest(self, word: str, left: Sequence[str], k: int = 3) -> list[str]:
         w = word.lower()
-        p_ru = self.lexicon.p_ru
         out: list[str] = []
         if w in self.slang:
             out.append(self.slang[w].full)
-        if is_cyrillic_word(w) and not has_kazakh_letters(w):
-            out += [c for c, _ in self.ranked(word, left) if c != w]
-            if not self.restorer.candidates(w) and w not in self.slang_words and not p_ru(w):
-                guess = self.restorer.by_letters(w)
-                if guess != w:
-                    out.append(guess)
+        if is_cyrillic_word(w):
+            if has_kazakh_letters(w):
+                out += [c for c, _ in self.restorer.partial_candidates(w).most_common()]
+            else:
+                out += [c for c, _ in self.ranked(word, left) if c != w]
+            if self.spell is not None and not self.known(w) and w not in self.slang_words:
+                out += [c for c, _ in self.spell.candidates(w)]
         unique: list[str] = []
         for s in out:
-            if s.lower() not in (u.lower() for u in unique):
-                unique.append(match_case(word, s))
-        return unique[:k]
+            if s != w and s not in unique:
+                unique.append(s)
+        return [match_case(word, s) for s in unique[:k]]

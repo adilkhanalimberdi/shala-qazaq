@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
-from .alphabet import skeleton
+from .alphabet import KAZAKH_ONLY, skeleton
 from .lexicon import Lexicon
 
 # Letters that may hide a Kazakh letter after stripping.
@@ -51,6 +51,18 @@ class Restorer:
     def candidates(self, typed: str) -> Counter[str]:
         """Correct forms whose skeleton matches the typed word, with counts."""
         return self.table.get(typed.lower(), Counter())
+
+    def partial_candidates(self, typed: str) -> Counter[str]:
+        """Forms for a word typed with some Kazakh letters but not all (`адемі → әдемі`).
+        Every Kazakh letter the user did type must be in the same place in the candidate."""
+        w = typed.lower()
+        fixed = {i: ch for i, ch in enumerate(w) if ch in KAZAKH_ONLY}
+        out: Counter[str] = Counter()
+        for skel in {skeleton(w), skeleton(w, chat=True)}:
+            for cand, count in self.table.get(skel, Counter()).items():
+                if len(cand) == len(w) and all(cand[i] == ch for i, ch in fixed.items()):
+                    out[cand] = count
+        return out
 
     def by_letters(self, typed: str) -> str:
         s = "^" + typed.lower() + "$"

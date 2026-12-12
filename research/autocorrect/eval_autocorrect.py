@@ -33,23 +33,28 @@ def main() -> None:
     slang = load_slang(args.data / "slang.csv")
     lex = Lexicon.load(args.lexicon)
 
+    restore_only = {"use_partial": False, "use_spell": False}
     systems = {
         "M0 identity": Identity(),
-        "v1 no context": Autocorrect(lex, slang, use_context=False),
-        "v1": Autocorrect(lex, slang),
-        "v1 + letter model": Autocorrect(lex, slang, use_letters=True),
+        "v1 restore": Autocorrect(lex, slang, **restore_only),
+        "v1 + partial": Autocorrect(lex, slang, use_spell=False),
+        "v2 (+ spelling)": Autocorrect(lex, slang),
+        "v2 no context": Autocorrect(lex, slang, use_context=False),
+        "v2 + letter model": Autocorrect(lex, slang, use_letters=True),
+        "v2 spell<=0.6": Autocorrect(lex, slang, spell_max_distance=0.6),
+        "v2 spell<=1.5": Autocorrect(lex, slang, spell_max_distance=1.5),
     }
-    for margin in (0.0, 0.5, 2.0, 3.0):
-        systems[f"v1 margin={margin}"] = Autocorrect(lex, slang, margin=margin)
+    for margin in (0.0, 0.5, 2.0):
+        systems[f"v2 margin={margin}"] = Autocorrect(lex, slang, margin=margin)
     for spec in args.extra_lexicon:
         name, path = spec.split("=", 1)
-        systems[f"v1 lexicon={name}"] = Autocorrect(Lexicon.load(Path(path)), slang)
+        systems[f"v2 lexicon={name}"] = Autocorrect(Lexicon.load(Path(path)), slang)
 
     results = {}
     for name, system in systems.items():
         rep = evaluate_autocorrect(system, typos)
         results[name] = rep.as_dict()
-        if name == "v1":
+        if name == "v2 (+ spelling)":
             args.errors.parent.mkdir(parents=True, exist_ok=True)
             with args.errors.open("w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f)
@@ -58,9 +63,10 @@ def main() -> None:
 
     args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     cols = ["accuracy", "fixed", "false_change", "suggest@3", "kazakh_letters:ok", "typo:ok"]
-    print(f"{'system':24}" + "".join(f"{c:>18}" for c in cols))
+    cols += ["slang:ok", "slang_keep:ok"]
+    print(f"{'system':20}" + "".join(f"{c.split(':')[0][:13]:>14}" for c in cols))
     for name, r in results.items():
-        print(f"{name:24}" + "".join(f"{r.get(c, 0):>18}" for c in cols))
+        print(f"{name:20}" + "".join(f"{r.get(c, 0):>14}" for c in cols))
 
 
 if __name__ == "__main__":

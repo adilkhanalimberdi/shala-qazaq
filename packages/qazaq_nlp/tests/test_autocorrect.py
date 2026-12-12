@@ -104,3 +104,25 @@ def test_build_takes_only_kazakh_lettered_chat_words() -> None:
     assert lex.kk["қалай"] == 2
     assert lex.kk["ғой"] == 2  # from chat, has a Kazakh letter, seen twice
     assert "калай" not in lex.kk and "барам" not in lex.kk
+
+
+def test_partial_restoration(ac: Autocorrect) -> None:
+    lex = Lexicon(kk=Counter({"әдемі": 50, "сұрақ": 40, "және": 100000}), ru={})
+    a = Autocorrect(lex)
+    assert a.correct("адемі", []) == "әдемі"  # і typed, ә missing
+    assert a.correct("сурақ", []) == "сұрақ"
+    assert a.correct("әдемі", []) == "әдемі"
+
+
+def test_spelling() -> None:
+    lex = Lexicon(
+        kk=Counter({"керек": 500, "жақсы": 400, "және": 100000}),
+        ru={"привет": 1e-4, "просто": 1e-3},
+        chat=Counter({"калай": 50}),
+    )
+    a = Autocorrect(lex)
+    assert a.correct("керк", []) == "керек"  # dropped vowel
+    assert a.correct("простт", []) == "просто"  # neighbouring key
+    assert a.correct("калй", []) == "калай"  # chat form, style kept
+    assert a.correct("калай", ["қалай"]) == "калай"  # known chat word, no restoration data
+    assert "керек" in a.suggest("ккрек", [])

@@ -7,7 +7,8 @@ Autocorrect (on labelled pairs typed → correct):
 - suggest@k:    share of wrong words whose correct form is among the top-k suggestions
 
 Slang abbreviations are scored only by suggest@k: by design autocorrect keeps the user's
-style and offers `крч → короче` as a suggestion instead of replacing it.
+style and offers `крч → короче` as a suggestion instead of replacing it. Slang rows whose
+"correct" form is a synonym or translation (`кринж → стыдно`) are expected to stay unchanged.
 
 Next word and completion (on held-out messages):
 - top1 / top3:  the next word is the first / among the first three suggestions
@@ -22,6 +23,7 @@ from typing import Protocol
 
 from .alphabet import skeleton
 from .data import TypoPair
+from .slang import is_abbreviation
 
 
 class Corrector(Protocol):
@@ -41,13 +43,16 @@ class Identity:
 
 
 def category(pair: TypoPair) -> str:
+    """no_error, kazakh_letters (also when some Kazakh letters were typed), slang (an
+    abbreviation: expect a suggestion), slang_keep (a synonym or translation: by our style
+    rule expect the word unchanged), typo."""
     typed, correct = pair.typed.lower(), pair.correct.lower()
     if typed == correct:
         return "no_error"
-    if pair.is_slang:
-        return "slang"
-    if skeleton(correct) == typed or skeleton(correct, chat=True) == typed:
+    if skeleton(correct) == skeleton(typed) or skeleton(correct, chat=True) == skeleton(typed):
         return "kazakh_letters"
+    if pair.is_slang:
+        return "slang" if is_abbreviation(typed, correct) else "slang_keep"
     return "typo"
 
 
@@ -115,6 +120,8 @@ def evaluate_autocorrect(
         elif cat == "no_error":
             ok = got.lower() == correct
             rep.false_change.add(not ok)
+        elif cat == "slang_keep":
+            ok = got.lower() == pair.typed.lower()
         else:
             ok = got.lower() == correct
             rep.fixed.add(ok)
