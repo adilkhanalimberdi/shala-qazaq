@@ -1,7 +1,8 @@
 """Build the word lexicon for autocorrect from local data.
 
 Usage (from the repo root):
-    uv run --project packages/qazaq_nlp --group research python research/autocorrect/build_lexicon.py
+    uv run --project packages/qazaq_nlp --group research \
+        python research/autocorrect/build_lexicon.py
 
 Inputs (local only): data/processed/kk_reference.txt, data/splits/train.csv.
 Output (local only): data/models/lexicon.json. Prints sizes, never text.
