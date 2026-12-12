@@ -26,7 +26,7 @@ browser ──HTTPS──> Caddy (static site + /api proxy, CSP, headers)
                              └──> Neon Postgres (api.* functions only)
 ```
 
-Details: [architecture](docs/architecture.md), [security](docs/security.md), [deployment](docs/deployment.md), [data collection](docs/data-collection.md), [git workflow](docs/git-workflow.md), [decisions](docs/decisions.md).
+Details: [architecture](docs/architecture.md), [security](docs/security.md), [deployment](docs/deployment.md), [data collection](docs/data-collection.md), [data](docs/data.md), [git workflow](docs/git-workflow.md), [decisions](docs/decisions.md).
 
 ## Repository layout
 
