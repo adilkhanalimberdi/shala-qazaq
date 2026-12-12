@@ -42,7 +42,8 @@ def main() -> None:
         "v2 no context": Autocorrect(lex, slang, use_context=False),
         "v2 + letter model": Autocorrect(lex, slang, use_letters=True),
         "v2 spell<=0.6": Autocorrect(lex, slang, spell_max_distance=0.6),
-        "v2 spell<=1.5": Autocorrect(lex, slang, spell_max_distance=1.5),
+        "v2 spell<=0.6 gap=0.5": Autocorrect(lex, slang, spell_max_distance=0.6, spell_gap=0.5),
+        "v2 spell suggest only": Autocorrect(lex, slang, spell_max_distance=0.0),
     }
     for margin in (0.0, 0.5, 2.0):
         systems[f"v2 margin={margin}"] = Autocorrect(lex, slang, margin=margin)
@@ -62,7 +63,8 @@ def main() -> None:
                 w.writerows(rep.errors)
 
     args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
-    cols = ["accuracy", "fixed", "false_change", "suggest@3", "kazakh_letters:ok", "typo:ok"]
+    cols = ["accuracy", "precision", "changed", "fixed", "false_change", "suggest@3"]
+    cols += ["kazakh_letters:ok", "typo:ok"]
     cols += ["slang:ok", "slang_keep:ok"]
     print(f"{'system':20}" + "".join(f"{c.split(':')[0][:13]:>14}" for c in cols))
     for name, r in results.items():

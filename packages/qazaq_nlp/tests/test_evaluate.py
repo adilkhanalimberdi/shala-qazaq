@@ -61,6 +61,8 @@ def test_scores_and_style_rule() -> None:
     assert d["slang:ok"] == 0.0  # пж replaced silently: against the style rule
     assert d["suggest@3"] == 0.75  # калай, бызге, пж yes; првиет no
     assert ("керек", "керек", "кірек") in rep.errors
+    assert d["changed"] == 3  # калай (right), керек (wrong), пж (counts: replaced slang)
+    assert d["precision"] == round(2 / 3, 4)
 
 
 def test_next_word() -> None:

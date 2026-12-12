@@ -5,6 +5,7 @@ Autocorrect (on labelled pairs typed → correct):
 - false_change: share of already-correct words the system changes (the most annoying error)
 - accuracy:     share of all words that end up correct
 - suggest@k:    share of wrong words whose correct form is among the top-k suggestions
+- precision:    of all words the system changed, the share changed to the correct form
 
 Slang abbreviations are scored only by suggest@k: by design autocorrect keeps the user's
 style and offers `крч → короче` as a suggestion instead of replacing it. Slang rows whose
@@ -77,6 +78,7 @@ class AutocorrectReport:
     false_change: Score = field(default_factory=Score)
     accuracy: Score = field(default_factory=Score)
     suggest_at_k: Score = field(default_factory=Score)
+    changes: Score = field(default_factory=Score)
     k: int = 3
     errors: list[tuple[str, str, str]] = field(default_factory=list)  # typed, correct, got
 
@@ -87,6 +89,8 @@ class AutocorrectReport:
             "fixed": round(self.fixed.rate, 4),
             "false_change": round(self.false_change.rate, 4),
             f"suggest@{self.k}": round(self.suggest_at_k.rate, 4),
+            "changed": self.changes.n,
+            "precision": round(self.changes.rate, 4),
         }
         for name, s in sorted(self.by_category.items()):
             out[f"{name}:n"] = s.n
@@ -127,6 +131,8 @@ def evaluate_autocorrect(
             rep.fixed.add(ok)
             rep.suggest_at_k.add(ok or in_suggestions)
 
+        if got.lower() != pair.typed.lower():
+            rep.changes.add(got.lower() == correct)
         rep.accuracy.add(ok)
         rep.by_category.setdefault(cat, Score()).add(ok)
         if not ok:
