@@ -61,6 +61,8 @@ def test_scores_and_style_rule() -> None:
     assert d["slang:ok"] == 0.0  # пж replaced silently: against the style rule
     assert d["suggest@3"] == 0.75  # калай, бызге, пж yes; првиет no
     assert ("керек", "керек", "кірек") in rep.errors
+    assert d["changed"] == 3  # калай (right), керек (wrong), пж (counts: replaced slang)
+    assert d["precision"] == round(2 / 3, 4)
 
 
 def test_next_word() -> None:
@@ -84,3 +86,13 @@ def test_keystrokes() -> None:
     assert keystrokes_for_word(complete, [], "кетті") == 2
     assert keystrokes_for_word(complete, [], "жоқ") == 3  # never suggested: type it all
     assert evaluate_ksr(complete, [["кетті"]]) == {"letters": 5, "ksr": 0.6}
+
+
+def test_slang_synonym_is_kept() -> None:
+    from qazaq_nlp.evaluate import category
+
+    assert category(TypoPair("кринж", "стыдно", True, "")) == "slang_keep"
+    assert category(TypoPair("отти", "өтті", True, "")) == "kazakh_letters"
+    assert category(TypoPair("адемі", "әдемі", False, "")) == "kazakh_letters"
+    rep = evaluate_autocorrect(Identity(), [TypoPair("кринж", "стыдно", True, "")]).as_dict()
+    assert rep["accuracy"] == 1.0

@@ -1,0 +1,148 @@
+{
+  "seed": 13,
+  "total_messages": 17470,
+  "removed_from_train_typos_context": 267,
+  "messages": {
+    "train": {
+      "telegram": 10319,
+      "threads": 788,
+      "tiktok": 1325
+    },
+    "dev": {
+      "telegram": 316,
+      "threads": 177,
+      "tiktok": 291
+    },
+    "test": {
+      "telegram": 3500,
+      "threads": 183,
+      "tiktok": 304
+    }
+  },
+  "groups": {
+    "telegram:1696cab40c": {
+      "split": "train",
+      "messages": 3500
+    },
+    "telegram:37d869ceb7": {
+      "split": "train",
+      "messages": 3500
+    },
+    "telegram:d76796f51b": {
+      "split": "test",
+      "messages": 3500
+    },
+    "telegram:d7dcde8107": {
+      "split": "train",
+      "messages": 3500
+    },
+    "telegram:ebd704e555": {
+      "split": "dev",
+      "messages": 316
+    },
+    "threads:19db426d97": {
+      "split": "train",
+      "messages": 62
+    },
+    "threads:28dc6516b5": {
+      "split": "train",
+      "messages": 26
+    },
+    "threads:31d8490855": {
+      "split": "test",
+      "messages": 163
+    },
+    "threads:421017458b": {
+      "split": "dev",
+      "messages": 57
+    },
+    "threads:42872b9920": {
+      "split": "train",
+      "messages": 284
+    },
+    "threads:6444bac2d5": {
+      "split": "dev",
+      "messages": 72
+    },
+    "threads:6e99af0955": {
+      "split": "train",
+      "messages": 170
+    },
+    "threads:7a400a146d": {
+      "split": "test",
+      "messages": 20
+    },
+    "threads:9b6af1df39": {
+      "split": "train",
+      "messages": 227
+    },
+    "threads:d15798e9a7": {
+      "split": "train",
+      "messages": 54
+    },
+    "threads:dfdce47f22": {
+      "split": "dev",
+      "messages": 48
+    },
+    "tiktok:1a403c6fd3": {
+      "split": "dev",
+      "messages": 115
+    },
+    "tiktok:1bcb0728fa": {
+      "split": "dev",
+      "messages": 32
+    },
+    "tiktok:1fcfbe3c05": {
+      "split": "train",
+      "messages": 237
+    },
+    "tiktok:2162c51748": {
+      "split": "train",
+      "messages": 189
+    },
+    "tiktok:23abc6a35c": {
+      "split": "train",
+      "messages": 204
+    },
+    "tiktok:387d7739e8": {
+      "split": "dev",
+      "messages": 115
+    },
+    "tiktok:4a8170b0da": {
+      "split": "train",
+      "messages": 157
+    },
+    "tiktok:51cea707d5": {
+      "split": "test",
+      "messages": 143
+    },
+    "tiktok:51f32fe748": {
+      "split": "test",
+      "messages": 81
+    },
+    "tiktok:552367fc06": {
+      "split": "test",
+      "messages": 80
+    },
+    "tiktok:a2f0106e20": {
+      "split": "train",
+      "messages": 286
+    },
+    "tiktok:bc5d6dfcad": {
+      "split": "train",
+      "messages": 153
+    },
+    "tiktok:bf1964ab7d": {
+      "split": "train",
+      "messages": 64
+    },
+    "tiktok:cb243b3b15": {
+      "split": "train",
+      "messages": 86
+    },
+    "tiktok:e141afe1f7": {
+      "split": "dev",
+      "messages": 29
+    }
+  }
+}
