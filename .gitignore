@@ -38,3 +38,6 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Course materials (lectures, assignments): kept locally
+/materials/
