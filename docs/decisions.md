@@ -1,0 +1,42 @@
+# Decisions
+
+Short log of design decisions and why. Newest last. Each entry: date, decision, reason.
+
+## 2026-12-11 Own pipeline, qazfix only as a baseline
+
+We write our own restoration pipeline instead of using qazfix. The course needs our own work,
+and qazfix model data is GPL-3.0. qazfix stays an external baseline in the evaluation.
+
+## 2026-12-12 Survey: Kazakh UI by default, no minimum length
+
+Kazakh is the base of the project, a Russian UI pulls answers towards plain Russian.
+The 10-word minimum blocked real short messages; junk is cleaned at export instead.
+The rewrite task was reworded after 36% of answers in the first wave were replies.
+
+## 2026-12-12 Autocorrect keeps the user's style
+
+Autocorrect restores Kazakh letters and fixes typos, but keeps colloquial forms and slang.
+`калай → қалай`, `бызге → бізге`, but `барам` stays `барам` and `кринж` stays `кринж`.
+A keyboard must not turn a chat into a formal letter.
+
+Consequences:
+- Abbreviations (`крч`, `пж`) are offered as a suggestion, not replaced silently.
+- Entries in `slang.csv` that are synonyms or translations (`кринж → стыдно`, `кайф → удовольствие`)
+  are treated as "leave alone".
+- Colloquial verb forms (`барам`, `жатырм`) are not expanded to literary forms by autocorrect.
+
+## 2026-12-12 Monorepo layout
+
+```
+packages/qazaq_nlp/   Python core: normalization, word language, restoration, slang, n-grams
+research/             experiments and evaluation; every number in the paper comes from here
+apps/survey-*         survey (data collection)
+apps/extension/       browser extension, loads the exported model as JSON
+paper/                research paper text
+data/                 local only, never in git
+```
+
+## 2026-12-12 Git flow
+
+`main` is production, `dev` is integration, work happens on short-lived branches.
+See `docs/git-workflow.md`.
