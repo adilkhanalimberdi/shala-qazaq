@@ -28,21 +28,21 @@ We prefer the strict variant: a wrong replacement annoys more than a missed one,
 loose variant gets its extra typos at the cost of 22 wrong replacements. Typos the strict
 variant does not replace still show up as suggestions (top-3: 94%).
 
-## Ablations
+## Ablations (strict spelling)
 
 | Variant | Accuracy | Change precision | Kazakh letters |
 |---|---|---|---|
-| default context (previous 3 words) | 83.5% | 87.8% | 97.2% |
-| no context | 83.5% | 87.8% | 97.2% |
-| + letter model for unseen words | 82.7% | 83.3% | 97.9% |
-| reference text only, no chat words | 81.8% | 85.9% | 93.1% |
+| default (language prior from the previous 3 words) | 81.5% | 98.0% | 97.2% |
+| no context | 81.5% | 98.0% | 97.2% |
+| + letter model for unseen words | 81.5% | 90.9% | 97.9% |
+| reference text only, no chat words | 79.8% | 98.0% | 93.1% |
 
-(Ablations are on the loose spelling setting; full numbers in `results.json`.)
+Full numbers for every variant are in `results.json`.
 
 - Chat words typed with Kazakh letters add 4 points on letter restoration.
 - The context prior changes nothing here: almost every word in this set is unambiguous alone.
   It matters for pairs like `он / оң`; we need a test set with such cases.
-- The letter model for unseen words restores a few more letters but breaks more words.
+- The letter model for unseen words restores one more word but adds wrong changes, so it stays off.
 
 ## Caveats
 
