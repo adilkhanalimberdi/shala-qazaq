@@ -53,3 +53,12 @@ Results: `research/autocorrect/README.md`.
 
 The Russian frequency list comes from `wordfreq` (top 50 000). It is a research-only dependency
 (`--group research`); the core package stays dependency-free and loads the list from the lexicon file.
+
+## 2026-12-12 Track D protocol: typos.csv is dev, a new test set is labelled
+
+The course asks to put the test set aside before tuning. We chose spelling thresholds while
+looking at `typos.csv`, so from now on `typos.csv` is the dev set. The test set is new:
+words from the test chat, labelled by a person on the team, run once at the end.
+Track D metrics (top-1, top-3 on misspelled words, baseline = smallest edit distance) are
+reported next to our keyboard metrics (change precision, correct words broken).
+See `docs/final-project.md`.
