@@ -10,6 +10,8 @@ No runtime dependencies, so the same logic can be exported to the browser extens
 | `tokenize` | Splits text into words, numbers, links, @mentions, #tags, `<NAME>` placeholders, spaces and symbols. Keeps offsets, so joining tokens gives the input back. |
 | `alphabet` | Kazakh-only letters, the word skeleton (`қалай → калай`, chat variant `бізге → бызге`), case matching. |
 | `guard` | Words autocorrect must leave alone: names in mid-sentence, Latin, all caps, words already typed with Kazakh letters. |
+| `data` | Loaders for corpus/typos/slang, split by whole chat/video/post, removal of test contexts from train. |
+| `evaluate` | Shared metrics: fixed, false change, accuracy, suggest@k for autocorrect; top-1/top-3 and keystroke saving rate for suggestions. `Identity` is the do-nothing baseline. |
 
 Planned: word language (kk/ru) by context, letter restoration, slang dictionary, n-gram model
 for next word and completion. See `docs/decisions.md` for what autocorrect may and may not change.

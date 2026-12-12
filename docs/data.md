@@ -66,6 +66,10 @@ word forms, not as chat data.
 
 Collected by survey.alimberdi.tech, exported with `survey-manage export`. `rewrite` answers
 give pairs "correct sentence → how a person typed it". They are an independent test set.
+People often reword the sentence, not only drop letters (made-up example: `Мен сені күтіп тұрмын, тезірек шық` →
+`тез шык кутып турм`), so the pairs are not aligned word by word. To score autocorrect on them,
+each typed answer gets a hand-written expected form in the user's own style
+(made-up: `бугын погода суык` → `бүгін погода суық`). This labelling is done by the team, not by an LLM.
 
 ## Do not use
 
