@@ -14,7 +14,7 @@ infra/.env.backup
 .claude/settings.local.json
 
 # Data never goes into git: it is people's real messages.
-data/
+/data/
 *.dump
 *.jsonl
 *.csv
