@@ -245,6 +245,7 @@ export function App() {
               {t.doneTitle}
             </h1>
             <p className="lead">{exhausted || extra >= MAX_EXTRA ? t.enough : t.doneText}</p>
+            <ShareLink t={t} />
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -260,6 +261,39 @@ export function App() {
       </main>
 
       <footer className="footer">{t.footer}</footer>
+    </div>
+  );
+}
+
+function ShareLink({ t }: { t: Strings }) {
+  const url = window.location.origin;
+  const [copied, setCopied] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      field.current?.select();
+      document.execCommand("copy");
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <div className="share">
+      <input
+        ref={field}
+        className="share__url"
+        value={url.replace(/^https?:\/\//, "")}
+        readOnly
+        aria-label="URL"
+        onFocus={(e) => e.currentTarget.select()}
+      />
+      <button type="button" className="primary share__copy" onClick={copy} aria-live="polite">
+        {copied ? t.copied : t.copyLink}
+      </button>
     </div>
   );
 }

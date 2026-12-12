@@ -252,6 +252,31 @@ body {
   border: 1px solid var(--line-strong);
 }
 
+.share {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+  padding: 6px 6px 6px 16px;
+  background: var(--sheet);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  align-items: center;
+}
+
+.share__url {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 500 1rem / 1.4 var(--font);
+  color: var(--ink);
+  outline: none;
+}
+
+.share__copy {
+  flex: none;
+}
+
 .hint,
 .note {
   color: var(--muted);
