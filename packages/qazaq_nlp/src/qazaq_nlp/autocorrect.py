@@ -45,8 +45,8 @@ class Autocorrect:
         use_letters: bool = False,
         use_partial: bool = True,
         use_spell: bool = True,
-        spell_max_distance: float = 1.0,
-        spell_gap: float = 0.3,
+        spell_max_distance: float = 0.6,
+        spell_gap: float = 0.5,
     ) -> None:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)

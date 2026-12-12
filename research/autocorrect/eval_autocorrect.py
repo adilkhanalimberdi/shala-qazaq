@@ -34,28 +34,30 @@ def main() -> None:
     lex = Lexicon.load(args.lexicon)
 
     restore_only = {"use_partial": False, "use_spell": False}
+    loose = {"spell_max_distance": 1.0, "spell_gap": 0.3}
     systems = {
         "M0 identity": Identity(),
         "v1 restore": Autocorrect(lex, slang, **restore_only),
         "v1 + partial": Autocorrect(lex, slang, use_spell=False),
-        "v2 (+ spelling)": Autocorrect(lex, slang),
-        "v2 no context": Autocorrect(lex, slang, use_context=False),
-        "v2 + letter model": Autocorrect(lex, slang, use_letters=True),
-        "v2 spell<=0.6": Autocorrect(lex, slang, spell_max_distance=0.6),
-        "v2 spell<=0.6 gap=0.5": Autocorrect(lex, slang, spell_max_distance=0.6, spell_gap=0.5),
+        "v2 strict (default)": Autocorrect(lex, slang),
+        "v2 loose": Autocorrect(lex, slang, **loose),
         "v2 spell suggest only": Autocorrect(lex, slang, spell_max_distance=0.0),
+        "v2 loose, no context": Autocorrect(lex, slang, use_context=False, **loose),
+        "v2 loose + letter model": Autocorrect(lex, slang, use_letters=True, **loose),
+        "v2 strict, no context": Autocorrect(lex, slang, use_context=False),
+        "v2 strict + letter model": Autocorrect(lex, slang, use_letters=True),
     }
     for margin in (0.0, 0.5, 2.0):
-        systems[f"v2 margin={margin}"] = Autocorrect(lex, slang, margin=margin)
+        systems[f"v2 strict margin={margin}"] = Autocorrect(lex, slang, margin=margin)
     for spec in args.extra_lexicon:
         name, path = spec.split("=", 1)
-        systems[f"v2 lexicon={name}"] = Autocorrect(Lexicon.load(Path(path)), slang)
+        systems[f"v2 strict lexicon={name}"] = Autocorrect(Lexicon.load(Path(path)), slang)
 
     results = {}
     for name, system in systems.items():
         rep = evaluate_autocorrect(system, typos)
         results[name] = rep.as_dict()
-        if name == "v2 (+ spelling)":
+        if name == "v2 strict (default)":
             args.errors.parent.mkdir(parents=True, exist_ok=True)
             with args.errors.open("w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f)
