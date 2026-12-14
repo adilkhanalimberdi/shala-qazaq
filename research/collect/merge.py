@@ -17,6 +17,7 @@ from pathlib import Path
 
 from telegram import long_texts
 
+from qazaq_nlp.alphabet import has_kazakh_letters
 from qazaq_nlp.data import Message, drop_test_contexts, load_corpus, load_typos
 
 
@@ -40,15 +41,19 @@ def main() -> None:
     ap.add_argument("--splits", type=Path, default=Path("data/splits"))
     ap.add_argument("--comments", type=Path, default=Path("data/collected/youtube.csv"))
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
+    ap.add_argument("--kazakh-only", action="store_true", help="only comments with Kazakh letters")
+    ap.add_argument("--out", type=Path, default=Path("data/splits/train_all.csv"))
     args = ap.parse_args()
 
     train = load_corpus(args.splits / "train_full.csv")
     comments = load_corpus(args.comments)
+    if args.kazakh_only:
+        comments = [m for m in comments if has_kazakh_letters(m.text)]
     held = long_texts(load_corpus(args.splits / "dev.csv") + load_corpus(args.splits / "test.csv"))
     merged = drop_test_contexts(
         add_comments(train, comments, held), load_typos(args.data / "typos.csv")
     )
-    path = args.splits / "train_all.csv"
+    path = args.out
     with path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["source", "chat_id", "message_id", "user_id", "date", "text"])

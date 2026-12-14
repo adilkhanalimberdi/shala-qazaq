@@ -3,7 +3,8 @@
 Usage (from the repo root):
     uv run --project packages/qazaq_nlp python research/autocorrect/eval_autocorrect.py
 
-v2 ranks spelling suggestions by weighted distance, v3 by the n-gram language model.
+v2 ranks spelling suggestions by weighted distance, v3 by the n-gram language model, v4 adds
+the back-off word list and the stem + ending restoration (research/coverage).
 
 Writes aggregate numbers to research/autocorrect/results.json (safe for git) and the list of
 mistakes to data/reports/autocorrect_errors.csv (local only: it contains corpus words).
@@ -19,6 +20,7 @@ from pathlib import Path
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang, load_typos
 from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
+from qazaq_nlp.keyboard import build_backoff
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 
@@ -35,6 +37,7 @@ def main() -> None:
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
     ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
     ap.add_argument("--lexicon", type=Path, default=Path("data/models/lexicon.json"))
+    ap.add_argument("--public", type=Path, default=Path("data/external/kk_words_eval.json"))
     ap.add_argument("--extra-lexicon", action="append", default=[], help="name=path, ablation")
     ap.add_argument("--out", type=Path, default=Path("research/autocorrect/results.json"))
     ap.add_argument("--errors", type=Path, default=Path("data/reports/autocorrect_errors.csv"))
@@ -60,8 +63,13 @@ def main() -> None:
         "v2 loose + letter model": Autocorrect(lex, slang, use_letters=True, **v2, **loose),
         "v2 strict, no context": Autocorrect(lex, slang, use_context=False, **v2),
         "v2 strict + letter model": Autocorrect(lex, slang, use_letters=True, **v2),
-        "v3 lm ranking (default)": Autocorrect(lex, slang, language_model=model),
+        "v3 lm ranking": Autocorrect(lex, slang, language_model=model),
     }
+    public = json.loads(args.public.read_text("utf-8"))
+    backoff = build_backoff(lex, public)
+    systems["v4 back-off (default)"] = Autocorrect(
+        lex, slang, language_model=model, backoff=backoff
+    )
     for margin in (0.0, 0.5, 2.0):
         systems[f"v2 strict margin={margin}"] = Autocorrect(lex, slang, margin=margin, **v2)
     for spec in args.extra_lexicon:
@@ -72,7 +80,7 @@ def main() -> None:
     for name, system in systems.items():
         rep = evaluate_autocorrect(system, typos)
         results[name] = rep.as_dict()
-        if name == "v3 lm ranking (default)":
+        if name == "v4 back-off (default)":
             args.errors.parent.mkdir(parents=True, exist_ok=True)
             with args.errors.open("w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f)

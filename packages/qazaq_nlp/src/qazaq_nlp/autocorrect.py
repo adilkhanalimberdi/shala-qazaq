@@ -26,6 +26,7 @@ import math
 from collections.abc import Mapping, Sequence
 
 from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case
+from .backoff import Backoff
 from .data import SlangEntry
 from .lexicon import Lexicon
 from .ngram import NGramModel, rank
@@ -53,6 +54,7 @@ class Autocorrect:
         spell_gap: float = 0.5,
         suggest_shortlist: int = 200,
         language_model: NGramModel | None = None,
+        backoff: Backoff | None = None,
     ) -> None:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)
@@ -68,6 +70,7 @@ class Autocorrect:
         self.spell_max_distance = spell_max_distance
         self.spell_gap = spell_gap
         self.language_model = language_model
+        self.backoff = backoff
         self.suggest_shortlist = suggest_shortlist
         self.spell = SpellIndex(lexicon.vocabulary()) if use_spell else None
 
@@ -121,18 +124,28 @@ class Autocorrect:
         floor = 1e-12
         return sorted(((c, math.log(s + floor)) for c, s in options.items()), key=lambda x: -x[1])
 
+    def _backed_off(self, word: str, left: Sequence[str]) -> str | None:
+        """What the big word list says about a word nobody knows, after words that do not
+        look Russian."""
+        if self.backoff is None or self.known(word) or self.kazakh_prior(left) < 0.5:
+            return None
+        return self.backoff.restore(word)
+
     def _restore(self, word: str, left: Sequence[str]) -> str | None:
         """Restored form, or None to keep the word."""
         w = word.lower()
         if has_kazakh_letters(w):
             if not self.use_partial or self.lexicon.p_kk(w):
                 return None
-            cands = self.restorer.partial_candidates(w)
-            return cands.most_common(1)[0][0] if cands else None
+            if cands := self.restorer.partial_candidates(w):
+                return cands.most_common(1)[0][0]
+            return self._backed_off(w, left)
         ranked = self.ranked(word, left)
         best, best_score = ranked[0]
         if best != w:
             return best if best_score - dict(ranked)[w] >= self.margin else None
+        if len(ranked) == 1 and (guess := self._backed_off(w, left)):
+            return guess
         if self.use_letters and len(ranked) == 1 and not self.known(w):
             guess = self.restorer.by_letters(w)
             return guess if guess != w else None
@@ -140,6 +153,8 @@ class Autocorrect:
 
     def _spell(self, word: str) -> str | None:
         if self.spell is None or self.known(word) or len(word) < 3:
+            return None
+        if self.backoff is not None and self.backoff.knows(word):
             return None
         cands = self.spell.candidates(word, max_distance=self.spell_max_distance + self.spell_gap)
         if not cands or cands[0][1] > self.spell_max_distance:
@@ -164,6 +179,8 @@ class Autocorrect:
                 out += [c for c, _ in self.restorer.partial_candidates(w).most_common()]
             else:
                 out += [c for c, _ in self.ranked(word, left) if c != w]
+            if guess := self._backed_off(w, left):
+                out.append(guess)
             if self.spell is not None and not self.known(w) and w not in self.slang_words:
                 nearby = self.spell.candidates(w, shortlist=self.suggest_shortlist)
                 found = [c for c, _ in nearby]

@@ -20,6 +20,7 @@ from pathlib import Path
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang
 from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
+from qazaq_nlp.keyboard import build_backoff
 from qazaq_nlp.lexicon import AUTOCORRECT_CHAT_MIN_COUNT, Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.synthetic import (
@@ -57,6 +58,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
     ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
+    ap.add_argument("--public", type=Path, default=Path("data/external/kk_words_eval.json"))
     ap.add_argument("--ru-freq", type=Path, default=Path("data/models/ru_freq.json"))
     ap.add_argument("--out", type=Path, default=Path("research/synthetic/results.json"))
     args = ap.parse_args()
@@ -80,7 +82,13 @@ def main() -> None:
         "B1 nearest word": CachedNearestWord(lex.vocabulary()),
         "v1 restore": Autocorrect(lex, slang, use_spell=False),
         "v2 strict": Autocorrect(lex, slang, suggest_shortlist=40),
-        "v3 lm ranking (default)": Autocorrect(lex, slang, language_model=model),
+        "v3 lm ranking": Autocorrect(lex, slang, language_model=model),
+        "v4 back-off (default)": Autocorrect(
+            lex,
+            slang,
+            language_model=model,
+            backoff=build_backoff(lex, json.loads(args.public.read_text("utf-8"))),
+        ),
     }
     rules = {
         "no_kazakh_letters": no_kazakh_letters,

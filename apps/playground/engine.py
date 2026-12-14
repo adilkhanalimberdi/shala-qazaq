@@ -7,7 +7,6 @@ changes a shallow copy of the autocorrect.
 from __future__ import annotations
 
 import copy
-import csv
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
@@ -15,8 +14,9 @@ from pathlib import Path
 
 from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from qazaq_nlp.autocorrect import Autocorrect
-from qazaq_nlp.data import SlangEntry, load_slang
+from qazaq_nlp.data import SlangEntry
 from qazaq_nlp.guard import is_sentence_start
+from qazaq_nlp.keyboard import load_autocorrect, read_messages
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, typed_frequencies
@@ -87,16 +87,13 @@ class Engine:
     @classmethod
     def load(cls, data: Path) -> Engine:
         """Models from the local `data/` folder (never in git)."""
-        with (data / "splits" / "train_full.csv").open(encoding="utf-8", newline="") as f:
-            chat = [row["text"] for row in csv.DictReader(f)]
+        chat = read_messages(data / "splits" / "train_full.csv")
         reference = (data / "processed" / "kk_reference.txt").read_text("utf-8").splitlines()
-        lexicon = Lexicon.load(data / "models" / "lexicon.json")
         ru = json.loads((data / "models" / "ru_freq.json").read_text("utf-8"))
-        ranking = NGramModel(lexicon.vocabulary(), chat + reference)
+        autocorrect = load_autocorrect(data)
         unigram = typed_frequencies(chat, Lexicon.build(reference, chat, ru).vocabulary())
         predictor = Predictor(NGramModel(unigram, chat, PREDICTION_WEIGHTS))
-        slang = load_slang(data / "processed" / "slang.csv")
-        return cls(Autocorrect(lexicon, slang, language_model=ranking), predictor)
+        return cls(autocorrect, predictor)
 
     def _configured(self, settings: Settings) -> Autocorrect:
         keyboard = copy.copy(self.base)
@@ -135,7 +132,7 @@ class Engine:
             return match_case(word, fixed), "partial" if partial else "letters"
         if settings.fix_typos and (fixed := keyboard._spell(word)):
             return match_case(word, fixed), "typo"
-        if keyboard.known(word):
+        if keyboard.known(word) or (keyboard.backoff and keyboard.backoff.knows(word)):
             return word, "keep_known"
         # Space takes the best guess for an unknown word, but only one letter away: a further
         # guess would often change the meaning of a word that was typed correctly.

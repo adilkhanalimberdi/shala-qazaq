@@ -13,6 +13,8 @@ Then open http://127.0.0.1:8765. It needs the local `data/` folder:
 - `data/splits/train_full.csv` (`research/collect/telegram.py`)
 - `data/models/lexicon.json` and `ru_freq.json` (`research/autocorrect/build_lexicon.py`)
 - `data/processed/kk_reference.txt` and `slang.csv` (team Drive)
+- `data/external/kk_words.json` (`research/corpus/external_words.py`); without it the page works,
+  but knows fewer words
 
 Tests (no data needed):
 

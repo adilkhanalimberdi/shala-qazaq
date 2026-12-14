@@ -76,6 +76,13 @@ jobs:
       - run: uv run ruff check ../../research/collect
       - run: uv run ruff format --check ../../research/collect
       - run: uv run pytest -q ../../research/collect
+      - run: uv run ruff check ../../research/data
+      - run: uv run ruff format --check ../../research/data
+      - run: uv run ruff check ../../research/corpus
+      - run: uv run ruff format --check ../../research/corpus
+      - run: uv run ruff check ../../research/coverage
+      - run: uv run ruff format --check ../../research/coverage
+      - run: uv run pytest -q ../../research/data ../../research/corpus
       - run: uv run ruff check ../../apps/playground
       - run: uv run ruff format --check ../../apps/playground
       - run: uv run pytest -q ../../apps/playground
