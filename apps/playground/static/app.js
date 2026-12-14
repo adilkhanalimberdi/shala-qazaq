@@ -415,7 +415,7 @@ themeButton.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
 
-setTheme(stored("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+setTheme(stored("theme", "dark"));
 buildSettings();
 showSettings();
 then(refresh);
