@@ -75,12 +75,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
     ap.add_argument("--splits", type=Path, default=Path("data/splits"))
+    ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
     ap.add_argument("--ru-freq", type=Path, default=Path("data/models/ru_freq.json"))
     ap.add_argument("--out", type=Path, default=Path("research/predict/results.json"))
     args = ap.parse_args()
 
     reference = (args.data / "kk_reference.txt").read_text(encoding="utf-8").splitlines()
-    chat = read_messages(args.splits / "train.csv")
+    chat = read_messages(args.train)
     dev = sentences(read_messages(args.splits / "dev.csv"))
     ru = json.loads(args.ru_freq.read_text(encoding="utf-8"))
     shuffled = random.Random(13).sample(chat, len(chat))  # noqa: S311 - reproducible, not security

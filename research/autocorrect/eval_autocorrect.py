@@ -33,7 +33,7 @@ def load_texts(data: Path, train: Path) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
-    ap.add_argument("--train", type=Path, default=Path("data/splits/train.csv"))
+    ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
     ap.add_argument("--lexicon", type=Path, default=Path("data/models/lexicon.json"))
     ap.add_argument("--extra-lexicon", action="append", default=[], help="name=path, ablation")
     ap.add_argument("--out", type=Path, default=Path("research/autocorrect/results.json"))

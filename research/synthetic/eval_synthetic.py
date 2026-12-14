@@ -20,7 +20,7 @@ from pathlib import Path
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang
 from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
-from qazaq_nlp.lexicon import Lexicon
+from qazaq_nlp.lexicon import AUTOCORRECT_CHAT_MIN_COUNT, Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.synthetic import (
     make_pairs,
@@ -56,7 +56,7 @@ def split_reference(sentences: list[str]) -> tuple[list[str], list[str]]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
-    ap.add_argument("--train", type=Path, default=Path("data/splits/train.csv"))
+    ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
     ap.add_argument("--ru-freq", type=Path, default=Path("data/models/ru_freq.json"))
     ap.add_argument("--out", type=Path, default=Path("research/synthetic/results.json"))
     args = ap.parse_args()
@@ -66,7 +66,13 @@ def main() -> None:
     with args.train.open(encoding="utf-8", newline="") as f:
         chat = [row["text"] for row in csv.DictReader(f)]
     ru = json.loads(args.ru_freq.read_text(encoding="utf-8"))
-    lex = Lexicon.build(rest, chat, ru)
+    lex = Lexicon.build(
+        rest,
+        chat,
+        ru,
+        chat_min_count=AUTOCORRECT_CHAT_MIN_COUNT,
+        chat_vocab_min_count=AUTOCORRECT_CHAT_MIN_COUNT,
+    )
     slang = load_slang(args.data / "slang.csv")
     model = NGramModel(lex.vocabulary(), chat + rest)
     systems = {
