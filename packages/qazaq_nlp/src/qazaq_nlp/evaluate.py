@@ -211,31 +211,59 @@ NextWord = Callable[[Sequence[str], int], list[str]]  # (left words, k) -> next 
 Complete = Callable[[Sequence[str], str, int], list[str]]  # (left words, prefix, k) -> words
 
 
-def evaluate_next_word(predict: NextWord, sentences: Iterable[Sequence[str]]) -> dict[str, float]:
+def evaluate_next_word(
+    predict: NextWord,
+    sentences: Iterable[Sequence[str]],
+    key: Callable[[str], str] = str.lower,
+) -> dict[str, float]:
+    """`key` decides when a guess counts: two words match when their keys are equal."""
     top1, top3 = Score(), Score()
     for words in sentences:
         for i in range(1, len(words)):
-            guesses = [g.lower() for g in predict(words[:i], 3)]
-            target = words[i].lower()
+            guesses = [key(g) for g in predict(words[:i], 3)]
+            target = key(words[i])
             top1.add(bool(guesses) and guesses[0] == target)
             top3.add(target in guesses[:3])
     return {"positions": top1.n, "top1": round(top1.rate, 4), "top3": round(top3.rate, 4)}
 
 
-def keystrokes_for_word(complete: Complete, left: Sequence[str], word: str, k: int = 3) -> int:
+def keystrokes_for_word(
+    complete: Complete,
+    left: Sequence[str],
+    word: str,
+    k: int = 3,
+    key: Callable[[str], str] = str.lower,
+) -> int:
     """Keys pressed to enter `word`: type letters until it shows up in the top-k, then one tap."""
     for typed in range(len(word)):
-        options = [o.lower() for o in complete(left, word[:typed], k)][:k]
-        if word.lower() in options:
+        options = [key(o) for o in complete(left, word[:typed], k)][:k]
+        if key(word) in options:
             return typed + 1
     return len(word)
 
 
-def evaluate_ksr(complete: Complete, sentences: Iterable[Sequence[str]], k: int = 3) -> dict:
+def evaluate_ksr(
+    complete: Complete,
+    sentences: Iterable[Sequence[str]],
+    k: int = 3,
+    key: Callable[[str], str] = str.lower,
+) -> dict:
     """Keystroke saving rate: 1 - pressed / letters. Spaces are not counted."""
     letters = pressed = 0
     for words in sentences:
         for i, w in enumerate(words):
             letters += len(w)
-            pressed += keystrokes_for_word(complete, words[:i], w, k)
+            pressed += keystrokes_for_word(complete, words[:i], w, k, key)
     return {"letters": letters, "ksr": round(1 - pressed / letters, 4) if letters else 0.0}
+
+
+def perplexity(
+    prob: Callable[[str, Sequence[str]], float], sentences: Iterable[Sequence[str]]
+) -> float:
+    """How surprised the model is by real text (course notebook 13). Lower is better."""
+    log_sum, count = 0.0, 0
+    for words in sentences:
+        for i, word in enumerate(words):
+            log_sum += math.log(prob(word, words[:i]))
+            count += 1
+    return math.exp(-log_sum / count) if count else 0.0
