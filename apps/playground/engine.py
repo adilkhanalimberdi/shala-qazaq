@@ -87,7 +87,10 @@ class Engine:
     @classmethod
     def load(cls, data: Path) -> Engine:
         """Models from the local `data/` folder (never in git)."""
-        chat = read_messages(data / "splits" / "train_full.csv")
+        # Prediction also learns from the Kazakh YouTube comments when they were collected;
+        # autocorrect does worse with them (research/coverage).
+        path = data / "splits" / "train_kk_youtube.csv"
+        chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
         reference = (data / "processed" / "kk_reference.txt").read_text("utf-8").splitlines()
         ru = json.loads((data / "models" / "ru_freq.json").read_text("utf-8"))
         autocorrect = load_autocorrect(data)

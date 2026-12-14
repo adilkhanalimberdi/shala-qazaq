@@ -11,6 +11,8 @@ uv run --project packages/qazaq_nlp python apps/playground/server.py
 Then open http://127.0.0.1:8765. It needs the local `data/` folder:
 
 - `data/splits/train_full.csv` (`research/collect/telegram.py`)
+- `data/splits/train_kk_youtube.csv` (`research/collect/merge.py --kazakh-only --out ...`),
+  optional, for next-word suggestions
 - `data/models/lexicon.json` and `ru_freq.json` (`research/autocorrect/build_lexicon.py`)
 - `data/processed/kk_reference.txt` and `slang.csv` (team Drive)
 - `data/external/kk_words.json` (`research/corpus/external_words.py`); without it the page works,
