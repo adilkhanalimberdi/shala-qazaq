@@ -24,6 +24,8 @@ uv run --project packages/qazaq_nlp --env-file research/collect/.env python rese
 Many videos: put one link per line in `data/collected/videos.txt` and add
 `--file data/collected/videos.txt`.
 
+After a stop (quota, network), add `--skip-collected` to fetch only the videos that are missing.
+
 The result is `data/collected/youtube.csv`, with the columns of `corpus.csv`.
 
 ### What is removed

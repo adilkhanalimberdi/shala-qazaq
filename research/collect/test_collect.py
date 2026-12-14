@@ -1,6 +1,16 @@
 import pytest
 from anonymize import anonymize, hash_id, load_salt, name_pattern
-from youtube import ApiError, comments, retrying, rows, save, take, video_id
+from youtube import (
+    ApiError,
+    api_get,
+    collected,
+    comments,
+    retrying,
+    rows,
+    save,
+    take,
+    video_id,
+)
 
 from qazaq_nlp.data import load_corpus
 
@@ -86,6 +96,15 @@ def test_temporary_failures_are_retried_and_others_are_not() -> None:
         retrying(flaky(1, "commentsDisabled"), wait=0)("comments", {})
 
 
+def test_network_errors_become_retryable(monkeypatch) -> None:
+    def timeout(*args, **kwargs):
+        raise TimeoutError
+
+    monkeypatch.setattr("urllib.request.urlopen", timeout)
+    with pytest.raises(ApiError, match="networkError"):
+        api_get("key")("comments", {})
+
+
 def test_a_failure_half_way_keeps_what_was_fetched() -> None:
     def broken():
         yield {"id": "1"}
@@ -121,4 +140,6 @@ def test_rows_drop_non_cyrillic_and_load_as_a_corpus(tmp_path) -> None:
     assert save(path, made) == 1
     assert save(path, made) == 1  # the same video again replaces its rows
     assert save(path, rows("other", found, SALT)) == 2
+    assert collected(path) == {hash_id("video", SALT), hash_id("other", SALT)}
+    assert collected(tmp_path / "missing.csv") == set()
     assert [m.source for m in load_corpus(path)] == ["youtube", "youtube"]
