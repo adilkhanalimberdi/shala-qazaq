@@ -20,15 +20,17 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterable, Iterator, Set
+from collections.abc import Callable, Iterable, Iterator
 from itertools import islice
 from pathlib import Path
 
-from anonymize import anonymize, hash_id, load_salt
+from anonymize import anonymize, hash_id, load_salt, name_pattern
 
 API = "https://www.googleapis.com/youtube/v3/"
 FIELDS = ("source", "chat_id", "message_id", "user_id", "date", "text")
 _VIDEO_ID = re.compile(r"(?:v=|youtu\.be/|/shorts/|/embed/|/live/)([\w-]{11})(?![\w-])")
+MAX_WORDS = 40  # longer texts are pasted announcements, not chat
+COPIED_WORDS = 8  # the same text this long from another author is copy-paste
 _CYRILLIC = re.compile(r"[а-яёәғқңөұүһі]", re.IGNORECASE)
 
 Get = Callable[[str, dict[str, str]], dict]
@@ -92,23 +94,28 @@ def _pages(resource: str, params: dict[str, str], get: Get) -> Iterator[dict]:
 
 
 def rows(
-    video: str, found: Iterable[dict], salt: bytes, names: Set[str] = frozenset()
+    video: str, found: Iterable[dict], salt: bytes, names: re.Pattern[str] | None = None
 ) -> list[dict[str, str]]:
-    """Corpus rows of one video: Cyrillic text only, each text once."""
-    seen: set[str] = set()
+    """Corpus rows of one video, oldest first, cleaned like the rest of the corpus."""
+    seen: set[tuple[str, str]] = set()
+    copied: set[str] = set()
     out = []
-    for comment in found:
+    for comment in sorted(found, key=lambda c: c["publishedAt"]):
         text = anonymize(comment["textDisplay"], names)
         # Placeholders are Latin, so a comment that was only a mention or a link drops out.
-        if not _CYRILLIC.search(text) or text.lower() in seen:
-            continue
-        seen.add(text.lower())
+        length = len(text.split())
         author = comment.get("authorChannelId", {}).get("value", "")
+        if not _CYRILLIC.search(text) or length > MAX_WORDS:
+            continue
+        if (author, text) in seen or (length >= COPIED_WORDS and text in copied):
+            continue
+        seen.add((author, text))
+        copied.add(text)
         out.append(
             {
                 "source": "youtube",
                 "chat_id": hash_id(video, salt),
-                "message_id": str(int(hash_id(comment["id"], salt), 16)),
+                "message_id": str(len(out) + 1),
                 "user_id": hash_id(author, salt) if author else "",
                 "date": comment["publishedAt"],
                 "text": text,
@@ -144,7 +151,7 @@ def main() -> None:
     ap.add_argument("--file", type=Path, help="text file with one link per line")
     ap.add_argument("--out", type=Path, default=Path("data/collected/youtube.csv"))
     ap.add_argument("--names", type=Path, default=Path("data/collected/names.txt"))
-    ap.add_argument("--max", type=int, default=3000, help="comments per video")
+    ap.add_argument("--max", type=int, default=20_000, help="comments per video")
     args = ap.parse_args()
 
     urls = args.urls + (read_lines(args.file) if args.file else [])
@@ -152,7 +159,7 @@ def main() -> None:
         ap.error("give video links or --file")
     if not (key := os.environ.get("YOUTUBE_API_KEY")):
         ap.error("YOUTUBE_API_KEY is not set, see research/collect/README.md")
-    names = {n.lower() for n in read_lines(args.names)} if args.names.exists() else set()
+    names = name_pattern(read_lines(args.names)) if args.names.exists() else None
     salt = load_salt(args.out.parent / "salt")
     get = api_get(key)
 
