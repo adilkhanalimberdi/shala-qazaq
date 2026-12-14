@@ -31,6 +31,7 @@ from typing import Protocol
 from .alphabet import is_cyrillic_word, match_case, skeleton
 from .data import TypoPair
 from .slang import is_abbreviation
+from .spell import levenshtein
 
 
 class Corrector(Protocol):
@@ -50,21 +51,6 @@ class Identity:
 
 
 MISSPELLED = ("kazakh_letters", "typo", "slang")
-
-
-def levenshtein(a: str, b: str, limit: float = math.inf) -> int:
-    """Plain edit distance. Stops early with a value above `limit` once it cannot be met."""
-    previous = list(range(len(b) + 1))
-    for i, char_a in enumerate(a, 1):
-        current = [i]
-        for j, char_b in enumerate(b, 1):
-            current.append(
-                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (char_a != char_b))
-            )
-        previous = current
-        if min(previous) > limit:
-            break
-    return previous[-1]
 
 
 class NearestWord:
@@ -168,7 +154,7 @@ class AutocorrectReport:
         return out
 
 
-def _left_context(pair: TypoPair) -> list[str]:
+def left_context(pair: TypoPair) -> list[str]:
     """Words before `typed` in its context message (empty when not found)."""
     words = pair.context.split()
     lowered = [w.lower().strip(".,!?;:") for w in words]
@@ -182,7 +168,7 @@ def evaluate_autocorrect(
     rep = AutocorrectReport(k=k)
     for pair in pairs:
         cat = category(pair)
-        left = _left_context(pair)
+        left = left_context(pair)
         got = system.correct(pair.typed, left)
         suggestions = [s.lower() for s in system.suggest(pair.typed, left, k)][:k]
         correct = pair.correct.lower()

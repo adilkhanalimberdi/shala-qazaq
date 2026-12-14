@@ -67,6 +67,21 @@ def distance(typed: str, word: str) -> float:
     return d[n][m]
 
 
+def levenshtein(a: str, b: str, limit: float = math.inf) -> int:
+    """Plain edit distance. Stops early with a value above `limit` once it cannot be met."""
+    previous = list(range(len(b) + 1))
+    for i, char_a in enumerate(a, 1):
+        current = [i]
+        for j, char_b in enumerate(b, 1):
+            current.append(
+                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (char_a != char_b))
+            )
+        previous = current
+        if min(previous) > limit:
+            break
+    return previous[-1]
+
+
 def ngrams(word: str) -> Counter[str]:
     w = f"^{word}$"
     grams: Counter[str] = Counter()
@@ -96,7 +111,7 @@ class SpellIndex:
             for g, v in weights.items():
                 self.postings[g].append((i, v))
 
-    def retrieve(self, typed: str) -> list[str]:
+    def retrieve(self, typed: str, shortlist: int | None = None) -> list[str]:
         q = {g: tf * self.idf.get(g, 0.0) for g, tf in ngrams(typed).items()}
         q_norm = math.sqrt(sum(v * v for v in q.values())) or 1.0
         scores: dict[int, float] = defaultdict(float)
@@ -105,13 +120,15 @@ class SpellIndex:
                 for i, v in self.postings.get(g, ()):
                     scores[i] += qv * v
         best = sorted(scores, key=lambda i: -scores[i] / (self.norms[i] * q_norm))
-        return [self.words[i] for i in best[: self.shortlist]]
+        return [self.words[i] for i in best[: shortlist or self.shortlist]]
 
-    def candidates(self, typed: str, max_distance: float = 2.0) -> list[tuple[str, float]]:
+    def candidates(
+        self, typed: str, max_distance: float = 2.0, shortlist: int | None = None
+    ) -> list[tuple[str, float]]:
         """(word, cost) sorted by cost; cost = distance minus a small frequency bonus."""
         t = typed.lower()
         out = []
-        for w in self.retrieve(t):
+        for w in self.retrieve(t, shortlist):
             if w == t:
                 continue
             dist = distance(t, w)

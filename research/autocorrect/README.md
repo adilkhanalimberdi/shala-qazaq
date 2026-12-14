@@ -24,14 +24,35 @@ the known word with the smallest plain Levenshtein distance (ties: the more freq
 | M0: change nothing | 0% | 0% | 0% | 0% | 0% | 0% |
 | B1: nearest known word | 65.8% | 76.5% | 65.3% | **86.8%** | **91.2%** | 4.5% |
 | v1: restore letters | 69.2% | 70.1% | 97.9% | 0% | 0% | 95.5% |
-| **v2: + spelling (default)** | **85.9%** | **94.0%** | **97.9%** | 57.4% | 82.4% | 95.5% |
+| v2: + spelling, weighted distance order | 85.9% | 94.0% | 97.9% | 57.4% | 82.4% | 95.5% |
+| **v3: + language model order (default)** | **94.4%** | **96.6%** | **97.9%** | **86.8%** | **91.2%** | **95.5%** |
 
-- Overall v2 beats the baseline by 20 points at top-1 and 18 points at top-3.
-- On typos alone the baseline is better than v2 (86.8% vs 57.4% at top-1). Of the 20 typos that
-  only the baseline gets first: 15 have the right word second or third in our list, 1 has it
-  lower, 5 miss it in the TF-IDF shortlist of 40. This is a ranking problem: our weighted
-  distance outweighs word frequency. Next step: rank candidates with an n-gram language model.
-- Loose and strict spelling share one ranking; they differ only in when a word is replaced.
+- v3 beats the baseline by 29 points at top-1 and 20 points at top-3.
+- On typos alone v3 ties the baseline; it does not beat it. The overall gain comes from Kazakh
+  letters and slang.
+- v3 only changes the order of suggestions. What gets replaced is the same as in v2 strict.
+
+## How candidates are ranked (v3)
+
+`score = log P(candidate | two words before) - 3 * Levenshtein(typed, candidate)`
+
+`P` is an interpolation of unigram, bigram and trigram with the weights 0.1, 0.3, 0.6 (course
+notebook 13). Unigram: lexicon frequency. Bigrams and trigrams: chat train split and the Kazakh
+reference sentences. 200 candidates come from the TF-IDF shortlist.
+
+Settings were chosen on the 68 typos of the dev set (`tune_ranking.py`, `ranking_grid.json`):
+
+| Typos right at top-1 of 68 | weighted distance | plain distance |
+|---|---|---|
+| unigram, shortlist 40 | 53 | 54 |
+| unigram, shortlist 200 | 57 | 59 |
+| n-gram on chat, shortlist 200 | 55 | 57 |
+| n-gram on chat + reference, shortlist 200 | 56 | 59 |
+
+- A longer shortlist and the plain distance help. Shortlist 500 adds nothing over 200.
+- The context does not help here: the best n-gram model equals the unigram. The chat train split
+  is small (about 40 000 words) and the reference text is formal.
+- Differences of one or two words are noise. We kept the lecture weights.
 
 ## Keyboard metrics
 
@@ -79,5 +100,6 @@ Full numbers for every variant are in `results.json`.
 ```bash
 uv run --project packages/qazaq_nlp --group research \
     python research/autocorrect/build_lexicon.py --ru-freq data/models/ru_freq.json
+uv run --project packages/qazaq_nlp python research/autocorrect/tune_ranking.py
 uv run --project packages/qazaq_nlp python research/autocorrect/eval_autocorrect.py
 ```
