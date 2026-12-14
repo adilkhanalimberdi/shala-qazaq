@@ -3,6 +3,7 @@
 const GROUPS = [
   ["Автозамена", [
     ["autocorrect", "Менять слова сами", "Главный выключатель. Без него текст остаётся как напечатан."],
+    ["accept_on_space", "Заменять по пробелу", "Выключи, и менять слова будет только Tab."],
     ["restore_letters", "Возвращать казахские буквы", "калай → қалай"],
     ["complete_partial", "Доделывать частично набранные", "адемі → әдемі"],
     ["fix_typos", "Исправлять опечатки", "Только когда одно слово явно ближе остальных."],
@@ -29,7 +30,7 @@ const RANGES = [
 ];
 
 const DEFAULTS = {
-  autocorrect: true, restore_letters: true, complete_partial: true, fix_typos: true,
+  autocorrect: true, accept_on_space: true, restore_letters: true, complete_partial: true, fix_typos: true,
   use_context: true, guess_letters: false, replace_slang: false, protect_names: true,
   protect_caps: true, backspace_undo: true, suggest_fixes: true, complete_word: true,
   next_word: true, use_language_model: true, margin: 1, typo_reach: 0.6, count: 3,
@@ -46,7 +47,7 @@ const PRESETS = {
 
 // Switches that do nothing while autocorrect itself is off.
 const NEEDS_AUTOCORRECT = [
-  "restore_letters", "complete_partial", "fix_typos", "guess_letters", "replace_slang",
+  "accept_on_space", "restore_letters", "complete_partial", "fix_typos", "guess_letters", "replace_slang",
   "protect_names", "protect_caps", "backspace_undo", "margin", "typo_reach",
 ];
 
@@ -54,6 +55,7 @@ const REASONS = {
   letters: "вернула казахские буквы",
   partial: "доделала казахские буквы",
   typo: "исправила опечатку",
+  close: "незнакомое слово, взяла ближайшее",
   slang: "раскрыла сокращение",
   keep_off: "автозамена выключена",
   keep_known: "знает это слово, оставила",
@@ -80,6 +82,7 @@ let suggestRequest = 0;
 let queue = Promise.resolve();
 let choices = [];
 let selected = 0;
+let chosenByArrows = false;
 
 function stored(key, fallback) {
   try {
@@ -123,6 +126,7 @@ function replace(start, end, value) {
 
 // The word that ends at `end` is finished: ask what to do with it.
 async function finishWord(end) {
+  if (!settings.accept_on_space) return;
   const before = textarea.value.slice(0, end);
   if (!WORD_END.test(before)) return;
   const answer = await ask("/api/correct", before);
@@ -182,6 +186,8 @@ function pick({ word, kind, reason }) {
 
 function hideSuggestions() {
   choices = [];
+  chosenByArrows = false;
+  popup.classList.remove("armed");
   popup.replaceChildren();
   popup.hidden = true;
 }
@@ -218,7 +224,8 @@ function placeSuggestions() {
   popup.style.top = `${Math.min(top, textarea.offsetHeight) + 4}px`;
 }
 
-function showSuggestions(items) {
+// `armed`: the highlighted word is what the space bar will put into the text.
+function showSuggestions(items, armed) {
   hideSuggestions();
   if (!items.length || !textarea.value || document.activeElement !== textarea) return;
   choices = items;
@@ -232,6 +239,7 @@ function showSuggestions(items) {
     button.addEventListener("click", () => pick(item));
     popup.append(button);
   }
+  popup.classList.toggle("armed", armed);
   select(items.findIndex((item) => item.kind !== "keep"));
   placeSuggestions();
 }
@@ -250,9 +258,9 @@ async function refresh() {
       ...items,
     ];
   }
-  showSuggestions(items);
+  showSuggestions(items, Boolean(will) && settings.accept_on_space);
   preview.textContent = !answer.word ? ""
-    : will ? `пробел заменит «${answer.word}» на «${answer.result}»`
+    : will ? `${settings.accept_on_space ? "пробел" : "Tab"} заменит «${answer.word}» на «${answer.result}»`
     : `«${answer.word}»: ${REASONS[answer.reason]}`;
 }
 
@@ -277,7 +285,13 @@ textarea.addEventListener("keydown", (event) => {
     }
     if (atEnd && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
+      chosenByArrows = true;
+      popup.classList.toggle("armed", settings.accept_on_space);
       return select(selected + (event.key === "ArrowDown" ? 1 : -1));
+    }
+    if (event.key === " " && chosenByArrows && settings.accept_on_space) {
+      event.preventDefault();
+      return pick(choices[selected]);
     }
   }
   if (event.key !== "Backspace" || !settings.backspace_undo || !lastChange) return;
