@@ -16,7 +16,7 @@ from pathlib import Path
 
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang, load_typos
-from qazaq_nlp.evaluate import Identity, evaluate_autocorrect
+from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
 from qazaq_nlp.lexicon import Lexicon
 
 
@@ -37,6 +37,7 @@ def main() -> None:
     loose = {"spell_max_distance": 1.0, "spell_gap": 0.3}
     systems = {
         "M0 identity": Identity(),
+        "B1 nearest word": NearestWord(lex.vocabulary()),
         "v1 restore": Autocorrect(lex, slang, **restore_only),
         "v1 + partial": Autocorrect(lex, slang, use_spell=False),
         "v2 strict (default)": Autocorrect(lex, slang),
@@ -65,7 +66,7 @@ def main() -> None:
                 w.writerows(rep.errors)
 
     args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
-    cols = ["accuracy", "precision", "changed", "fixed", "false_change", "suggest@3"]
+    cols = ["accuracy", "precision", "changed", "fixed", "false_change", "top1", "top@3", "suggest@3"]
     cols += ["kazakh_letters:ok", "typo:ok"]
     cols += ["slang:ok", "slang_keep:ok"]
     print(f"{'system':20}" + "".join(f"{c.split(':')[0][:13]:>14}" for c in cols))
