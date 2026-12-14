@@ -31,9 +31,12 @@ The result is `data/collected/youtube.csv`, with the columns of `corpus.csv`.
 - Author names are never stored. User, video and comment ids are keyed hashes; the key is in
   `data/collected/salt`.
 - Links, e-mails, phone numbers and @mentions become `<URL>`, `<EMAIL>`, `<PHONE>`, `<USER>`.
-- Personal names inside a text are hidden only when listed in `data/collected/names.txt`
-  (one per line). Without that file they stay.
-- Comments with no Cyrillic letters and repeated texts are dropped.
+- Personal names inside a text are hidden, with their endings, when listed in
+  `data/collected/names.txt` (one per line). The list is private.
+
+The cleaning follows the team's parsing notebook: the same text twice from one author is kept
+once, copied texts of 8 words or more are kept once, texts over 40 words are dropped. Unlike the
+notebook, comments with no Cyrillic letters are dropped too.
 
 Typos and slang are not touched.
 

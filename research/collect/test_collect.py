@@ -1,5 +1,5 @@
 import pytest
-from anonymize import anonymize, hash_id, load_salt
+from anonymize import anonymize, hash_id, load_salt, name_pattern
 from youtube import comments, rows, save, video_id
 
 from qazaq_nlp.data import load_corpus
@@ -10,7 +10,10 @@ SALT = b"test-salt"
 def test_anonymize_hides_contacts_and_keeps_the_text() -> None:
     text = "@aru.k  жазш mail@test.kz, +7 (701) 123-45-67 https://example.com/x бағасы 15000 тг"
     assert anonymize(text) == "<USER> жазш <EMAIL>, <PHONE> <URL> бағасы 15000 тг"
-    assert anonymize("Дана кайдасн", {"дана"}) == "<NAME> кайдасн"
+    names = name_pattern(["Дана"])
+    assert anonymize("данаға айт, кайдасн Дана", names) == "<NAME> айт, кайдасн <NAME>"
+    assert anonymize("мында ма", names) == "мында ма"
+    assert name_pattern([]) is None
 
 
 def test_ids_are_keyed_and_the_salt_is_kept(tmp_path) -> None:
@@ -63,8 +66,24 @@ def test_comments_follow_pages_and_replies() -> None:
     assert [c["id"] for c in comments("video", fake_get)] == ["a", "r0", "r1", "b"]
 
 
-def test_rows_drop_repeats_and_non_cyrillic_and_load_as_a_corpus(tmp_path) -> None:
-    found = [{"id": str(i), **snippet(t)} for i, t in enumerate(["Сәлем", "сәлем", "nice", "@x"])]
+def test_rows_follow_the_corpus_cleaning_rules() -> None:
+    long_text = "бұл " * 41
+    copied = "мына сілтемеге кіріп тегін сыйлық алып кетіңдер бәрің"
+    found = [
+        {"id": "1", **snippet("ок")},
+        {"id": "2", **snippet("ок")},
+        {"id": "3", **snippet("ок"), "authorChannelId": {"value": "other"}},
+        {"id": "4", **snippet(long_text)},
+        {"id": "5", **snippet(copied)},
+        {"id": "6", **snippet(copied), "authorChannelId": {"value": "other"}},
+    ]
+    made = rows("video", found, SALT)
+    assert [r["text"] for r in made] == ["ок", "ок", copied]
+    assert [r["message_id"] for r in made] == ["1", "2", "3"]
+
+
+def test_rows_drop_non_cyrillic_and_load_as_a_corpus(tmp_path) -> None:
+    found = [{"id": str(i), **snippet(t)} for i, t in enumerate(["Сәлем", "Сәлем", "nice", "@x"])]
     made = rows("video", found, SALT)
     assert [r["text"] for r in made] == ["Сәлем"]
     assert made[0]["user_id"] == hash_id("channel", SALT)
