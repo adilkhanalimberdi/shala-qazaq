@@ -17,13 +17,13 @@ from .alphabet import STRIP
 
 VOWELS = set("аәеёиіоөуұүыэюя")
 _ROWS = ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"]
-_NEIGHBOURS: dict[str, set[str]] = defaultdict(set)
+NEIGHBOURS: dict[str, set[str]] = defaultdict(set)
 for r, row in enumerate(_ROWS):
     for c, ch in enumerate(row):
         for dr, dc in ((0, -1), (0, 1), (-1, 0), (-1, 1), (1, 0), (1, -1)):
             rr, cc = r + dr, c + dc
             if 0 <= rr < len(_ROWS) and 0 <= cc < len(_ROWS[rr]):
-                _NEIGHBOURS[ch].add(_ROWS[rr][cc])
+                NEIGHBOURS[ch].add(_ROWS[rr][cc])
 _PLAIN = {chr(k): v for k, v in STRIP.items()}  # қ -> к ...
 
 
@@ -32,7 +32,7 @@ def sub_cost(a: str, b: str) -> float:
         return 0.0
     if _PLAIN.get(a) == b or _PLAIN.get(b) == a or {a, b} == {"і", "ы"}:
         return 0.2  # Kazakh letter vs. its Russian-keyboard stand-in
-    if b in _NEIGHBOURS.get(a, ()):
+    if b in NEIGHBOURS.get(a, ()):
         return 0.6
     return 1.0
 

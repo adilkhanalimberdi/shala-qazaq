@@ -86,3 +86,8 @@ Next word and completion take unigram counts and n-grams from the chat train spl
 weights 0.6, 0.3, 0.1 chosen on the dev split by perplexity. The general word list ranks function
 words of books first, and the reference text does not help to predict chat.
 Numbers: `research/predict/README.md`.
+
+## 2026-12-14 Synthetic test holds out 200 reference sentences
+
+The test script builds its own word list and language model without them, so the models used
+elsewhere stay as they were. Text is lowercased, as in chats. Numbers: `research/synthetic/README.md`.
