@@ -62,3 +62,11 @@ words from the test chat, labelled by a person on the team, run once at the end.
 Track D metrics (top-1, top-3 on misspelled words, baseline = smallest edit distance) are
 reported next to our keyboard metrics (change precision, correct words broken).
 See `docs/final-project.md`.
+
+## 2026-12-12 Track D metrics: what is ranked and what the baseline is
+
+- top-1 and top-3 are measured on misspelled words: `kazakh_letters`, `typo` and slang
+  abbreviations. Synonym labels (`slang_keep`) are not errors under our style rule.
+- The ranking of a system is its replacement (if any) followed by its suggestions.
+- Baseline: plain Levenshtein to the nearest word of the same word list our system uses.
+  Ties go to the more frequent word, which keeps the baseline fair and not artificially weak.
