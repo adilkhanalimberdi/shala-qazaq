@@ -9,7 +9,7 @@
 </head>
 <body>
   <header>
-    <div class="brand"><span aria-hidden="true">қ</span>Shala Qazaq</div>
+    <div class="brand">Shala Qazaq</div>
     <div id="presets" class="presets" role="group" aria-label="Готовые режимы"></div>
     <button type="button" id="theme" class="icon">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
@@ -29,18 +29,16 @@
   <main>
     <div class="column">
       <section class="composer">
-        <div class="bar">
-          <label for="text">Сообщение</label>
-          <button type="button" id="clear" class="link">Очистить</button>
-        </div>
+        <label for="text" class="hidden">Сообщение</label>
         <div class="field">
           <textarea id="text" rows="6" spellcheck="false" autocorrect="off" autocapitalize="off"
-            autocomplete="off" placeholder="калай жагдайын…"></textarea>
+            autocomplete="off" placeholder="Начни печатать сообщение…"></textarea>
           <div id="suggestions" class="suggestions" role="listbox" aria-label="Подсказки" hidden></div>
         </div>
         <div class="composer-foot">
           <p id="preview" role="status"></p>
           <p class="keys"><kbd>Tab</kbd> принять <kbd>↑</kbd><kbd>↓</kbd> выбрать <kbd>Esc</kbd> скрыть</p>
+          <button type="button" id="clear" class="link">Очистить</button>
         </div>
       </section>
 
