@@ -8,6 +8,10 @@ and mixes likely errors (unknown words, Kazakh words typed without Kazakh letter
 words, so the test also measures how often correct words get broken. No model suggestions are
 shown: the person labelling writes the correct form themselves, in the writer's own style.
 
+A second sheet, when the first one has too few misspelled words:
+    ... make_annotation_sheet.py --exclude data/annotation/test_sheet.csv \
+        --out data/annotation/test_sheet_2.csv --suspects 900 --ordinary 0 --seed 8
+
 Output (local only): data/annotation/test_sheet.csv with columns
 id, typed, correct, is_slang, context. `correct` and `is_slang` are left empty.
 """
@@ -35,7 +39,14 @@ def main() -> None:
     ap.add_argument("--suspects", type=int, default=400)
     ap.add_argument("--ordinary", type=int, default=150)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument(
+        "--exclude", type=Path, help="an earlier sheet: skip its words and continue its ids"
+    )
     args = ap.parse_args()
+    done: set[tuple[str, str]] = set()
+    if args.exclude:
+        with args.exclude.open(encoding="utf-8-sig", newline="") as f:
+            done = {(row["typed"].lower(), row["context"]) for row in csv.DictReader(f)}
 
     messages = load_corpus(args.test)
     dev_contexts = {" ".join(t.context.lower().split()) for t in load_typos(args.dev)}
@@ -52,6 +63,8 @@ def main() -> None:
             if tok.kind is not Kind.WORD or len(w) < 2 or not is_cyrillic_word(w) or w in seen_here:
                 continue
             seen_here.add(w)
+            if (w, m.text) in done:
+                continue
             known = lex.p_kk(w) or lex.p_ru(w)
             stripped_kazakh = not has_kazakh_letters(w) and bool(restorer.candidates(w))
             (suspects if (not known or stripped_kazakh) else ordinary).append((tok.text, m.text))
@@ -65,7 +78,7 @@ def main() -> None:
     with args.out.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "typed", "correct", "is_slang", "context"])
-        for i, (typed, context) in enumerate(picked, 1):
+        for i, (typed, context) in enumerate(picked, len(done) + 1):
             w.writerow([i, typed, "", "", context])
     print(
         f"test messages {len(messages)}; candidates: {len(suspects)} likely errors, "
