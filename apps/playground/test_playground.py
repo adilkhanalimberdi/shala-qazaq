@@ -63,6 +63,9 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
             return json.load(response)
 
     try:
+        font = url.replace("/api/correct", "/fonts/inter-cyrillic-ext.woff2")
+        with urllib.request.urlopen(font, timeout=5) as response:  # noqa: S310
+            assert response.read()[:4] == b"wOF2"
         assert post({"text": "калай", "settings": {}})["result"] == "қалай"
         for body, headers in (({"text": 1, "settings": {}}, {}), ({}, {"Host": "evil.test"})):
             with pytest.raises(urllib.error.HTTPError):

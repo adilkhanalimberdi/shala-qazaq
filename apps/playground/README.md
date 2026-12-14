@@ -20,3 +20,6 @@ Tests (no data needed):
 cd packages/qazaq_nlp
 uv run pytest -q ../../apps/playground
 ```
+
+The font is Inter from `@fontsource-variable/inter` 5.3.0 (SIL Open Font License, `static/fonts/LICENSE`),
+kept in the repo so the page works offline.

@@ -21,6 +21,10 @@ FILES = {
     "/": ("index.html", "text/html"),
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    **{
+        f"/fonts/inter-{subset}.woff2": (f"fonts/inter-{subset}-wght-normal.woff2", "font/woff2")
+        for subset in ("latin", "cyrillic", "cyrillic-ext")
+    },
 }
 MAX_TEXT = 2000
 MAX_BODY = 20_000
@@ -35,7 +39,8 @@ def handler(engine: Engine) -> type[BaseHTTPRequestHandler]:
 
         def _send(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
             self.send_response(status)
-            self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+            charset = "" if content_type.startswith("font/") else "; charset=utf-8"
+            self.send_header("Content-Type", content_type + charset)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Security-Policy", "default-src 'self'")
