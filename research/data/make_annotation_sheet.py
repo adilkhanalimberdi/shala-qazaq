@@ -44,9 +44,12 @@ def main() -> None:
     )
     args = ap.parse_args()
     done: set[tuple[str, str]] = set()
+    first_id = 1
     if args.exclude:
         with args.exclude.open(encoding="utf-8-sig", newline="") as f:
-            done = {(row["typed"].lower(), row["context"]) for row in csv.DictReader(f)}
+            earlier = list(csv.DictReader(f))
+        done = {(row["typed"].lower(), row["context"]) for row in earlier}
+        first_id = max(int(row["id"]) for row in earlier) + 1
 
     messages = load_corpus(args.test)
     dev_contexts = {" ".join(t.context.lower().split()) for t in load_typos(args.dev)}
@@ -78,7 +81,7 @@ def main() -> None:
     with args.out.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "typed", "correct", "is_slang", "context"])
-        for i, (typed, context) in enumerate(picked, len(done) + 1):
+        for i, (typed, context) in enumerate(picked, first_id):
             w.writerow([i, typed, "", "", context])
     print(
         f"test messages {len(messages)}; candidates: {len(suspects)} likely errors, "

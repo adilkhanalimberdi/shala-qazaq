@@ -41,3 +41,5 @@ Thumbs.db
 
 # Course materials (lectures, assignments): kept locally
 /materials/
+
+*.pptx

@@ -2,6 +2,8 @@
 
 Usage (from the repo root):
     uv run --project packages/qazaq_nlp python research/data/convert_labels.py
+With a second labelled sheet, name both files:
+    ... convert_labels.py "data/annotation/test_sheet - разметка.csv" <second labelled>.csv
 
 Spaces around words and punctuation at their ends are removed. A row is dropped when `correct`
 is empty, when its id is repeated or unknown, or when `typed` was edited. Rows with an unclear
@@ -70,15 +72,26 @@ def read(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def read_originals(paths: Sequence[Path]) -> dict[str, str]:
+    """id -> typed, from the unlabelled sheets that exist."""
+    return {r["id"]: r["typed"] for path in paths if path.exists() for r in read(path)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("sheets", nargs="*", type=Path, help="labelled CSV files")
-    ap.add_argument("--original", type=Path, default=Path("data/annotation/test_sheet.csv"))
+    ap.add_argument(
+        "--original",
+        nargs="+",
+        type=Path,
+        default=[Path(f"data/annotation/test_sheet{n}.csv") for n in ("", "_2")],
+        help="the unlabelled sheets",
+    )
     ap.add_argument("--out", type=Path, default=Path("data/processed/test_typos.csv"))
     args = ap.parse_args()
 
     sheets = args.sheets or [Path("data/annotation/test_sheet - разметка.csv")]
-    original = {r["id"]: r["typed"] for r in read(args.original)}
+    original = read_originals(args.original)
     good, problems = convert([row for path in sheets for row in read(path)], original)
     for problem, ids in problems.items():
         print(f"dropped, {problem}: {len(ids)} rows, ids {', '.join(ids[:20])}")

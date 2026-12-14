@@ -1,4 +1,4 @@
-from convert_labels import convert, strip_punctuation
+from convert_labels import convert, read_originals, strip_punctuation
 
 
 def row(number: str, typed: str, correct: str, slang: str = "") -> dict[str, str]:
@@ -31,3 +31,11 @@ def test_bad_rows_are_dropped_and_named() -> None:
         "is_slang is not 0, 1 or empty": ["5"],
         "unknown id": ["9"],
     }
+
+
+def test_originals_of_both_sheets_are_read_and_a_missing_one_is_skipped(tmp_path) -> None:
+    first, second = tmp_path / "a.csv", tmp_path / "b.csv"
+    first.write_text("id,typed\n1,калай\n", "utf-8")
+    second.write_text("id,typed\n551,крч\n", "utf-8")
+    paths = [first, second, tmp_path / "none.csv"]
+    assert read_originals(paths) == {"1": "калай", "551": "крч"}
