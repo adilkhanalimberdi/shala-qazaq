@@ -3,11 +3,13 @@ from collections.abc import Sequence
 from qazaq_nlp.data import TypoPair
 from qazaq_nlp.evaluate import (
     Identity,
+    NearestWord,
     category,
     evaluate_autocorrect,
     evaluate_ksr,
     evaluate_next_word,
     keystrokes_for_word,
+    levenshtein,
 )
 
 PAIRS = [
@@ -96,3 +98,32 @@ def test_slang_synonym_is_kept() -> None:
     assert category(TypoPair("адемі", "әдемі", False, "")) == "kazakh_letters"
     rep = evaluate_autocorrect(Identity(), [TypoPair("кринж", "стыдно", True, "")]).as_dict()
     assert rep["accuracy"] == 1.0
+
+
+def test_levenshtein() -> None:
+    assert levenshtein("калай", "қалай") == 1
+    assert levenshtein("првиет", "привет") == 2  # a swap costs two plain edits
+    assert levenshtein("", "кел") == 3
+    assert levenshtein("абвгд", "еёжзи", limit=1) > 1
+
+
+def test_nearest_word_baseline() -> None:
+    baseline = NearestWord({"қалай": 0.2, "малай": 0.1, "керек": 0.5, "келеді": 0.3})
+    assert baseline.suggest("калай", [], 2) == ["қалай", "малай"]  # tie: the frequent one first
+    assert baseline.suggest("Калай", [], 1) == ["Қалай"]
+    assert baseline.correct("керек", []) == "керек"  # known word is kept
+    assert baseline.correct("керк", []) == "керек"
+    assert baseline.correct("ok", []) == "ok"
+
+
+def test_ranking_metrics_count_only_misspelled_words() -> None:
+    system = Table(
+        fixes={"калай": "қалай"},
+        hints={"бызге": ["быз", "бізге"], "пж": ["пожалуйста"]},
+    )
+    report = evaluate_autocorrect(system, PAIRS).as_dict()
+    assert report["misspelled"] == 4  # the already correct "керек" is not ranked
+    assert report["top1"] == 0.5  # калай, пж
+    assert report["top@3"] == 0.75  # plus бызге in second place
+    assert report["kazakh_letters:top1"] == 0.5
+    assert report["typo:top@3"] == 0.0
