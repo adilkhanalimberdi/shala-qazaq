@@ -79,3 +79,10 @@ because the longer shortlist lowered change precision from 98.0% to 97.4%.
 
 Open for the synthetic test: the lexicon and the language model use all reference sentences. The
 sentences of that test must be held out and both rebuilt without them.
+
+## 2026-12-14 Prediction uses chat frequencies and no reference text
+
+Next word and completion take unigram counts and n-grams from the chat train split only, with
+weights 0.6, 0.3, 0.1 chosen on the dev split by perplexity. The general word list ranks function
+words of books first, and the reference text does not help to predict chat.
+Numbers: `research/predict/README.md`.
