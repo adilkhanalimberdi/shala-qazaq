@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шала қазақ: проба клавиатуры</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Шала қазақ</h1>
+    <button type="button" id="theme" class="plain">Тёмная тема</button>
+  </header>
+
+  <main>
+    <section class="pad">
+      <label for="text" class="hidden">Сообщение</label>
+      <textarea id="text" rows="5" spellcheck="false" autocorrect="off" autocapitalize="off"
+        autocomplete="off" placeholder="Пиши как в чате, например: калай жагдайын"></textarea>
+      <div id="strip" class="strip" aria-label="Подсказки"></div>
+      <p id="preview" class="preview" role="status"></p>
+
+      <div class="samples">
+        <span>Примеры:</span>
+        <button type="button" class="chip">калай жагдайын </button>
+        <button type="button" class="chip">бугин сабакка бармаймын </button>
+        <button type="button" class="chip">бзр жок крч </button>
+        <button type="button" class="chip">привет как дела </button>
+        <button type="button" id="clear" class="plain">Очистить</button>
+      </div>
+
+      <h2>Что сделала программа</h2>
+      <ol id="log" class="log" aria-live="polite"></ol>
+      <p id="empty" class="quiet">Напиши слово и нажми пробел: здесь появится, что с ним произошло и почему.</p>
+    </section>
+
+    <aside>
+      <h2>Настройки</h2>
+      <div id="presets" class="presets"></div>
+      <div id="settings"></div>
+    </aside>
+  </main>
+</body>
+</html>

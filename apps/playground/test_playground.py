@@ -1,0 +1,71 @@
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+from engine import Engine, Settings
+from server import handler
+
+from qazaq_nlp.autocorrect import Autocorrect
+from qazaq_nlp.data import SlangEntry
+from qazaq_nlp.lexicon import Lexicon
+from qazaq_nlp.ngram import NGramModel
+from qazaq_nlp.predict import Predictor
+
+TEXTS = ["қалай жағдай", "қалай барасың", "сен қалайсың"] * 5
+
+
+@pytest.fixture(scope="module")
+def engine() -> Engine:
+    lexicon = Lexicon.build(TEXTS, TEXTS, {"привет": 0.01, "крч": 0.0})
+    model = NGramModel(lexicon.vocabulary(), TEXTS)
+    slang = {"крч": SlangEntry("крч", "короче", False)}
+    return Engine(Autocorrect(lexicon, slang, language_model=model), Predictor(model))
+
+
+def test_restores_letters_unless_switched_off(engine: Engine) -> None:
+    assert engine.correct("калай", Settings())["result"] == "қалай"
+    for off in (Settings(autocorrect=False), Settings(restore_letters=False, fix_typos=False)):
+        assert engine.correct("калай", off)["result"] == "калай"
+
+
+def test_names_and_slang_follow_their_switches(engine: Engine) -> None:
+    assert engine.correct("сен Калай", Settings())["reason"] == "keep_name"
+    assert engine.correct("сен Калай", Settings(protect_names=False))["result"] == "Қалай"
+    assert engine.correct("крч", Settings())["result"] == "крч"
+    assert engine.correct("крч", Settings(replace_slang=True))["result"] == "короче"
+
+
+def test_strip_offers_completions_and_next_words(engine: Engine) -> None:
+    completing = engine.suggest("бар", Settings())["items"]
+    assert {"word": "барасың", "kind": "complete"} in completing
+    assert engine.suggest("қалай ", Settings())["items"][0]["kind"] == "next"
+    assert engine.suggest("қалай ", Settings(next_word=False))["items"] == []
+
+
+@pytest.mark.parametrize("bad", [None, {"x": 1}, {"autocorrect": 1}, {"margin": 9}, {"count": 0}])
+def test_bad_settings_are_rejected(bad: object) -> None:
+    with pytest.raises(ValueError, match="settings"):
+        Settings.parse(bad)
+
+
+def test_server_answers_and_refuses(engine: Engine) -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/api/correct"
+
+    def post(body: dict, **headers: str) -> dict:
+        headers = {"Content-Type": "application/json", **headers}
+        request = urllib.request.Request(url, json.dumps(body).encode(), headers)
+        with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310
+            return json.load(response)
+
+    try:
+        assert post({"text": "калай", "settings": {}})["result"] == "қалай"
+        for body, headers in (({"text": 1, "settings": {}}, {}), ({}, {"Host": "evil.test"})):
+            with pytest.raises(urllib.error.HTTPError):
+                post(body, **headers)
+    finally:
+        server.shutdown()
