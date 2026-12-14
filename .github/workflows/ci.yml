@@ -73,6 +73,9 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - run: uv run ruff check ../../research/collect
+      - run: uv run ruff format --check ../../research/collect
+      - run: uv run pytest -q ../../research/collect
 
   survey-web:
     runs-on: ubuntu-latest
