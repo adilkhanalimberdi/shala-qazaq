@@ -75,7 +75,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
     ap.add_argument("--splits", type=Path, default=Path("data/splits"))
-    ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
+    ap.add_argument("--train", type=Path, default=Path("data/splits/train_kk_youtube.csv"))
     ap.add_argument("--ru-freq", type=Path, default=Path("data/models/ru_freq.json"))
     ap.add_argument("--out", type=Path, default=Path("research/predict/results.json"))
     args = ap.parse_args()
