@@ -20,6 +20,7 @@ const GROUPS = [
     ["use_language_model", "Порядок по соседним словам", "n-граммы выбирают, что показать первым."],
   ]],
 ];
+const RANGE_TAB = "Тонко";
 
 const RANGES = [
   ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
@@ -63,12 +64,11 @@ const REASONS = {
   keep_latin: "не кириллица, не трогала",
 };
 
-const KINDS = { fix: "исправить", complete: "дописать", next: "дальше" };
 const SEPARATOR = /[\s.,!?;:)…]/;
 const WORD_END = /\p{L}$/u;
 
 const textarea = document.querySelector("#text");
-const strip = document.querySelector("#strip");
+const popup = document.querySelector("#suggestions");
 const preview = document.querySelector("#preview");
 const log = document.querySelector("#log");
 const empty = document.querySelector("#empty");
@@ -78,6 +78,8 @@ let settings = { ...DEFAULTS, ...stored("settings", {}) };
 let lastChange = null;
 let suggestRequest = 0;
 let queue = Promise.resolve();
+let choices = [];
+let selected = 0;
 
 function stored(key, fallback) {
   try {
@@ -139,9 +141,9 @@ function addToLog(answer, start) {
   const item = element("li");
   const word = element("span", "word", changed ? `${answer.word} → ` : answer.word);
   if (changed) word.append(element("span", "changed", answer.result));
-  item.append(word);
+  item.append(word, element("span", "why", REASONS[answer.reason]));
   if (changed) {
-    const undo = element("button", "plain", "Вернуть");
+    const undo = element("button", "link", "Вернуть");
     undo.type = "button";
     undo.addEventListener("click", () => {
       if (textarea.value.startsWith(answer.result, start)) {
@@ -151,10 +153,7 @@ function addToLog(answer, start) {
       }
     });
     item.append(undo);
-  } else {
-    item.append(element("span"));
   }
-  item.append(element("span", "why other", REASONS[answer.reason]));
   const others = answer.options.filter((option) => option !== answer.result);
   if (others.length) {
     item.append(element("span", "other", `другие варианты: ${others.join(", ")}`));
@@ -164,25 +163,77 @@ function addToLog(answer, start) {
   empty.hidden = true;
 }
 
-function pick(word, kind) {
+function pick({ word, kind, reason }) {
   const cursor = textarea.selectionStart;
   const before = textarea.value.slice(0, cursor);
   const typed = kind === "next" ? "" : before.match(/[\p{L}'’-]*$/u)[0];
   const gap = kind === "next" && before && !/\s$/.test(before) ? " " : "";
-  textarea.setRangeText(`${gap}${word} `, cursor - typed.length, cursor, "end");
+  const start = cursor - typed.length;
+  textarea.setRangeText(`${gap}${word} `, start, cursor, "end");
   lastChange = null;
+  // Accepting the pending replacement is a change the history should show and undo.
+  if (reason) {
+    lastChange = { start, from: typed, to: word };
+    addToLog({ word: typed, result: word, reason, options: [] }, start);
+  }
   textarea.focus();
   refresh();
 }
 
-function key(label, note, onClick, className) {
-  const button = element("button", className, label);
-  button.type = "button";
-  if (note) button.append(element("small", "", note));
-  // Keep the cursor in the text while a key is pressed.
-  button.addEventListener("mousedown", (event) => event.preventDefault());
-  button.addEventListener("click", onClick);
-  return button;
+function hideSuggestions() {
+  choices = [];
+  popup.replaceChildren();
+  popup.hidden = true;
+}
+
+function select(index) {
+  selected = (index + choices.length) % choices.length;
+  [...popup.children].forEach((button, i) => button.setAttribute("aria-selected", i === selected));
+  popup.children[selected].scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+// Where the cursor is inside the composer, measured on an invisible copy of the text.
+function cursorPosition() {
+  const style = getComputedStyle(textarea);
+  const copy = element("div");
+  for (const name of ["font", "letterSpacing", "padding", "lineHeight", "boxSizing"]) {
+    copy.style[name] = style[name];
+  }
+  Object.assign(copy.style, {
+    position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap",
+    overflowWrap: "break-word", width: `${textarea.clientWidth}px`, top: "0", left: "0",
+  });
+  const mark = element("span", "", "\u200b");
+  copy.append(textarea.value.slice(0, textarea.selectionStart), mark);
+  textarea.parentElement.append(copy);
+  const position = { left: mark.offsetLeft, top: mark.offsetTop + mark.offsetHeight };
+  copy.remove();
+  return { left: position.left, top: position.top - textarea.scrollTop };
+}
+
+function placeSuggestions() {
+  const { left, top } = cursorPosition();
+  const room = textarea.clientWidth - popup.offsetWidth - 8;
+  popup.style.left = `${Math.max(8, Math.min(left - 24, room))}px`;
+  popup.style.top = `${Math.min(top, textarea.offsetHeight) + 4}px`;
+}
+
+function showSuggestions(items) {
+  hideSuggestions();
+  if (!items.length || !textarea.value || document.activeElement !== textarea) return;
+  choices = items;
+  popup.hidden = false;
+  for (const item of items) {
+    const button = element("button", item.kind === "keep" ? "keep" : "", item.label ?? item.word);
+    button.type = "button";
+    button.setAttribute("role", "option");
+    // Keep the cursor in the text while a suggestion is pressed.
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    button.addEventListener("click", () => pick(item));
+    popup.append(button);
+  }
+  select(items.findIndex((item) => item.kind !== "keep"));
+  placeSuggestions();
 }
 
 async function refresh() {
@@ -190,16 +241,19 @@ async function refresh() {
   const answer = await ask("/api/suggest", textarea.value.slice(0, textarea.selectionStart));
   if (request !== suggestRequest) return;
   const will = answer.word && answer.result !== answer.word;
-  const keys = answer.items
-    .filter((item) => !will || item.word !== answer.result)
-    .map((item) => key(item.word, KINDS[item.kind], () => pick(item.word, item.kind)));
+  let items = answer.items.filter((item) => !will || item.word !== answer.result);
   if (will) {
-    keys.unshift(key(answer.result, "заменит по пробелу", () => pick(answer.result, "fix"), "will"));
-    // Like a phone: the word as typed, to keep it.
-    keys.unshift(key(`«${answer.word}»`, "оставить", () => pick(answer.word, "keep")));
+    // Like a phone: first the word as typed, to keep it, then what the space will put there.
+    items = [
+      { word: answer.word, label: `«${answer.word}»`, kind: "keep" },
+      { word: answer.result, kind: "fix", reason: answer.reason },
+      ...items,
+    ];
   }
-  strip.replaceChildren(...keys);
-  preview.textContent = answer.word ? `${answer.word}: ${will ? "будет замена" : REASONS[answer.reason]}` : "";
+  showSuggestions(items);
+  preview.textContent = !answer.word ? ""
+    : will ? `пробел заменит «${answer.word}» на «${answer.result}»`
+    : `«${answer.word}»: ${REASONS[answer.reason]}`;
 }
 
 function then(job) {
@@ -214,6 +268,18 @@ textarea.addEventListener("input", (event) => {
 });
 
 textarea.addEventListener("keydown", (event) => {
+  if (!popup.hidden) {
+    const atEnd = textarea.selectionStart === textarea.value.length;
+    if (event.key === "Escape") return hideSuggestions();
+    if (event.key === "Tab" && !event.shiftKey) {
+      event.preventDefault();
+      return pick(choices[selected]);
+    }
+    if (atEnd && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      return select(selected + (event.key === "ArrowDown" ? 1 : -1));
+    }
+  }
   if (event.key !== "Backspace" || !settings.backspace_undo || !lastChange) return;
   const { start, from, to } = lastChange;
   const end = start + to.length;
@@ -225,6 +291,12 @@ textarea.addEventListener("keydown", (event) => {
   lastChange = null;
   then(refresh);
 });
+
+textarea.addEventListener("blur", hideSuggestions);
+textarea.addEventListener("focus", () => then(refresh));
+textarea.addEventListener("click", () => then(refresh));
+textarea.addEventListener("scroll", () => popup.hidden || placeSuggestions());
+addEventListener("resize", () => popup.hidden || placeSuggestions());
 
 // Type a sample one character at a time, so the program treats it like the writer's own typing.
 for (const chip of document.querySelectorAll(".chip")) {
@@ -245,6 +317,7 @@ for (const chip of document.querySelectorAll(".chip")) {
 document.querySelector("#clear").addEventListener("click", () => {
   textarea.value = "";
   log.replaceChildren();
+  hideSuggestions();
   empty.hidden = false;
   lastChange = null;
   textarea.focus();
@@ -258,35 +331,54 @@ function save(changes) {
   then(refresh);
 }
 
+function switchRow([name, label, note]) {
+  const row = element("label", "switch");
+  const input = element("input");
+  input.type = "checkbox";
+  input.name = name;
+  input.addEventListener("change", () => save({ [name]: input.checked }));
+  row.append(element("span", "", label), input);
+  if (note) row.append(element("small", "", note));
+  return row;
+}
+
+function rangeRow([name, label, note, min, max, step]) {
+  const row = element("label", "range");
+  const input = element("input");
+  Object.assign(input, { type: "range", name, min, max, step });
+  input.addEventListener("input", () => save({ [name]: Number(input.value) }));
+  row.append(element("span", "", label), element("output"), input);
+  if (note) row.append(element("small", "", note));
+  return row;
+}
+
+function openTab(title) {
+  for (const tab of document.querySelectorAll("#tabs button")) {
+    tab.setAttribute("aria-selected", tab.textContent === title);
+  }
+  for (const panel of document.querySelectorAll("#settings > div")) {
+    panel.hidden = panel.dataset.tab !== title;
+  }
+}
+
 function buildSettings() {
-  const root = document.querySelector("#settings");
-  for (const [title, switches] of GROUPS) {
-    const group = element("fieldset");
-    group.append(element("legend", "", title));
-    for (const [name, label, note] of switches) {
-      const row = element("label", "switch");
-      const input = element("input");
-      input.type = "checkbox";
-      input.name = name;
-      input.addEventListener("change", () => save({ [name]: input.checked }));
-      row.append(element("span", "", label), input);
-      if (note) row.append(element("small", "", note));
-      group.append(row);
-    }
-    root.append(group);
+  const tabs = [
+    ...GROUPS.map(([title, switches]) => [title, switches.map(switchRow)]),
+    [RANGE_TAB, RANGES.map(rangeRow)],
+  ];
+  for (const [title, rows] of tabs) {
+    const tab = element("button", "", title);
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.addEventListener("click", () => openTab(title));
+    document.querySelector("#tabs").append(tab);
+    const panel = element("div");
+    panel.dataset.tab = title;
+    panel.setAttribute("role", "tabpanel");
+    panel.append(...rows);
+    document.querySelector("#settings").append(panel);
   }
-  const group = element("fieldset");
-  group.append(element("legend", "", "Тонкая настройка"));
-  for (const [name, label, note, min, max, step] of RANGES) {
-    const row = element("label", "range");
-    const input = element("input");
-    Object.assign(input, { type: "range", name, min, max, step });
-    input.addEventListener("input", () => save({ [name]: Number(input.value) }));
-    row.append(element("span", "", label), element("output"), input);
-    if (note) row.append(element("small", "", note));
-    group.append(row);
-  }
-  root.append(group);
+  openTab(tabs[0][0]);
 
   for (const [name, changes] of Object.entries(PRESETS)) {
     const button = element("button", "", name);
@@ -313,7 +405,9 @@ function showSettings() {
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeButton.textContent = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+  const label = theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
   localStorage.setItem("theme", JSON.stringify(theme));
 }
 
