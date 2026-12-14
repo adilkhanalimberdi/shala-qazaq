@@ -16,7 +16,7 @@ what was typed.
 from __future__ import annotations
 
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from .spell import levenshtein
@@ -43,6 +43,8 @@ class NGramModel:
         self.trigrams: Counter[tuple[str, str, str]] = Counter()
         self.bigram_contexts: Counter[str] = Counter()
         self.trigram_contexts: Counter[tuple[str, str]] = Counter()
+        self.after_one: dict[str, set[str]] = defaultdict(set)
+        self.after_two: dict[tuple[str, str], set[str]] = defaultdict(set)
         for text in texts:
             self._count([w.lower() for w in words(text)])
 
@@ -53,18 +55,34 @@ class NGramModel:
             self.bigram_contexts[b] += 1
             self.trigrams[a, b, word] += 1
             self.trigram_contexts[a, b] += 1
+            self.after_one[b].add(word)
+            self.after_two[a, b].add(word)
+
+    def context(self, left: Sequence[str]) -> tuple[str, str]:
+        """The two words before the cursor, `<s>` where the message is shorter."""
+        a, b = [START, START, *(w.lower() for w in words(" ".join(left)))][-2:]
+        return a, b
+
+    def followers(self, left: Sequence[str]) -> set[str]:
+        """Words seen after the last one or two words of `left`."""
+        a, b = self.context(left)
+        return self.after_one.get(b, set()) | self.after_two.get((a, b), set())
 
     def prob(self, word: str, left: Sequence[str] = ()) -> float:
         """Probability of `word` after the words in `left` (the message typed so far)."""
         word = word.lower()
-        a, b = [START, START, *(w.lower() for w in words(" ".join(left)))][-2:]
+        a, b = self.context(left)
         unigram_weight, bigram_weight, trigram_weight = self.weights
         p = unigram_weight * self.unigram.get(word, 0.0)
+        used = unigram_weight
         if seen := self.bigram_contexts[b]:
             p += bigram_weight * self.bigrams[b, word] / seen
+            used += bigram_weight
         if seen := self.trigram_contexts[a, b]:
             p += trigram_weight * self.trigrams[a, b, word] / seen
-        return max(p, FLOOR)
+            used += trigram_weight
+        # An unseen context gives its weight to the others, so probabilities still sum to 1.
+        return max(p / used, FLOOR)
 
 
 def rank(

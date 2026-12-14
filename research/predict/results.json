@@ -1,0 +1,101 @@
+{
+  "baseline: frequent chat words": {
+    "positions": 2754,
+    "top1:exact": 0.0069,
+    "top3:exact": 0.0225,
+    "ksr:exact": 0.1469,
+    "top1:loose": 0.0069,
+    "top3:loose": 0.0247,
+    "ksr:loose": 0.157,
+    "perplexity": 526.0,
+    "train_words": 40135
+  },
+  "n-gram, chat (default)": {
+    "positions": 2754,
+    "top1:exact": 0.0269,
+    "top3:exact": 0.0541,
+    "ksr:exact": 0.1553,
+    "top1:loose": 0.0276,
+    "top3:loose": 0.0574,
+    "ksr:loose": 0.1655,
+    "perplexity": 462.1,
+    "train_words": 40135
+  },
+  "n-gram, chat, general word frequencies": {
+    "positions": 2754,
+    "top1:exact": 0.0261,
+    "top3:exact": 0.0461,
+    "ksr:exact": 0.1384,
+    "top1:loose": 0.0269,
+    "top3:loose": 0.0476,
+    "ksr:loose": 0.148,
+    "perplexity": 462.1,
+    "train_words": 40135
+  },
+  "n-gram, chat x10 + reference": {
+    "positions": 2754,
+    "top1:exact": 0.0269,
+    "top3:exact": 0.0527,
+    "ksr:exact": 0.1563,
+    "top1:loose": 0.028,
+    "top3:loose": 0.0556,
+    "ksr:loose": 0.1664,
+    "perplexity": 610.8,
+    "train_words": 1512343
+  },
+  "n-gram, reference only": {
+    "positions": 2754,
+    "top1:exact": 0.0113,
+    "top3:exact": 0.029,
+    "ksr:exact": 0.145,
+    "top1:loose": 0.012,
+    "top3:loose": 0.0312,
+    "ksr:loose": 0.1549,
+    "perplexity": 3104.1,
+    "train_words": 1110993
+  },
+  "n-gram, chat, weights 0.3/0.4/0.3": {
+    "positions": 2754,
+    "top1:exact": 0.0276,
+    "top3:exact": 0.0541,
+    "ksr:exact": 0.1569,
+    "top1:loose": 0.0283,
+    "top3:loose": 0.0574,
+    "ksr:loose": 0.1671,
+    "perplexity": 533.8,
+    "train_words": 40135
+  },
+  "n-gram, chat, lecture weights 0.1/0.3/0.6": {
+    "positions": 2754,
+    "top1:exact": 0.0272,
+    "top3:exact": 0.0541,
+    "ksr:exact": 0.1565,
+    "top1:loose": 0.028,
+    "top3:loose": 0.0574,
+    "ksr:loose": 0.1667,
+    "perplexity": 721.8,
+    "train_words": 40135
+  },
+  "n-gram, chat, 25% of train": {
+    "positions": 2754,
+    "top1:exact": 0.0192,
+    "top3:exact": 0.0487,
+    "ksr:exact": 0.1365,
+    "top1:loose": 0.02,
+    "top3:loose": 0.0497,
+    "ksr:loose": 0.1474,
+    "perplexity": 681.7,
+    "train_words": 9965
+  },
+  "n-gram, chat, 50% of train": {
+    "positions": 2754,
+    "top1:exact": 0.0232,
+    "top3:exact": 0.0519,
+    "ksr:exact": 0.1478,
+    "top1:loose": 0.024,
+    "top3:loose": 0.0541,
+    "ksr:loose": 0.1596,
+    "perplexity": 562.8,
+    "train_words": 20011
+  }
+}

@@ -20,7 +20,7 @@ def test_interpolation_of_three_orders() -> None:
 
 def test_unseen_context_falls_back_to_unigram() -> None:
     model = NGramModel(UNIGRAM, TEXTS)
-    assert model.prob("Үйге", ["ана", "жаққа,"]) == pytest.approx(0.1 * 0.2)
+    assert model.prob("Үйге", ["ана", "жаққа,"]) == pytest.approx(0.2)
     assert model.prob("белгісіз", ["ана", "жаққа"]) == FLOOR
 
 
