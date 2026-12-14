@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import json
 import os
 import re
@@ -35,7 +36,7 @@ _CYRILLIC = re.compile(r"[а-яёәғқңөұүһі]", re.IGNORECASE)
 
 Get = Callable[[str, dict[str, str]], dict]
 # Refusals that Google's side recovers from, unlike a disabled or unknown video.
-TEMPORARY = {"processingFailure", "backendError", "internalError"}
+TEMPORARY = {"processingFailure", "backendError", "internalError", "networkError"}
 
 
 class ApiError(Exception):
@@ -60,6 +61,8 @@ def api_get(key: str) -> Get:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             raise ApiError(_reason(error)) from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            raise ApiError("networkError") from None
 
     return get
 
@@ -169,6 +172,14 @@ def save(path: Path, new: list[dict[str, str]]) -> int:
     return len(merged)
 
 
+def collected(path: Path) -> set[str]:
+    """Hashed ids of the videos already in the file."""
+    if not path.exists():
+        return set()
+    with path.open(encoding="utf-8", newline="") as f:
+        return {row["chat_id"] for row in csv.DictReader(f)}
+
+
 def read_lines(path: Path) -> list[str]:
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
@@ -181,6 +192,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("data/collected/youtube.csv"))
     ap.add_argument("--names", type=Path, default=Path("data/collected/names.txt"))
     ap.add_argument("--max", type=int, default=20_000, help="comments per video")
+    ap.add_argument("--skip-collected", action="store_true", help="only videos not in the file")
     args = ap.parse_args()
 
     urls = args.urls + (read_lines(args.file) if args.file else [])
@@ -191,19 +203,22 @@ def main() -> None:
     names = name_pattern(read_lines(args.names)) if args.names.exists() else None
     salt = load_salt(args.out.parent / "salt")
     get = retrying(api_get(key))
+    done = collected(args.out) if args.skip_collected else set()
 
     for number, url in enumerate(urls, 1):
         try:
             video = video_id(url)
         except ValueError as error:
-            print(f"video {number}: skipped, {error}")
+            print(f"video {number}: skipped, {error}", flush=True)
+            continue
+        if hash_id(video, salt) in done:
             continue
         fetched, failure = take(comments(video, get), args.max)
         found = rows(video, fetched, salt, names)
         report = f"video {number}: {len(fetched)} fetched, {len(found)} kept"
         if found:
             report += f", file has {save(args.out, found)}"
-        print(report + (f", stopped by {failure}" if failure else ""))
+        print(report + (f", stopped by {failure}" if failure else ""), flush=True)
         if failure in {"quotaExceeded", "keyInvalid", "API_KEY_INVALID"}:
             raise SystemExit(1)
 
