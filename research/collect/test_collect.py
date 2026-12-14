@@ -1,6 +1,6 @@
 import pytest
 from anonymize import anonymize, hash_id, load_salt, name_pattern
-from youtube import comments, rows, save, video_id
+from youtube import ApiError, comments, retrying, rows, save, take, video_id
 
 from qazaq_nlp.data import load_corpus
 
@@ -64,6 +64,35 @@ def fake_get(resource: str, params: dict[str, str]) -> dict:
 
 def test_comments_follow_pages_and_replies() -> None:
     assert [c["id"] for c in comments("video", fake_get)] == ["a", "r0", "r1", "b"]
+
+
+def flaky(failures: int, reason: str = "processingFailure"):
+    calls = []
+
+    def get(resource: str, params: dict[str, str]) -> dict:
+        calls.append(resource)
+        if len(calls) <= failures:
+            raise ApiError(reason)
+        return {"items": []}
+
+    return get
+
+
+def test_temporary_failures_are_retried_and_others_are_not() -> None:
+    assert retrying(flaky(2), wait=0)("comments", {}) == {"items": []}
+    with pytest.raises(ApiError):
+        retrying(flaky(9), wait=0)("comments", {})
+    with pytest.raises(ApiError):
+        retrying(flaky(1, "commentsDisabled"), wait=0)("comments", {})
+
+
+def test_a_failure_half_way_keeps_what_was_fetched() -> None:
+    def broken():
+        yield {"id": "1"}
+        raise ApiError("processingFailure")
+
+    assert take(broken(), 10) == ([{"id": "1"}], "processingFailure")
+    assert take(iter([{"id": "1"}, {"id": "2"}]), 1) == ([{"id": "1"}], "")
 
 
 def test_rows_follow_the_corpus_cleaning_rules() -> None:

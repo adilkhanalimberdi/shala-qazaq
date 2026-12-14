@@ -17,11 +17,11 @@ import csv
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable, Iterator
-from itertools import islice
 from pathlib import Path
 
 from anonymize import anonymize, hash_id, load_salt, name_pattern
@@ -34,6 +34,8 @@ COPIED_WORDS = 8  # the same text this long from another author is copy-paste
 _CYRILLIC = re.compile(r"[а-яёәғқңөұүһі]", re.IGNORECASE)
 
 Get = Callable[[str, dict[str, str]], dict]
+# Refusals that Google's side recovers from, unlike a disabled or unknown video.
+TEMPORARY = {"processingFailure", "backendError", "internalError"}
 
 
 class ApiError(Exception):
@@ -81,6 +83,33 @@ def comments(video: str, get: Get) -> Iterator[dict]:
             replies = _pages("comments", {"part": "snippet", "parentId": top["id"]}, get)
         for reply in replies:
             yield {"id": reply["id"], **reply["snippet"]}
+
+
+def retrying(get: Get, attempts: int = 4, wait: float = 2.0) -> Get:
+    def repeat(resource: str, params: dict[str, str]) -> dict:
+        for attempt in range(attempts - 1):
+            try:
+                return get(resource, params)
+            except ApiError as error:
+                if str(error) not in TEMPORARY:
+                    raise
+                time.sleep(wait * 2**attempt)
+        return get(resource, params)
+
+    return repeat
+
+
+def take(found: Iterator[dict], limit: int) -> tuple[list[dict], str]:
+    """Up to `limit` comments. A failure half way keeps what came before and names the reason."""
+    taken: list[dict] = []
+    try:
+        for comment in found:
+            taken.append(comment)
+            if len(taken) >= limit:
+                break
+    except ApiError as error:
+        return taken, str(error)
+    return taken, ""
 
 
 def _pages(resource: str, params: dict[str, str], get: Get) -> Iterator[dict]:
@@ -161,19 +190,22 @@ def main() -> None:
         ap.error("YOUTUBE_API_KEY is not set, see research/collect/README.md")
     names = name_pattern(read_lines(args.names)) if args.names.exists() else None
     salt = load_salt(args.out.parent / "salt")
-    get = api_get(key)
+    get = retrying(api_get(key))
 
     for number, url in enumerate(urls, 1):
         try:
             video = video_id(url)
-            found = rows(video, islice(comments(video, get), args.max), salt, names)
-        except (ValueError, ApiError) as error:
+        except ValueError as error:
             print(f"video {number}: skipped, {error}")
-            if str(error) in {"quotaExceeded", "keyInvalid", "API_KEY_INVALID"}:
-                raise SystemExit(1) from None
             continue
-        total = save(args.out, found) if found else None
-        print(f"video {number}: {len(found)} comments" + (f", file has {total}" if total else ""))
+        fetched, failure = take(comments(video, get), args.max)
+        found = rows(video, fetched, salt, names)
+        report = f"video {number}: {len(fetched)} fetched, {len(found)} kept"
+        if found:
+            report += f", file has {save(args.out, found)}"
+        print(report + (f", stopped by {failure}" if failure else ""))
+        if failure in {"quotaExceeded", "keyInvalid", "API_KEY_INVALID"}:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
