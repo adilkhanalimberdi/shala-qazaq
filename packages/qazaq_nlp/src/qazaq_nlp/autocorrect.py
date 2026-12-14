@@ -15,6 +15,9 @@ A word nobody knows (not Kazakh, not Russian, not seen in chats) is checked for 
 it is replaced only when one known word is clearly closest; otherwise we only suggest.
 
 Slang abbreviations (`крч → короче`) are never replaced, only suggested.
+
+With a language model, spelling suggestions are ordered by it (see `ngram.rank`). Replacing
+stays stricter and looks only at the weighted distance.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from collections.abc import Mapping, Sequence
 from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from .data import SlangEntry
 from .lexicon import Lexicon
+from .ngram import NGramModel, rank
 from .restore import Restorer
 from .slang import is_abbreviation
 from .spell import SpellIndex
@@ -47,6 +51,8 @@ class Autocorrect:
         use_spell: bool = True,
         spell_max_distance: float = 0.6,
         spell_gap: float = 0.5,
+        suggest_shortlist: int = 200,
+        language_model: NGramModel | None = None,
     ) -> None:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)
@@ -61,6 +67,8 @@ class Autocorrect:
         self.use_partial = use_partial
         self.spell_max_distance = spell_max_distance
         self.spell_gap = spell_gap
+        self.language_model = language_model
+        self.suggest_shortlist = suggest_shortlist
         self.spell = SpellIndex(lexicon.vocabulary()) if use_spell else None
 
     # Word language ---------------------------------------------------------------------
@@ -157,7 +165,11 @@ class Autocorrect:
             else:
                 out += [c for c, _ in self.ranked(word, left) if c != w]
             if self.spell is not None and not self.known(w) and w not in self.slang_words:
-                out += [c for c, _ in self.spell.candidates(w)]
+                nearby = self.spell.candidates(w, shortlist=self.suggest_shortlist)
+                found = [c for c, _ in nearby]
+                if self.language_model is not None:
+                    found = rank(w, found, left, self.language_model)
+                out += found
         unique: list[str] = []
         for s in out:
             if s != w and s not in unique:
