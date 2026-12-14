@@ -91,9 +91,7 @@ header {
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  margin: 0;
   font-weight: 700;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
@@ -144,29 +142,12 @@ header {
 .icon .moon, :root[data-theme="light"] .icon .sun { display: none; }
 :root[data-theme="light"] .icon .moon { display: block; }
 
-/* Headline: white first, the explanation in grey. */
-.hero {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 0 16px;
-}
-
-h1 {
-  font-size: clamp(1.1rem, 2vw, 1.45rem);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-}
-
-h1 span { color: var(--quiet); }
-
 /* One frame, divided by hairlines. */
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   max-width: 1120px;
-  margin: 0 auto 48px;
+  margin: 24px auto 48px;
   border: 1px solid var(--line);
 }
 
@@ -380,15 +361,17 @@ aside { min-width: 0; }
 /* On a desktop screen the page stands still: the text, the history and the settings scroll. */
 @media (min-width: 961px) and (min-height: 560px) {
   body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header, .hero { flex: none; }
-  .hero { padding-inline: 1px; }
+  header { flex: none; }
+  textarea { height: 180px; }
 
+  /* A panel of a set height in the middle of the space under the header. */
   main {
-    flex: 1;
+    flex: 0 1 560px;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     width: calc(100% - 40px);
-    margin-bottom: 20px;
+    margin-block: auto;
+    padding: 0;
   }
 
   .column, aside, .history { display: flex; flex-direction: column; min-height: 0; }
