@@ -7,7 +7,7 @@ Next-word suggestions and completion are extra product features; the grade is fo
 
 | Requirement | Ours |
 |---|---|
-| A word list and a language model built from a text corpus | `qazaq_nlp.lexicon` (Kazakh reference text + chat train split + Russian list), n-gram LM over the chat train split |
+| A word list and a language model built from a text corpus | `qazaq_nlp.lexicon` (Kazakh reference text + chat train split + Russian list), n-gram LM over the chat train split and the reference text (`qazaq_nlp.ngram`) |
 | Candidates by edit distance | `qazaq_nlp.spell` (weighted Damerau-Levenshtein, char n-gram TF-IDF retrieval), plus Kazakh letter restoration `qazaq_nlp.restore` |
 | Test set: at least 200 misspelled words with corrections | **new set** labelled from the test chat (see protocol below), plus a rule-generated set |
 | Baseline: the candidate with the smallest edit distance | `evaluate`: plain Levenshtein, nearest known word |

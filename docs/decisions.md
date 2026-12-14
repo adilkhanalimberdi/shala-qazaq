@@ -70,3 +70,12 @@ See `docs/final-project.md`.
 - The ranking of a system is its replacement (if any) followed by its suggestions.
 - Baseline: plain Levenshtein to the nearest word of the same word list our system uses.
   Ties go to the more frequent word, which keeps the baseline fair and not artificially weak.
+
+## 2026-12-14 Suggestions are ordered by a language model and plain Levenshtein
+
+`log P(candidate | left) - 3 * distance`, interpolated 1/2/3-grams, 200 candidates. On dev typos
+top-1 rose from 39 to 59 of 68. Replacing is unchanged (weighted distance, 40 candidates),
+because the longer shortlist lowered change precision from 98.0% to 97.4%.
+
+Open for the synthetic test: the lexicon and the language model use all reference sentences. The
+sentences of that test must be held out and both rebuilt without them.
