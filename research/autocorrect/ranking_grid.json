@@ -1,0 +1,218 @@
+[
+  {
+    "shortlist": 40,
+    "model": "unigram",
+    "distance": "weighted",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 53,
+    "top3": 57
+  },
+  {
+    "shortlist": 40,
+    "model": "unigram",
+    "distance": "plain",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 54,
+    "top3": 57
+  },
+  {
+    "shortlist": 40,
+    "model": "n-gram, chat",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 51,
+    "top3": 57
+  },
+  {
+    "shortlist": 40,
+    "model": "n-gram, chat",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 53,
+    "top3": 57
+  },
+  {
+    "shortlist": 40,
+    "model": "n-gram, chat + reference",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 52,
+    "top3": 57
+  },
+  {
+    "shortlist": 40,
+    "model": "n-gram, chat + reference",
+    "distance": "plain",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 54,
+    "top3": 57
+  },
+  {
+    "shortlist": 100,
+    "model": "unigram",
+    "distance": "weighted",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 56,
+    "top3": 61
+  },
+  {
+    "shortlist": 100,
+    "model": "unigram",
+    "distance": "plain",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 58,
+    "top3": 61
+  },
+  {
+    "shortlist": 100,
+    "model": "n-gram, chat",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 54,
+    "top3": 61
+  },
+  {
+    "shortlist": 100,
+    "model": "n-gram, chat",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 56,
+    "top3": 61
+  },
+  {
+    "shortlist": 100,
+    "model": "n-gram, chat + reference",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 55,
+    "top3": 61
+  },
+  {
+    "shortlist": 100,
+    "model": "n-gram, chat + reference",
+    "distance": "plain",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 58,
+    "top3": 61
+  },
+  {
+    "shortlist": 200,
+    "model": "unigram",
+    "distance": "weighted",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 57,
+    "top3": 61
+  },
+  {
+    "shortlist": 200,
+    "model": "unigram",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 59,
+    "top3": 62
+  },
+  {
+    "shortlist": 200,
+    "model": "n-gram, chat",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 55,
+    "top3": 60
+  },
+  {
+    "shortlist": 200,
+    "model": "n-gram, chat",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 57,
+    "top3": 62
+  },
+  {
+    "shortlist": 200,
+    "model": "n-gram, chat + reference",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 56,
+    "top3": 60
+  },
+  {
+    "shortlist": 200,
+    "model": "n-gram, chat + reference",
+    "distance": "plain",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 59,
+    "top3": 62
+  },
+  {
+    "shortlist": 500,
+    "model": "unigram",
+    "distance": "weighted",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 57,
+    "top3": 61
+  },
+  {
+    "shortlist": 500,
+    "model": "unigram",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 59,
+    "top3": 62
+  },
+  {
+    "shortlist": 500,
+    "model": "n-gram, chat",
+    "distance": "weighted",
+    "channel_weight": 2,
+    "typos": 68,
+    "top1": 55,
+    "top3": 60
+  },
+  {
+    "shortlist": 500,
+    "model": "n-gram, chat",
+    "distance": "plain",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 57,
+    "top3": 62
+  },
+  {
+    "shortlist": 500,
+    "model": "n-gram, chat + reference",
+    "distance": "weighted",
+    "channel_weight": 3,
+    "typos": 68,
+    "top1": 55,
+    "top3": 60
+  },
+  {
+    "shortlist": 500,
+    "model": "n-gram, chat + reference",
+    "distance": "plain",
+    "channel_weight": 4,
+    "typos": 68,
+    "top1": 59,
+    "top3": 62
+  }
+]
