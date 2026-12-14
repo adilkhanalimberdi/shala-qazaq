@@ -38,6 +38,12 @@ def test_names_and_slang_follow_their_switches(engine: Engine) -> None:
     assert engine.correct("крч", Settings(replace_slang=True))["result"] == "короче"
 
 
+def test_space_takes_a_one_letter_guess_for_an_unknown_word(engine: Engine) -> None:
+    assert engine.correct("қалав", Settings())["reason"] == "close"
+    assert engine.correct("қалав", Settings(accept_on_space=False))["reason"] == "keep_unsure"
+    assert engine.correct("қзщшв", Settings())["reason"] == "keep_unsure"
+
+
 def test_strip_offers_completions_and_next_words(engine: Engine) -> None:
     completing = engine.suggest("бар", Settings())["items"]
     assert {"word": "барасың", "kind": "complete"} in completing

@@ -20,12 +20,14 @@ from qazaq_nlp.guard import is_sentence_start
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, typed_frequencies
+from qazaq_nlp.spell import levenshtein
 from qazaq_nlp.tokenize import Kind, Token, tokenize
 
 
 @dataclass(frozen=True)
 class Settings:
     autocorrect: bool = True
+    accept_on_space: bool = True
     restore_letters: bool = True
     complete_partial: bool = True
     fix_typos: bool = True
@@ -133,7 +135,15 @@ class Engine:
             return match_case(word, fixed), "partial" if partial else "letters"
         if settings.fix_typos and (fixed := keyboard._spell(word)):
             return match_case(word, fixed), "typo"
-        return word, "keep_known" if keyboard.known(word) else "keep_unsure"
+        if keyboard.known(word):
+            return word, "keep_known"
+        # Space takes the best guess for an unknown word, but only one letter away: a further
+        # guess would often change the meaning of a word that was typed correctly.
+        if settings.accept_on_space and settings.fix_typos and len(word) > 2:
+            for guess in keyboard.suggest(word, left, settings.count):
+                if levenshtein(lowered, guess.lower()) == 1:
+                    return guess, "close"
+        return word, "keep_unsure"
 
     def correct(self, text: str, settings: Settings) -> dict:
         """What happens to the word that ends `text` when the writer finishes it."""
