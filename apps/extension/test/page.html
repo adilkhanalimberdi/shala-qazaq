@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Shala Qazaq: test page</title>
+</head>
+<body>
+  <h1>Test page for the extension</h1>
+  <p>Turn the extension on for this site in its popup, then type <code>калай </code>.</p>
+
+  <p><label>Textarea<br><textarea id="textarea" rows="4" cols="60"></textarea></label></p>
+  <p><label>Text input<br><input id="input" type="text" size="60"></label></p>
+  <p>Editable div</p>
+  <div id="editable" contenteditable="true" role="textbox" aria-label="Editable div"></div>
+
+  <h2>Fields the extension must leave alone</h2>
+  <p><label>Password<br><input id="password" type="password"></label></p>
+  <p><label>Email<br><input id="email" type="email"></label></p>
+  <p><label>One-time code<br><input id="code" type="text" autocomplete="one-time-code"></label></p>
+  <div data-shala-off>
+    <p><label>Inside data-shala-off<br><textarea id="off" rows="2" cols="60"></textarea></label></p>
+  </div>
+  <p><button id="after" type="button">After the fields</button></p>
+</body>
+</html>
