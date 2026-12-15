@@ -40,7 +40,7 @@ RUN useradd --create-home --uid 1000 app
 USER app
 EXPOSE 7860
 CMD ["python", "app/server.py", {model}"--data", "/app/data", "--host", "0.0.0.0", \\
-     "--port", "7860", "--allow-host", ".hf.space"]
+     "--port", "7860"{hosts}]
 """
 MODEL = "data/models/keyboard.json.gz"
 
@@ -114,6 +114,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, help="default dist/public-space or dist/shared-space")
     ap.add_argument("--shared", action="store_true", help="add the chats' common language")
+    ap.add_argument(
+        "--allow-host",
+        action="append",
+        help="host name the server answers to (repeatable, default .hf.space)",
+    )
     args = ap.parse_args()
     out: Path = args.out or ROOT / "dist" / ("shared-space" if args.shared else "public-space")
     if out.exists():
@@ -142,7 +147,8 @@ def main() -> None:
             shutil.copyfileobj(src, dst)
         model, about = '"--public", ', ABOUT_PUBLIC
 
-    dockerfile = DOCKERFILE.replace("{model}", model)
+    hosts = "".join(f', "--allow-host", "{h}"' for h in args.allow_host or [".hf.space"])
+    dockerfile = DOCKERFILE.replace("{model}", model).replace("{hosts}", hosts)
     (out / "Dockerfile").write_text(dockerfile, encoding="utf-8", newline="\n")
     (out / "README.md").write_text(README.replace("{about}", about), encoding="utf-8", newline="\n")
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

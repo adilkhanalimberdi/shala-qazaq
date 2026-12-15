@@ -187,3 +187,11 @@ what one chat alone says. The shared model keeps a word, word pair or triple onl
 81.8%), nothing in broken words, and 1.2 points of keystrokes saved (19.9% to 18.7%); it needs
 1.6 GB instead of 2 GB. Thresholds picked on dev among four variants (`research/share`). Kaggle
 was not used: it runs notebooks for hours, not a server that answers requests all day.
+
+## 2026-12-16 The keyboard runs on the team server, not on Hugging Face
+
+A Docker Space on free hardware now needs a PRO subscription. The team server has 1.9 GB for all
+its projects, so the shared model was made to load compactly (each word stored once, no follower
+index for autocorrect): 0.9 GB instead of 1.6 GB, with the same answers. It runs as its own
+compose project behind nginx at shala.alimberdi.tech; the image is built locally because CI never
+sees the data, and sent over SSH (`infra/keyboard/deploy.sh`).

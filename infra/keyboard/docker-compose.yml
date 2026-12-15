@@ -1,0 +1,29 @@
+# The keyboard model on the server: ~/projects/shala-keyboard/docker-compose.yaml
+# The image holds the shared model (`build_public_bundle.py --shared`). The chats never leave the
+# team's computers, so CI cannot build it: `deploy.sh` builds it locally and loads it over SSH.
+# The host nginx terminates TLS for shala.alimberdi.tech and proxies to 127.0.0.1:8085.
+name: shala-keyboard
+
+services:
+  keyboard:
+    image: shala-qazaq-keyboard:${KEYBOARD_TAG:?set KEYBOARD_TAG in .env}
+    container_name: shala_keyboard
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "127.0.0.1:8085:7860"
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    # The model takes about 0.85 GB; loading it peaks a little higher.
+    mem_limit: 1200m
+    pids_limit: 128
