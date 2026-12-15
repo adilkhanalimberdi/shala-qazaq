@@ -28,9 +28,11 @@ known word with the smallest plain Levenshtein distance (ties: the more frequent
 | v1: restore letters | 69.7% | 70.1% | 98.6% | 0% | 0% | 95.5% |
 | v2: + spelling, weighted distance order | 86.3% | 94.0% | 98.6% | 57.4% | 82.4% | 95.5% |
 | v3: + language model order | 93.6% | 96.6% | 98.6% | 82.4% | 91.2% | 95.5% |
-| **v4: + back-off words and endings (default)** | **93.6%** | **97.0%** | **99.3%** | 80.9% | 91.2% | 95.5% |
+| v4: + back-off words and endings | 93.6% | 97.0% | 99.3% | 80.9% | 91.2% | 95.5% |
+| **v5: + one-edit replacement (default)** | **93.6%** | **97.0%** | **99.3%** | 80.9% | 91.2% | 95.5% |
 
-- v4 beats the baseline by 28 points at top-1 and 20 points at top-3.
+- v5 beats the baseline by 28 points at top-1 and 20 points at top-3. v5 ranks like v4; it
+  differs in what it replaces by itself (next table).
 - On typos alone the baseline is ahead at top-1. The overall gain comes from Kazakh letters and
   slang.
 - v4 differs from v3 only for words nobody knows. This set has few of them: see
@@ -45,11 +47,18 @@ known word with the smallest plain Levenshtein distance (ties: the more frequent
 | v1: restore letters | 78.0% | 98.6% | 95.8% | 0% | 1.1% |
 | v2: + spelling, loose (≤1.0) | 84.1% | 88.4% | 98.6% | 26.5% | 2.2% |
 | v2: + spelling, strict (≤0.6, gap 0.5) | 82.1% | 98.1% | 98.6% | 14.7% | 1.1% |
-| **v4 (default, strict spelling)** | **82.4%** | **97.5%** | **99.3%** | 14.7% | **1.1%** |
+| v4: strict spelling + back-off | 82.4% | 97.5% | 99.3% | 14.7% | 1.1% |
+| **v5: + one-edit replacement (default)** | **94.5%** | 93.8% | **99.3%** | **77.9%** | 2.2% |
+| v5 with two edits | 94.5% | 92.5% | 99.3% | 77.9% | 2.2% |
 
 Change precision: of all words the system changed, the share changed to the right form. A wrong
-replacement annoys more than a missed one, so the strict spelling stays. Typos it does not
-replace still show up as suggestions (top-3: 97%).
+replacement annoys more than a missed one, so the strict spelling rule stays, and v5 adds one
+narrow rule on top: a word that no list knows is replaced by its best suggestion (the language
+model order) when that suggestion is one plain edit away. On dev this fixes 53 typos instead of
+10 and breaks one more correct word (2 of 89). On the synthetic test with random typos, where
+there are 2 300 words, it fixes 65% of typos instead of 33% and breaks 1.3% of correct words
+instead of 0.4%; two edits break 4.4% there, so v5 stays at one (`research/synthetic`).
+Typos it does not replace still show up as suggestions (top-3: 97%).
 
 B1 replaces every unknown word and keeps every known one. It fixes most typos but restores few
 Kazakh letters, because a word like `калай` already counts as known chat language.

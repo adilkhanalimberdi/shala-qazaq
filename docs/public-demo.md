@@ -8,9 +8,10 @@ only (`--public`), so no chat, survey answer or model made from them leaves the 
 | | Full model (local) | Public model |
 |---|---|---|
 | Learns from | team chats and public text | public text only |
+| Dev words right after autocorrect | 94.5% | 89.6% |
 | Dev top-1 / top-3 | 93.6% / 97.0% | 86.8% / 91.9% |
-| Correct words broken | 1.1% | 0.0% |
-| Typos at top-1 | 82.4% | 58.8% |
+| Correct words broken | 2.2% | 2.2% |
+| Typos at top-1 | 80.9% | 58.8% |
 | Next-word suggestions | from chats | from Wikipedia sentences, weak |
 
 Numbers: `research/autocorrect/results.json`, `research/public/results.json`.

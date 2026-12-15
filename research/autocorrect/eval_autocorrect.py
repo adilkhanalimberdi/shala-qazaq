@@ -4,7 +4,8 @@ Usage (from the repo root):
     uv run --project packages/qazaq_nlp python research/autocorrect/eval_autocorrect.py
 
 v2 ranks spelling suggestions by weighted distance, v3 by the n-gram language model, v4 adds
-the back-off word list and the stem + ending restoration (research/coverage).
+the back-off word list and the stem + ending restoration (research/coverage), v5 also replaces
+an unknown word by its best suggestion when that is one edit away (two edits: an ablation).
 
 Writes aggregate numbers to research/autocorrect/results.json (safe for git) and the list of
 mistakes to data/reports/autocorrect_errors.csv (local only: it contains corpus words).
@@ -20,7 +21,7 @@ from pathlib import Path
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang, load_typos
 from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
-from qazaq_nlp.keyboard import build_backoff
+from qazaq_nlp.keyboard import TYPO_FIX_EDITS, build_backoff
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 
@@ -67,8 +68,12 @@ def main() -> None:
     }
     public = json.loads(args.public.read_text("utf-8"))
     backoff = build_backoff(lex, public)
-    systems["v4 back-off (default)"] = Autocorrect(
-        lex, slang, language_model=model, backoff=backoff
+    systems["v4 back-off"] = Autocorrect(lex, slang, language_model=model, backoff=backoff)
+    systems["v5 one-edit fix (default)"] = Autocorrect(
+        lex, slang, language_model=model, backoff=backoff, fix_edits=TYPO_FIX_EDITS
+    )
+    systems["v5, two edits"] = Autocorrect(
+        lex, slang, language_model=model, backoff=backoff, fix_edits=2
     )
     for margin in (0.0, 0.5, 2.0):
         systems[f"v2 strict margin={margin}"] = Autocorrect(lex, slang, margin=margin, **v2)
@@ -80,7 +85,7 @@ def main() -> None:
     for name, system in systems.items():
         rep = evaluate_autocorrect(system, typos)
         results[name] = rep.as_dict()
-        if name == "v4 back-off (default)":
+        if name == "v5 one-edit fix (default)":
             args.errors.parent.mkdir(parents=True, exist_ok=True)
             with args.errors.open("w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f)

@@ -123,7 +123,7 @@ def percent(x):
 
 dev = load("autocorrect")
 names = ["M0 identity", "B1 nearest word", "v1 restore", "v2 strict", "v3 lm ranking",
-         "v4 back-off (default)"]
+         "v4 back-off", "v5 one-edit fix (default)"]
 print("Dev set, 346 real words")
 table(["system", "top-1", "top-3", "accuracy", "precision", "correct words broken"],
       [[n, *[percent(dev[n][k]) for k in ("top1", "top@3", "accuracy", "precision",

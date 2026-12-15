@@ -23,6 +23,9 @@ from .ngram import NGramModel
 # that at least 100 stems take.
 BACKOFF_MIN_COUNT = 5
 ENDING_MIN_STEMS = 100
+# Chosen on dev and checked on the synthetic test (research/autocorrect): an unknown word is
+# replaced by its best suggestion when that is one edit away.
+TYPO_FIX_EDITS = 1
 
 
 def build_backoff(lexicon: Lexicon, public_counts: Mapping[str, int]) -> Backoff:
@@ -53,6 +56,7 @@ def build_autocorrect(
         slang,
         language_model=NGramModel(lexicon.vocabulary(), [*chat, *reference]),
         backoff=build_backoff(lexicon, public_counts),
+        fix_edits=TYPO_FIX_EDITS,
     )
 
 

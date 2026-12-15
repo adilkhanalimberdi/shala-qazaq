@@ -308,6 +308,10 @@ aside { min-width: 0; }
 
 .switch:hover { background: var(--panel); }
 
+.about { padding: 10px 18px 12px; border-bottom: 1px solid var(--line); }
+.about h3 { margin: 0 0 3px; font-size: 0.85rem; font-weight: 500; }
+.about p { color: var(--quiet); font-size: 0.8rem; line-height: 1.45; }
+
 .switch small, .range small {
   grid-column: 1;
   color: var(--quiet);

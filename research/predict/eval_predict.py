@@ -24,7 +24,7 @@ from qazaq_nlp.alphabet import skeleton
 from qazaq_nlp.evaluate import evaluate_ksr, evaluate_next_word, perplexity
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import WEIGHTS, NGramModel
-from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, typed_frequencies
+from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, names, typed_frequencies
 from qazaq_nlp.tokenize import words
 
 UNKNOWN = "ѫ"  # stands for every word outside the perplexity vocabulary
@@ -108,11 +108,17 @@ def main() -> None:
         part = shuffled[: int(len(chat) * share)]
         runs[f"n-gram, chat, {share:.0%} of train"] = (unigram(part), part, PREDICTION_WEIGHTS)
 
+    hidden = names(chat)
     results = {}
     for name, (table, texts, weights) in runs.items():
         # With all the weight on the unigram the context changes nothing.
         model = NGramModel(table, texts if weights[0] < 1 else (), weights)
         results[name] = score(Predictor(model), dev)
+        if name == "n-gram, chat (default)":
+            # What the playground shows: the same model, names from the chats never offered.
+            shown = "n-gram, chat, names hidden (playground)"
+            results[shown] = {**score(Predictor(model, hidden), dev), "hidden_words": len(hidden)}
+            print(shown, results[shown], flush=True)
         results[name]["perplexity"] = dev_perplexity(texts, vocabulary, dev, weights)
         results[name]["train_words"] = sum(len(s) for s in sentences(texts))
         print(name, results[name], flush=True)
