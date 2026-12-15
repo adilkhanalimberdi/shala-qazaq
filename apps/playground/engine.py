@@ -16,7 +16,7 @@ from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import SlangEntry
 from qazaq_nlp.guard import is_sentence_start
-from qazaq_nlp.keyboard import load_autocorrect, read_messages
+from qazaq_nlp.keyboard import load_autocorrect, read_messages, read_reference
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, typed_frequencies
@@ -85,15 +85,21 @@ class Engine:
         self.predictor = predictor
 
     @classmethod
-    def load(cls, data: Path) -> Engine:
-        """Models from the local `data/` folder (never in git)."""
+    def load(cls, data: Path, public_only: bool = False) -> Engine:
+        """Models from the local `data/` folder (never in git).
+
+        `public_only`: no chats. Next-word suggestions then learn from the reference text.
+        """
+        reference = read_reference(data / "processed")
+        ru = json.loads((data / "models" / "ru_freq.json").read_text("utf-8"))
+        autocorrect = load_autocorrect(data, public_only)
         # Prediction also learns from the Kazakh YouTube comments when they were collected;
         # autocorrect does worse with them (research/coverage).
         path = data / "splits" / "train_kk_youtube.csv"
-        chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
-        reference = (data / "processed" / "kk_reference.txt").read_text("utf-8").splitlines()
-        ru = json.loads((data / "models" / "ru_freq.json").read_text("utf-8"))
-        autocorrect = load_autocorrect(data)
+        if public_only:
+            chat = reference
+        else:
+            chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
         unigram = typed_frequencies(chat, Lexicon.build(reference, chat, ru).vocabulary())
         predictor = Predictor(NGramModel(unigram, chat, PREDICTION_WEIGHTS))
         return cls(autocorrect, predictor)
