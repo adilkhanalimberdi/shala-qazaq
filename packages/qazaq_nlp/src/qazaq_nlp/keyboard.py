@@ -6,6 +6,7 @@ One place, so the playground, the evaluations and the defense notebook use the s
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -60,18 +61,31 @@ def read_messages(path: Path) -> list[str]:
         return [row["text"] for row in csv.DictReader(f)]
 
 
+def read_reference(processed: Path) -> list[str]:
+    """The Kazakh reference sentences, plain or gzipped (the public bundle ships it gzipped)."""
+    plain = processed / "kk_reference.txt"
+    if plain.exists():
+        return plain.read_text("utf-8").splitlines()
+    with gzip.open(processed / "kk_reference.txt.gz", "rt", encoding="utf-8") as f:
+        return f.read().splitlines()
+
+
 def read_public_counts(data: Path) -> dict[str, int]:
     """data/external/kk_words.json (research/corpus), or nothing when it was not made."""
     path = data / "external" / "kk_words.json"
     return json.loads(path.read_text("utf-8")) if path.exists() else {}
 
 
-def load_autocorrect(data: Path) -> Autocorrect:
-    """The keyboard from the local `data/` folder (never in git)."""
+def load_autocorrect(data: Path, public_only: bool = False) -> Autocorrect:
+    """The keyboard from the local `data/` folder (never in git).
+
+    `public_only` leaves the chats out: the result needs only public text and can be shown.
+    """
     processed = data / "processed"
+    chat = [] if public_only else read_messages(data / "splits" / "train_full.csv")
     return build_autocorrect(
-        (processed / "kk_reference.txt").read_text("utf-8").splitlines(),
-        read_messages(data / "splits" / "train_full.csv"),
+        read_reference(processed),
+        chat,
         json.loads((data / "models" / "ru_freq.json").read_text("utf-8")),
         load_slang(processed / "slang.csv"),
         read_public_counts(data),

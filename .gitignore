@@ -43,3 +43,5 @@ Thumbs.db
 /materials/
 
 *.pptx
+
+/dist/
