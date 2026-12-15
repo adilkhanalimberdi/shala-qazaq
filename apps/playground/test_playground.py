@@ -78,3 +78,13 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
                 post(body, **headers)
     finally:
         server.shutdown()
+
+
+def test_host_names_and_dotted_suffixes() -> None:
+    from server import host_allowed
+
+    allowed = ("127.0.0.1", ".hf.space")
+    assert host_allowed("127.0.0.1", allowed)
+    assert host_allowed("name-user.hf.space", allowed)
+    assert not host_allowed("evil.com", allowed)
+    assert not host_allowed("hf.space.evil.com", allowed)

@@ -114,3 +114,16 @@ They made autocorrect worse on dev and helped prediction a little, the Kazakh on
 
 The labelled sheet has 76 misspelled words, the course asks for 200. Running the test now and
 again after adding rows would mean looking at it twice, so it waits for the second sheet.
+
+## 2026-12-15 A public demo uses a model without chats
+
+The chats are private, and a model made from them holds their words and word pairs, so a public
+site must not ship it. `--public` builds the keyboard from public text only (Wikipedia
+sentences, the Leipzig word counts, the Russian list, the team's slang list). On dev it reaches
+86.8% top-1 and 91.9% top-3, against 93.6% and 97.0% with the chats, and breaks no correct
+word. Typos are the weak part (58.8% against 82.4% top-1). Numbers: `research/public/`.
+
+## 2026-12-15 The final test is a script that runs once
+
+`research/final/final_test.py` refuses to run when its result file exists or when the set has
+fewer than 200 misspelled words. It scores change nothing, the baseline and the final system.

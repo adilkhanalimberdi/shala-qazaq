@@ -4,6 +4,9 @@ Usage (from the repo root):
     uv run --project packages/qazaq_nlp python apps/playground/server.py
 
 Then open http://127.0.0.1:8765. It listens on this computer only and logs no text.
+
+For a public copy (`--public` models without chats, see `build_public_bundle.py`):
+    python server.py --public --host 0.0.0.0 --port 7860 --allow-host .hf.space
 """
 
 from __future__ import annotations
@@ -30,7 +33,15 @@ MAX_TEXT = 2000
 MAX_BODY = 20_000
 
 
-def handler(engine: Engine) -> type[BaseHTTPRequestHandler]:
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
+
+
+def host_allowed(host: str, allowed: tuple[str, ...]) -> bool:
+    """`allowed` has names, and suffixes that start with a dot (`.hf.space`)."""
+    return any(host == name or (name.startswith(".") and host.endswith(name)) for name in allowed)
+
+
+def handler(engine: Engine, hosts: tuple[str, ...] = LOCAL_HOSTS) -> type[BaseHTTPRequestHandler]:
     actions = {"/api/correct": engine.correct, "/api/suggest": engine.suggest}
 
     class Handler(BaseHTTPRequestHandler):
@@ -54,7 +65,7 @@ def handler(engine: Engine) -> type[BaseHTTPRequestHandler]:
         def _local(self) -> bool:
             """A page from another site must not reach the models through a rebound name."""
             host = self.headers.get("Host", "").rsplit(":", 1)[0]
-            return host in ("127.0.0.1", "localhost")
+            return host_allowed(host, hosts)
 
         def do_GET(self) -> None:
             if not self._local() or self.path not in FILES:
@@ -88,10 +99,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data"))
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 only for a public copy")
+    ap.add_argument("--allow-host", action="append", default=[], help="more Host names")
+    ap.add_argument("--public", action="store_true", help="models without the chats")
     args = ap.parse_args()
     print("loading the models, about a minute...", flush=True)
-    engine = Engine.load(args.data)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler(engine))
+    engine = Engine.load(args.data, args.public)
+    hosts = (*LOCAL_HOSTS, *args.allow_host)
+    server = ThreadingHTTPServer((args.host, args.port), handler(engine, hosts))
     print(f"open http://127.0.0.1:{args.port}", flush=True)
     server.serve_forever()
 

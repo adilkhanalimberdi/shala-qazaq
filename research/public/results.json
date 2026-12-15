@@ -1,0 +1,30 @@
+{
+  "public model, dev": {
+    "pairs": 346,
+    "accuracy": 0.8121,
+    "fixed": 0.6981,
+    "false_change": 0.0,
+    "suggest@3": 0.9188,
+    "changed": 152,
+    "precision": 0.9737,
+    "misspelled": 234,
+    "top1": 0.8675,
+    "top@3": 0.9188,
+    "kazakh_letters:top1": 0.9861,
+    "kazakh_letters:top@3": 0.9931,
+    "slang:top1": 0.9545,
+    "slang:top@3": 0.9545,
+    "typo:top1": 0.5882,
+    "typo:top@3": 0.75,
+    "kazakh_letters:n": 144,
+    "kazakh_letters:ok": 0.9653,
+    "no_error:n": 89,
+    "no_error:ok": 1.0,
+    "slang:n": 22,
+    "slang:ok": 0.9545,
+    "slang_keep:n": 23,
+    "slang_keep:ok": 1.0,
+    "typo:n": 68,
+    "typo:ok": 0.1324
+  }
+}

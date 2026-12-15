@@ -15,3 +15,13 @@ def test_public_counts_are_optional(tmp_path) -> None:
     (tmp_path / "external").mkdir()
     (tmp_path / "external" / "kk_words.json").write_text(json.dumps({"сөз": 7}), "utf-8")
     assert read_public_counts(tmp_path) == {"сөз": 7}
+
+
+def test_reference_can_be_read_gzipped(tmp_path) -> None:
+    import gzip
+
+    from qazaq_nlp.keyboard import read_reference
+
+    with gzip.open(tmp_path / "kk_reference.txt.gz", "wt", encoding="utf-8") as f:
+        f.write("бір\nекі\n")
+    assert read_reference(tmp_path) == ["бір", "екі"]
