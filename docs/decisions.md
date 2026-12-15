@@ -127,3 +127,12 @@ word. Typos are the weak part (58.8% against 82.4% top-1). Numbers: `research/pu
 
 `research/final/final_test.py` refuses to run when its result file exists or when the set has
 fewer than 200 misspelled words. It scores change nothing, the baseline and the final system.
+
+## 2026-12-15 The Chrome extension is a thin client, off by default on every site
+
+The extension sends the current line up to the caret (at most 300 characters) to the playground
+server and shows the answer; the models stay in Python. Shipping them as JSON would put about
+2 GB of models into every browser, and the chats' words into a file anyone can copy. It is off on
+every site until the writer turns it on in the popup, skips password, card, code and other
+private fields, and talks to the server only from its background worker. Plain http only to this
+computer. This replaces the earlier plan in "Monorepo layout" to load an exported model.
