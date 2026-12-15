@@ -14,27 +14,33 @@ was tuned on these sentences.
 
 ## Results
 
+v3 is the system without the back-off, v4 (default) adds the public word counts and the stem +
+ending restoration (`research/coverage`). The public counts have the held-out sentences removed.
+
 | Rule | System | top-1 | top-3 | Accuracy | Change precision | Correct words broken |
 |---|---|---|---|---|---|---|
-| no Kazakh letters | B1: nearest known word | 53.0% | 67.3% | 58.1% | 48.0% | 12.4% |
-| | **v3 (default)** | **82.9%** | **83.6%** | **88.5%** | **98.3%** | **0.6%** |
-| chat (`і → ы`) | B1: nearest known word | 52.4% | 65.6% | 58.3% | 47.8% | 12.4% |
-| | **v3 (default)** | **82.8%** | **83.6%** | **88.4%** | **98.1%** | **0.6%** |
-| random typo | B1: nearest known word | 66.3% | **76.2%** | 82.6% | 34.0% | 14.4% |
-| | v2: weighted distance order | 65.4% | 72.7% | 90.7% | 91.5% | 0.4% |
-| | **v3 (default)** | **67.0%** | 74.0% | **90.7%** | **91.5%** | **0.4%** |
+| no Kazakh letters | B1: nearest known word | 53.6% | 67.2% | 58.6% | 49.2% | 12.4% |
+| | v3 | 82.8% | 83.5% | 88.5% | 98.2% | 0.6% |
+| | **v4 (default)** | **94.1%** | **94.8%** | **95.8%** | **98.1%** | **0.6%** |
+| chat (`і → ы`) | B1: nearest known word | 52.8% | 66.1% | 58.5% | 48.0% | 12.4% |
+| | v3 | 82.7% | 83.5% | 88.4% | 98.0% | 0.6% |
+| | **v4 (default)** | **93.8%** | **94.6%** | **95.5%** | **97.8%** | **0.6%** |
+| random typo | B1: nearest known word | 65.7% | **75.6%** | 82.5% | 33.8% | 14.4% |
+| | v3 | **67.0%** | 74.0% | **90.7%** | **91.5%** | **0.4%** |
+| | v4 (default) | 66.7% | 74.0% | 90.6% | 90.4% | 0.4% |
 
 Changing nothing gives accuracy 35.5% on the letter rules and 86.4% on typos. `results.json` has
 every system.
 
 ## What it shows
 
-- Letter restoration: v3 is 30 points above the baseline at top-1. `і → ы` costs almost nothing.
-- Of the 1 489 stripped words, 245 (16.5%) have a right form that the models never saw. That is
-  nearly all of the gap to 100%. More text would help here.
-- Typos: v3 ties the baseline at top-1 and is 2 points behind at top-3.
+- Letter restoration on unseen text: v4 is 40 points above the baseline at top-1.
+- The back-off adds 11 points over v3 and breaks no more correct words.
+- `і → ы` costs almost nothing.
+- Typos: the back-off does not help. v4 is about even with the baseline at top-1 and behind at
+  top-3.
 - The baseline breaks one correct word in seven. On typos its text ends up worse than untouched
-  text (82.6% against 86.4%).
+  text (82.5% against 86.4%).
 - These sentences are formal text, not chat. The numbers do not replace the chat test.
 
 ## Run

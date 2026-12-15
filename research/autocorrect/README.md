@@ -24,7 +24,7 @@ known word with the smallest plain Levenshtein distance (ties: the more frequent
 | System | top-1 | top-3 | Kazakh letters top-1 | Typos top-1 | Typos top-3 | Slang top-1 |
 |---|---|---|---|---|---|---|
 | M0: change nothing | 0% | 0% | 0% | 0% | 0% | 0% |
-| B1: nearest known word | 65.8% | 77.4% | 64.6% | **88.2%** | 91.2% | 4.5% |
+| B1: nearest known word | 65.8% | 77.3% | 64.6% | **88.2%** | 91.2% | 4.5% |
 | v1: restore letters | 69.7% | 70.1% | 98.6% | 0% | 0% | 95.5% |
 | v2: + spelling, weighted distance order | 86.3% | 94.0% | 98.6% | 57.4% | 82.4% | 95.5% |
 | v3: + language model order | 93.6% | 96.6% | 98.6% | 82.4% | 91.2% | 95.5% |

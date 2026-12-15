@@ -72,7 +72,7 @@
       "no_error:n": 821,
       "no_error:ok": 0.9939
     },
-    "v3 lm ranking (default)": {
+    "v3 lm ranking": {
       "pairs": 2310,
       "accuracy": 0.8848,
       "fixed": 0.8247,
@@ -87,6 +87,24 @@
       "kazakh_letters:top@3": 0.8348,
       "kazakh_letters:n": 1489,
       "kazakh_letters:ok": 0.8247,
+      "no_error:n": 821,
+      "no_error:ok": 0.9939
+    },
+    "v4 back-off (default)": {
+      "pairs": 2310,
+      "accuracy": 0.9576,
+      "fixed": 0.9375,
+      "false_change": 0.0061,
+      "suggest@3": 0.9476,
+      "changed": 1423,
+      "precision": 0.981,
+      "misspelled": 1489,
+      "top1": 0.9409,
+      "top@3": 0.9476,
+      "kazakh_letters:top1": 0.9409,
+      "kazakh_letters:top@3": 0.9476,
+      "kazakh_letters:n": 1489,
+      "kazakh_letters:ok": 0.9375,
       "no_error:n": 821,
       "no_error:ok": 0.9939
     }
@@ -164,7 +182,7 @@
       "no_error:n": 821,
       "no_error:ok": 0.9939
     },
-    "v3 lm ranking (default)": {
+    "v3 lm ranking": {
       "pairs": 2310,
       "accuracy": 0.884,
       "fixed": 0.8234,
@@ -179,6 +197,24 @@
       "kazakh_letters:top@3": 0.8348,
       "kazakh_letters:n": 1489,
       "kazakh_letters:ok": 0.8234,
+      "no_error:n": 821,
+      "no_error:ok": 0.9939
+    },
+    "v4 back-off (default)": {
+      "pairs": 2310,
+      "accuracy": 0.9554,
+      "fixed": 0.9342,
+      "false_change": 0.0061,
+      "suggest@3": 0.9456,
+      "changed": 1423,
+      "precision": 0.9775,
+      "misspelled": 1489,
+      "top1": 0.9382,
+      "top@3": 0.9456,
+      "kazakh_letters:top1": 0.9382,
+      "kazakh_letters:top@3": 0.9456,
+      "kazakh_letters:n": 1489,
+      "kazakh_letters:ok": 0.9342,
       "no_error:n": 821,
       "no_error:ok": 0.9939
     }
@@ -256,7 +292,7 @@
       "typo:n": 315,
       "typo:ok": 0.3429
     },
-    "v3 lm ranking (default)": {
+    "v3 lm ranking": {
       "pairs": 2310,
       "accuracy": 0.9069,
       "fixed": 0.3429,
@@ -273,6 +309,24 @@
       "no_error:ok": 0.996,
       "typo:n": 315,
       "typo:ok": 0.3429
+    },
+    "v4 back-off (default)": {
+      "pairs": 2310,
+      "accuracy": 0.9056,
+      "fixed": 0.3302,
+      "false_change": 0.0035,
+      "suggest@3": 0.7397,
+      "changed": 115,
+      "precision": 0.9043,
+      "misspelled": 315,
+      "top1": 0.6667,
+      "top@3": 0.7397,
+      "typo:top1": 0.6667,
+      "typo:top@3": 0.7397,
+      "no_error:n": 1995,
+      "no_error:ok": 0.9965,
+      "typo:n": 315,
+      "typo:ok": 0.3302
     }
   }
 }
