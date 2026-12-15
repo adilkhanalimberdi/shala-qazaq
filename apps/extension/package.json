@@ -1,0 +1,10 @@
+{
+  "name": "shala-qazaq-extension",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Not an npm package: this file only tells Node that the .js files are ES modules.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
