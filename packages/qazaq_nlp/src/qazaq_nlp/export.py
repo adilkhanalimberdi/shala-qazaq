@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import sys
 from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
@@ -30,7 +31,10 @@ def _sequences(counts: Mapping[tuple[str, ...], int]) -> dict[str, int]:
 
 
 def _tuples(counts: Mapping[str, int]) -> Counter[tuple[str, ...]]:
-    return Counter({tuple(gram.split(" ")): count for gram, count in counts.items()})
+    # One copy of each word for all the sequences it is in: the counts take a third of the memory.
+    return Counter(
+        {tuple(sys.intern(w) for w in gram.split(" ")): count for gram, count in counts.items()}
+    )
 
 
 def _model_counts(model: NGramModel) -> dict:
@@ -43,12 +47,15 @@ def _model_counts(model: NGramModel) -> dict:
     }
 
 
-def _model(unigram: Mapping[str, float], data: Mapping) -> NGramModel:
+def _model(unigram: Mapping[str, float], data: Mapping, followers: bool = True) -> NGramModel:
+    """`followers`: also index which words follow which (only next-word suggestions need it)."""
     model = NGramModel(unigram, (), tuple(data["weights"]))
     model.bigrams = _tuples(data["bigrams"])
     model.trigrams = _tuples(data["trigrams"])
     model.bigram_contexts = Counter(data["bigram_contexts"])
     model.trigram_contexts = _tuples(data["trigram_contexts"])
+    if not followers:
+        return model
     for b, word in model.bigrams:
         model.after_one[b].add(word)
     for a, b, word in model.trigrams:
@@ -93,7 +100,7 @@ def load_keyboard(
     autocorrect = Autocorrect(
         lexicon,
         slang,
-        language_model=_model(lexicon.vocabulary(), data["autocorrect"]),
+        language_model=_model(lexicon.vocabulary(), data["autocorrect"], followers=False),
         backoff=build_backoff(lexicon, public_counts),
     )
     prediction = data["prediction"]
