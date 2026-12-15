@@ -56,8 +56,9 @@ replacement annoys more than a missed one, so the strict spelling rule stays, an
 narrow rule on top: a word that no list knows is replaced by its best suggestion (the language
 model order) when that suggestion is one plain edit away. On dev this fixes 53 typos instead of
 10 and breaks one more correct word (2 of 89). On the synthetic test with random typos, where
-there are 2 300 words, it fixes 65% of typos instead of 33% and breaks 1.3% of correct words
-instead of 0.4%; two edits break 4.4% there, so v5 stays at one (`research/synthetic`).
+there are 2 300 words, it fixes 60% of typos instead of 33% and breaks 0.9% of correct words
+instead of 0.4% (`research/synthetic`). Two edits fix nothing more on dev and make three more
+wrong changes, so v5 stays at one.
 Typos it does not replace still show up as suggestions (top-3: 97%).
 
 B1 replaces every unknown word and keeps every known one. It fixes most typos but restores few
