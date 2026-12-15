@@ -12,7 +12,8 @@ Words typed with some Kazakh letters but not all (`адемі`) are completed wh
 the typed Kazakh letters agree with a known form (`әдемі`).
 
 A word nobody knows (not Kazakh, not Russian, not seen in chats) is checked for typos:
-it is replaced only when one known word is clearly closest; otherwise we only suggest.
+it is replaced when one known word is clearly closest, or (`fix_edits`) when the best
+suggestion is at most that many plain edits away; otherwise we only suggest.
 
 Slang abbreviations (`крч → короче`) are never replaced, only suggested.
 
@@ -32,7 +33,7 @@ from .lexicon import Lexicon
 from .ngram import NGramModel, rank
 from .restore import Restorer
 from .slang import is_abbreviation
-from .spell import SpellIndex
+from .spell import SpellIndex, levenshtein
 
 __all__ = ["Autocorrect", "is_abbreviation"]
 
@@ -55,6 +56,7 @@ class Autocorrect:
         suggest_shortlist: int = 200,
         language_model: NGramModel | None = None,
         backoff: Backoff | None = None,
+        fix_edits: int = 0,
     ) -> None:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)
@@ -72,6 +74,7 @@ class Autocorrect:
         self.language_model = language_model
         self.backoff = backoff
         self.suggest_shortlist = suggest_shortlist
+        self.fix_edits = fix_edits
         self.spell = SpellIndex(lexicon.vocabulary()) if use_spell else None
 
     # Word language ---------------------------------------------------------------------
@@ -163,10 +166,23 @@ class Autocorrect:
             return None  # two words are equally close: do not guess
         return cands[0][0]
 
+    def _closest(self, word: str, left: Sequence[str]) -> str | None:
+        """The best suggestion for a word nobody knows, when it is at most `fix_edits` plain
+        edits away (research/autocorrect: one edit fixes most typos and rarely a right word)."""
+        w = word.lower()
+        if not self.fix_edits or len(w) < 3 or self.known(w):
+            return None
+        if self.backoff is not None and self.backoff.knows(w):
+            return None
+        best = self.suggest(w, left, 1)
+        if best and levenshtein(w, best[0], self.fix_edits) <= self.fix_edits:
+            return best[0]
+        return None
+
     def correct(self, word: str, left: Sequence[str]) -> str:
         if self._protected(word, left):
             return word
-        fixed = self._restore(word, left) or self._spell(word)
+        fixed = self._restore(word, left) or self._spell(word) or self._closest(word, left)
         return match_case(word, fixed) if fixed else word
 
     def suggest(self, word: str, left: Sequence[str], k: int = 3) -> list[str]:
