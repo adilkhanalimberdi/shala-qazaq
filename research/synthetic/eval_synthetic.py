@@ -20,7 +20,7 @@ from pathlib import Path
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import load_slang
 from qazaq_nlp.evaluate import Identity, NearestWord, evaluate_autocorrect
-from qazaq_nlp.keyboard import build_backoff
+from qazaq_nlp.keyboard import TYPO_FIX_EDITS, build_backoff
 from qazaq_nlp.lexicon import AUTOCORRECT_CHAT_MIN_COUNT, Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.synthetic import (
@@ -77,17 +77,16 @@ def main() -> None:
     )
     slang = load_slang(args.data / "slang.csv")
     model = NGramModel(lex.vocabulary(), chat + rest)
+    backoff = build_backoff(lex, json.loads(args.public.read_text("utf-8")))
     systems = {
         "M0 identity": Identity(),
         "B1 nearest word": CachedNearestWord(lex.vocabulary()),
         "v1 restore": Autocorrect(lex, slang, use_spell=False),
         "v2 strict": Autocorrect(lex, slang, suggest_shortlist=40),
         "v3 lm ranking": Autocorrect(lex, slang, language_model=model),
-        "v4 back-off (default)": Autocorrect(
-            lex,
-            slang,
-            language_model=model,
-            backoff=build_backoff(lex, json.loads(args.public.read_text("utf-8"))),
+        "v4 back-off": Autocorrect(lex, slang, language_model=model, backoff=backoff),
+        "v5 one-edit fix (default)": Autocorrect(
+            lex, slang, language_model=model, backoff=backoff, fix_edits=TYPO_FIX_EDITS
         ),
     }
     rules = {

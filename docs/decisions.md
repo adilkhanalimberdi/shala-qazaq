@@ -127,3 +127,17 @@ word. Typos are the weak part (58.8% against 82.4% top-1). Numbers: `research/pu
 
 `research/final/final_test.py` refuses to run when its result file exists or when the set has
 fewer than 200 misspelled words. It scores change nothing, the baseline and the final system.
+
+## 2026-12-15 An unknown word one edit from its best suggestion is replaced
+
+The strict typo rule fixed 15% of the dev typos while the right word was the first suggestion
+for 81%. Now a word no list knows is replaced by its best suggestion when the two are one edit
+apart. Dev accuracy rose from 82.4% to 94.5%, correct words broken from 1.1% to 2.2%. Checked on
+the synthetic test before the choice was kept: typos fixed 33% to 65%, broken 0.4% to 1.3%. Two
+edits broke 4.4% there. The playground had a similar rule of its own; now both use the core one.
+
+## 2026-12-15 Suggestions never offer names from the chats
+
+A word written with a capital letter inside a sentence at least half the time counts as a name
+and is never suggested. It hides about 5 500 words and costs nothing measurable (dev next-word
+top-3 9.4% before and after).

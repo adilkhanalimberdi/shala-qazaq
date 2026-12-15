@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import heapq
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from functools import lru_cache
 
-from .alphabet import has_kazakh_letters, match_case, skeleton
+from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case, skeleton
+from .guard import is_sentence_start
 from .lexicon import count_words
 from .ngram import START, NGramModel
+from .tokenize import Kind, tokenize
 
 # Interpolation weights for prediction. With little chat data most trigrams were never seen,
 # so the unigram gets the largest share. Chosen on dev by perplexity (research/predict).
@@ -33,11 +36,33 @@ def typed_frequencies(texts: Iterable[str], vocabulary: Mapping[str, float]) -> 
     }
 
 
+def names(texts: Iterable[str], share: float = 0.5) -> set[str]:
+    """Words people write with a capital letter in the middle of a sentence at least `share`
+    of the time: names of people and places. Chats are full of them, and a keyboard must not
+    offer the names of the people in its training chats to someone else.
+    """
+    seen: Counter[str] = Counter()
+    capital: Counter[str] = Counter()
+    for text in texts:
+        tokens = tokenize(text)
+        for i, token in enumerate(tokens):
+            word = token.text
+            if token.kind is not Kind.WORD or not is_cyrillic_word(word):
+                continue
+            if is_sentence_start(tokens, i) or (word.isupper() and len(word) > 1):
+                continue  # the capital says nothing here
+            seen[word.lower()] += 1
+            capital[word.lower()] += word[:1].isupper()
+    return {w for w, n in seen.items() if capital[w] >= share * n}
+
+
 class Predictor:
-    def __init__(self, model: NGramModel) -> None:
-        """The known words are those of the model's unigram table."""
+    def __init__(self, model: NGramModel, hidden: Iterable[str] = ()) -> None:
+        """The known words are those of the model's unigram table, minus `hidden` ones
+        (`names`), which are never offered."""
         self.model = model
-        self.words = model.unigram
+        hidden = set(hidden)
+        self.words = {w: p for w, p in model.unigram.items() if w not in hidden}
         # Sorted (spelling, word) pairs: all words with a prefix are one slice of the list.
         self.typed = sorted((w, w) for w in self.words)
         self.plain = sorted(

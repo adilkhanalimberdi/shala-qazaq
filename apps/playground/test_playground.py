@@ -22,7 +22,7 @@ def engine() -> Engine:
     lexicon = Lexicon.build(TEXTS, TEXTS, {"привет": 0.01, "крч": 0.0})
     model = NGramModel(lexicon.vocabulary(), TEXTS)
     slang = {"крч": SlangEntry("крч", "короче", False)}
-    return Engine(Autocorrect(lexicon, slang, language_model=model), Predictor(model))
+    return Engine(Autocorrect(lexicon, slang, language_model=model, fix_edits=1), Predictor(model))
 
 
 def test_restores_letters_unless_switched_off(engine: Engine) -> None:
@@ -38,9 +38,9 @@ def test_names_and_slang_follow_their_switches(engine: Engine) -> None:
     assert engine.correct("крч", Settings(replace_slang=True))["result"] == "короче"
 
 
-def test_space_takes_a_one_letter_guess_for_an_unknown_word(engine: Engine) -> None:
+def test_takes_a_one_letter_guess_for_an_unknown_word(engine: Engine) -> None:
     assert engine.correct("қалав", Settings())["reason"] == "close"
-    assert engine.correct("қалав", Settings(accept_on_space=False))["reason"] == "keep_unsure"
+    assert engine.correct("қалав", Settings(fix_typos=False))["reason"] == "keep_unsure"
     assert engine.correct("қзщшв", Settings())["reason"] == "keep_unsure"
 
 

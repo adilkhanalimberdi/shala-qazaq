@@ -1,3 +1,4 @@
+import copy
 from collections import Counter
 
 import pytest
@@ -126,3 +127,13 @@ def test_spelling() -> None:
     assert a.correct("калй", []) == "калай"  # chat form, style kept
     assert a.correct("калай", ["қалай"]) == "калай"  # known chat word, no restoration data
     assert "керек" in a.suggest("ккрек", [])
+
+
+def test_closest_suggestion_fixes_a_one_edit_typo(ac: Autocorrect) -> None:
+    bold = copy.copy(ac)
+    bold.fix_edits = 1
+    assert ac.correct("керез", []) == "керез"  # too far for the strict typo rule
+    assert bold.correct("керез", []) == "керек"
+    assert bold.correct("Керез", []) == "Керек"
+    assert bold.correct("кирэз", []) == "кирэз"  # two edits: only suggested
+    assert bold.correct("крч", []) == "крч"  # slang stays
