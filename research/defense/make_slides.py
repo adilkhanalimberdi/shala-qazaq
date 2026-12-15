@@ -3,8 +3,8 @@
 Usage (from the repo root):
     uv run --no-project --with python-pptx==1.0.2 python research/defense/make_slides.py
 
-Writes research/defense/shala_qazaq.pptx. All numbers are read from research/*/results.json,
-all examples are invented.
+Writes research/defense/shala_qazaq.pptx. All numbers are read from research/*/results.json and
+research/final/error_groups.json, all examples are invented.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ INK = RGBColor(0x0D, 0x0D, 0x0D)
 GREEN = RGBColor(0x0F, 0x7B, 0x45)
 
 
-def load(name: str) -> dict:
-    return json.loads((ROOT / "research" / name / "results.json").read_text("utf-8"))
+def load(name: str, file: str = "results.json") -> dict:
+    return json.loads((ROOT / "research" / name / file).read_text("utf-8"))
 
 
 def percent(value: float) -> str:
@@ -68,9 +68,10 @@ def slide(deck, title: str, bullets: list[str] = (), table: list[list[str]] | No
 
 def main() -> None:
     dev, synthetic, predict = load("autocorrect"), load("synthetic"), load("predict")
+    final, errors = load("final"), load("final", "error_groups.json")
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
-    best = "v5 one-edit fix (default)"
+    default, chosen = "v4 back-off", "v5 one-edit fix (default)"
 
     slide(
         deck,
@@ -125,7 +126,8 @@ def main() -> None:
         "v1 restore": "v1: Kazakh letters",
         "v2 strict": "v2: + spelling",
         "v3 lm ranking": "v3: + language model order",
-        best: "v4: + back-off and endings",
+        default: "v4: + back-off and endings (default)",
+        chosen: "v5: + one-edit fix (chosen on dev)",
     }
     slide(
         deck,
@@ -147,7 +149,7 @@ def main() -> None:
         systems = synthetic[rule]
         rows.append(
             [label]
-            + [percent(systems[n]["top1"]) for n in ("B1 nearest word", "v3 lm ranking", best)]
+            + [percent(systems[n]["top1"]) for n in ("B1 nearest word", "v3 lm ranking", default)]
         )
     slide(
         deck,
@@ -158,49 +160,55 @@ def main() -> None:
             "The back-off word list and stem + ending restoration add 11 points",
         ],
     )
+    test = final["test_set"]
+    slide(
+        deck,
+        f"Final test: a new chat, run once ({test['words']} words)",
+        table=[["System", "top-1", "top-3", "words right", "broken"]]
+        + [
+            [label, *[percent(final[n][k]) for k in ("top1", "top@3", "accuracy", "false_change")]]
+            for n, label in names.items()
+            if n in ("M0 identity", "B1 nearest word", "v1 restore", default, chosen)
+        ],
+        bullets=[
+            f"{test['misspelled']} misspelled words: few missing letters, mostly slang and typos",
+            "The one-edit rule broke rare correct words, so the keyboard runs v4 by default",
+        ],
+    )
+    groups = errors["groups"]
+
+    def count(part: str) -> int:
+        return sum(n for name, n in groups.items() if part in name)
+
     chat = predict["n-gram, chat (default)"]
     slide(
         deck,
-        "Next word and completion",
-        table=[
-            ["Model", "top-3", "keys saved"],
-            *[
-                [label, percent(predict[n]["top3:loose"]), percent(predict[n]["ksr:loose"])]
-                for n, label in (
-                    ("baseline: frequent chat words", "frequent words, no context"),
-                    ("n-gram, reference only", "n-grams on reference text"),
-                    ("n-gram, chat (default)", "n-grams on chat"),
-                )
-            ],
-        ],
-        bullets=[
-            f"More text: 40 000 → {chat['train_words'] // 1000} 000 words, "
-            f"top-3 5.7% → {percent(chat['top3:loose'])}",
-        ],
-    )
-    slide(
-        deck,
-        "Main errors",
+        f"Main errors on the test ({errors['errors']} of v5)",
         [
-            "Typos left unchanged: we replace only when one word is clearly closest",
-            "Words never seen in any list, mostly long compounds",
-            "Wrong word chosen for a typo: ази → әзі instead of азия",
-            "Both spellings are words (тал / тәл): only context can tell",
-            "Test chat: few missing Kazakh letters, most errors are slang",
+            f"One-edit rule changed a correct, slang or misspelled word: {count('one-edit rule')}",
+            f"Abbreviation missing from the slang list: {count('full form not in our list')}",
+            f"Letter restoration or the strict typo rule changed a word: "
+            f"{count('kazakh letters') + count('partial letters') + count('strict typo rule')}",
+            f"Typo: right form known, not in the top 3: {count('not among the suggestions')}",
+            f"Right form unknown to every list: {count('unknown to every list')}",
+            "Synthetic test: wrong form chosen, ази → әзі instead of азия",
         ],
     )
     slide(
         deck,
         "Conclusions",
         [
-            f"top-1 {percent(dev[best]['top1'])} against {percent(dev['B1 nearest word']['top1'])} "
-            "for the baseline on dev",
+            f"Test top-1 {percent(final[default]['top1'])} against "
+            f"{percent(final['B1 nearest word']['top1'])} for the baseline, "
+            f"{percent(final[default]['false_change'])} correct words broken against "
+            f"{percent(final['B1 nearest word']['false_change'])}",
             "Morphology matters: unknown forms are the main gap for Kazakh",
-            "More data is not always better: YouTube comments hurt autocorrect",
-            "Limits: thresholds chosen on 346 words; final test on a new chat still to run",
+            "A rule chosen on dev did not hold on a new chat: check on unseen data",
+            f"Next word: top-3 {percent(chat['top3:loose'])}, "
+            f"{percent(chat['ksr:loose'])} keystrokes saved",
+            "Demo: https://shala.alimberdi.tech and the Chrome extension",
         ],
     )
-    slide(deck, "Demo", ["Local keyboard page: type, watch, switch each behaviour on and off"])
 
     path = Path(__file__).parent / "shala_qazaq.pptx"
     deck.save(path)
