@@ -150,3 +150,21 @@ edits fix nothing more on dev and make three more wrong changes. The playground 
 A word written with a capital letter inside a sentence at least half the time counts as a name
 and is never suggested. It hides about 5 500 words and costs nothing measurable (dev next-word
 top-3 9.4% before and after).
+
+## 2026-12-16 The final test is run: v5 breaks too many unknown correct words
+
+All labelled rows are in: 1 379 words from the test chat, 168 misspelled (104 of them slang).
+That is below the course's 200 real words, but the course takes real or rule-generated
+misspelled words, and the synthetic set has over 200, so the real set was run once with
+`--all-labelled`. Every version was scored in that one run.
+
+| | change nothing | v1 | v4 | v5 |
+|---|---|---|---|---|
+| words right | 91.8% | 92.8% | 92.0% | 86.6% |
+| correct words broken | 0% | 0.8% | 2.0% | 6.9% |
+| top-1 / top-3 | 0 / 0 | 25.7% / 25.7% | 38.9% / 42.5% | 38.9% / 42.5% |
+
+The labelling sheet was mostly words the keyboard did not know, and most of them turned out to
+be right (rare words, chat forms, lowercase names). The one-edit rule fires exactly on those: it
+made 79 of the 185 mistakes (`research/final/error_groups.json`). On dev it looked like a win
+because dev has few unknown correct words. Nothing was tuned on the test after the run.
