@@ -41,7 +41,10 @@ def host_allowed(host: str, allowed: tuple[str, ...]) -> bool:
     return any(host == name or (name.startswith(".") and host.endswith(name)) for name in allowed)
 
 
-def handler(engine: Engine, hosts: tuple[str, ...] = LOCAL_HOSTS) -> type[BaseHTTPRequestHandler]:
+def handler(
+    engine: Engine, hosts: tuple[str, ...] = LOCAL_HOSTS, public: bool = False
+) -> type[BaseHTTPRequestHandler]:
+    """`public`: the models were built without the chats; `/api/health` tells clients so."""
     actions = {"/api/correct": engine.correct, "/api/suggest": engine.suggest}
 
     class Handler(BaseHTTPRequestHandler):
@@ -68,6 +71,8 @@ def handler(engine: Engine, hosts: tuple[str, ...] = LOCAL_HOSTS) -> type[BaseHT
             return host_allowed(host, hosts)
 
         def do_GET(self) -> None:
+            if self._local() and self.path == "/api/health":
+                return self._json(HTTPStatus.OK, {"ok": True, "public": public})
             if not self._local() or self.path not in FILES:
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
             name, content_type = FILES[self.path]
@@ -106,7 +111,7 @@ def main() -> None:
     print("loading the models, about a minute...", flush=True)
     engine = Engine.load(args.data, args.public)
     hosts = (*LOCAL_HOSTS, *args.allow_host)
-    server = ThreadingHTTPServer((args.host, args.port), handler(engine, hosts))
+    server = ThreadingHTTPServer((args.host, args.port), handler(engine, hosts, args.public))
     print(f"open http://127.0.0.1:{args.port}", flush=True)
     server.serve_forever()
 
