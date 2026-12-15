@@ -142,8 +142,8 @@ computer. This replaces the earlier plan in "Monorepo layout" to load an exporte
 The strict typo rule fixed 15% of the dev typos while the right word was the first suggestion
 for 81%. Now a word no list knows is replaced by its best suggestion when the two are one edit
 apart. Dev accuracy rose from 82.4% to 94.5%, correct words broken from 1.1% to 2.2%. Checked on
-the synthetic test before the choice was kept: typos fixed 33% to 65%, broken 0.4% to 1.3%. Two
-edits broke 4.4% there. The playground had a similar rule of its own; now both use the core one.
+the synthetic test before the choice was kept: typos fixed 33% to 60%, broken 0.4% to 0.9%. Two
+edits fix nothing more on dev and make three more wrong changes. The playground had a similar rule of its own; now both use the core one.
 
 ## 2026-12-15 Suggestions never offer names from the chats
 
