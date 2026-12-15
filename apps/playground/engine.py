@@ -14,12 +14,18 @@ from pathlib import Path
 
 from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from qazaq_nlp.autocorrect import Autocorrect
-from qazaq_nlp.data import SlangEntry
+from qazaq_nlp.data import SlangEntry, load_slang
+from qazaq_nlp.export import load_keyboard
 from qazaq_nlp.guard import is_sentence_start
-from qazaq_nlp.keyboard import TYPO_FIX_EDITS, load_autocorrect, read_messages, read_reference
-from qazaq_nlp.lexicon import Lexicon
-from qazaq_nlp.ngram import NGramModel
-from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, names, typed_frequencies
+from qazaq_nlp.keyboard import (
+    TYPO_FIX_EDITS,
+    build_predictor,
+    load_autocorrect,
+    read_messages,
+    read_public_counts,
+    read_reference,
+)
+from qazaq_nlp.predict import Predictor, names
 from qazaq_nlp.tokenize import Kind, Token, tokenize
 
 
@@ -100,9 +106,20 @@ class Engine:
             chat = reference
         else:
             chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
-        unigram = typed_frequencies(chat, Lexicon.build(reference, chat, ru).vocabulary())
         # Names of people from the chats are never offered (`names`).
-        predictor = Predictor(NGramModel(unigram, chat, PREDICTION_WEIGHTS), names(chat))
+        predictor = build_predictor(reference, chat, ru, names(chat))
+        return cls(autocorrect, predictor)
+
+    @classmethod
+    def from_file(cls, path: Path, data: Path) -> Engine:
+        """The keyboard saved by `qazaq_nlp.export` (no chat needed), with the public files
+        from `data/`: Russian frequencies, the slang list, the public word counts."""
+        autocorrect, predictor = load_keyboard(
+            path,
+            json.loads((data / "models" / "ru_freq.json").read_text("utf-8")),
+            load_slang(data / "processed" / "slang.csv"),
+            read_public_counts(data),
+        )
         return cls(autocorrect, predictor)
 
     def _configured(self, settings: Settings) -> Autocorrect:
