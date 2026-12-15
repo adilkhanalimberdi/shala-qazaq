@@ -19,7 +19,12 @@ from qazaq_nlp.alphabet import has_kazakh_letters
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import TypoPair, load_slang, load_typos
 from qazaq_nlp.evaluate import category, left_context
-from qazaq_nlp.keyboard import build_autocorrect, read_messages, read_public_counts
+from qazaq_nlp.keyboard import (
+    TYPO_FIX_EDITS,
+    build_autocorrect,
+    read_messages,
+    read_public_counts,
+)
 
 
 def changed_by(keyboard: Autocorrect, word: str, left: list[str]) -> str:
@@ -71,6 +76,7 @@ def main() -> None:
         json.loads((args.data / "models" / "ru_freq.json").read_text("utf-8")),
         load_slang(processed / "slang.csv"),
         read_public_counts(args.data),
+        fix_edits=TYPO_FIX_EDITS,  # v5, the system this test was run for
     )
     pairs = load_typos(args.test)
     groups = Counter(g for pair in pairs if (g := group(keyboard, pair)))

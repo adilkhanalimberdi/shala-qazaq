@@ -168,3 +168,11 @@ The labelling sheet was mostly words the keyboard did not know, and most of them
 be right (rare words, chat forms, lowercase names). The one-edit rule fires exactly on those: it
 made 79 of the 185 mistakes (`research/final/error_groups.json`). On dev it looked like a win
 because dev has few unknown correct words. Nothing was tuned on the test after the run.
+
+## 2026-12-16 The keyboard goes back to v4 by default
+
+After the final test the one-edit rule is a switch ("Смелее с опечатками"), off by default and on
+in the "Смелая" preset; the extension uses the server's defaults. This choice was made after
+seeing the test, between versions that were all scored in that one run, so the report keeps v5
+as the system chosen on dev and shows v4 next to it. No setting was tuned on the test.
+

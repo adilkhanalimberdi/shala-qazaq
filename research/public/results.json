@@ -1,12 +1,12 @@
 {
   "public model, dev": {
     "pairs": 346,
-    "accuracy": 0.896,
-    "fixed": 0.8443,
-    "false_change": 0.0225,
+    "accuracy": 0.8121,
+    "fixed": 0.6981,
+    "false_change": 0.0,
     "suggest@3": 0.9188,
-    "changed": 197,
-    "precision": 0.9086,
+    "changed": 152,
+    "precision": 0.9737,
     "misspelled": 234,
     "top1": 0.8675,
     "top@3": 0.9188,
@@ -19,12 +19,12 @@
     "kazakh_letters:n": 144,
     "kazakh_letters:ok": 0.9653,
     "no_error:n": 89,
-    "no_error:ok": 0.9775,
+    "no_error:ok": 1.0,
     "slang:n": 22,
     "slang:ok": 0.9545,
     "slang_keep:n": 23,
     "slang_keep:ok": 1.0,
     "typo:n": 68,
-    "typo:ok": 0.5882
+    "typo:ok": 0.1324
   }
 }
