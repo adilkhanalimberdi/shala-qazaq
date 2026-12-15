@@ -1,7 +1,7 @@
 // What the extension keeps in chrome.storage.local and how the server address is checked.
 
-/** The local server with the full model (`apps/playground/server.py`). */
-export const DEFAULT_SERVER = "http://127.0.0.1:8765";
+/** The team's server with the shared model (`docs/deployment.md`, section Keyboard). */
+export const DEFAULT_SERVER = "https://shala.alimberdi.tech";
 
 export const DEFAULTS = Object.freeze({
   server: DEFAULT_SERVER,
@@ -11,7 +11,11 @@ export const DEFAULTS = Object.freeze({
 });
 
 // Servers the manifest may reach without asking (`host_permissions`).
-const LOCAL_SERVERS = new Set(["http://127.0.0.1:8765", "http://localhost:8765"]);
+const KNOWN_SERVERS = new Set([
+  DEFAULT_SERVER,
+  "http://127.0.0.1:8765",
+  "http://localhost:8765",
+]);
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 /** The stored values with defaults filled in; wrong types fall back to the default. */
@@ -56,7 +60,7 @@ export function normalizeServer(address) {
 
 /** The permission pattern to request for `server`, or null when the manifest already has it. */
 export function permissionFor(server) {
-  if (LOCAL_SERVERS.has(server)) return null;
+  if (KNOWN_SERVERS.has(server)) return null;
   if (/^https:\/\/[^/:]+\.hf\.space$/.test(server)) return null;
   // Another port on this computer: a pattern without a port covers them all.
   if (server.startsWith("http:")) return `http://${new URL(server).hostname}/*`;

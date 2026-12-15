@@ -10,7 +10,7 @@ import {
 } from "../lib/settings.js";
 
 describe("readState", () => {
-  test("fills in defaults: local server, fix on space, no sites", () => {
+  test("fills in defaults: the team's server, fix on space, no sites", () => {
     assert.deepEqual(readState(undefined), {
       server: DEFAULT_SERVER,
       paused: false,
@@ -71,6 +71,7 @@ describe("normalizeServer", () => {
 
 describe("permissionFor", () => {
   test("needs nothing for servers in the manifest", () => {
+    assert.equal(permissionFor(DEFAULT_SERVER), null);
     assert.equal(permissionFor("http://127.0.0.1:8765"), null);
     assert.equal(permissionFor("http://localhost:8765"), null);
     assert.equal(permissionFor("https://name-user.hf.space"), null);

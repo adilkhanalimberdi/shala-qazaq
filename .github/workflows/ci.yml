@@ -128,6 +128,8 @@ jobs:
         working-directory: packages/qazaq_nlp
       - run: uv run ruff format --check ../../apps/extension
         working-directory: packages/qazaq_nlp
+      - run: uv run pytest -q ../../apps/extension/test/test_pack.py
+        working-directory: packages/qazaq_nlp
 
   images:
     runs-on: ubuntu-latest
