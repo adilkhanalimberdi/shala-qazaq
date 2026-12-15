@@ -48,6 +48,24 @@ class NGramModel:
         for text in texts:
             self._count([w.lower() for w in words(text)])
 
+    def prune(self, keep: Callable[[tuple[str, ...]], bool]) -> None:
+        """Forget the word sequences `keep` rejects, also as contexts. A kept context keeps its
+        total, so the kept sequences keep their probabilities and the forgotten ones fall back
+        to the shorter context."""
+        self.bigrams = Counter({g: c for g, c in self.bigrams.items() if keep(g)})
+        self.trigrams = Counter({g: c for g, c in self.trigrams.items() if keep(g)})
+        self.bigram_contexts = Counter(
+            {b: c for b, c in self.bigram_contexts.items() if keep((b,))}
+        )
+        self.trigram_contexts = Counter(
+            {ab: c for ab, c in self.trigram_contexts.items() if keep(ab)}
+        )
+        self.after_one, self.after_two = defaultdict(set), defaultdict(set)
+        for b, word in self.bigrams:
+            self.after_one[b].add(word)
+        for a, b, word in self.trigrams:
+            self.after_two[a, b].add(word)
+
     def _count(self, sentence: list[str]) -> None:
         padded = [START, START, *sentence]
         for a, b, word in zip(padded, padded[1:], padded[2:], strict=False):
