@@ -10,7 +10,8 @@ build a keyboard helper that restores these letters and fixes typos while keepin
 style, using only classical methods: word counts, n-gram language models, character TF-IDF and
 weighted edit distance. On a development set of real chat words it reaches 93.6% top-1 on
 misspelled words, against 65.8% for the nearest word by edit distance, and changes 1.1% of
-correct words. A back-off word list from public corpora and learned stem + ending splits raise
+correct words. On a test set from a held-out chat, run once, it reaches 38.9% top-1 against
+15.0% and changes 2.0% of correct words against 28.7%. A back-off word list from public corpora and learned stem + ending splits raise
 letter restoration on unseen text from 82.8% to 94.1%.
 
 ## 1. Introduction
@@ -87,8 +88,9 @@ All thresholds were chosen on the development set and on reference sentences set
 development. A synthetic test corrupts 200 other reference sentences by rule. The word list and
 the language model are rebuilt without them, and they are removed from the public corpus counts.
 
-A test set labelled from the held-out chat is prepared but not yet large enough (76 misspelled
-words of the 200 required), so it has not been run.
+A test set was labelled from the held-out chat and run once, with every version scored in that
+one run. It has 1 379 words, 168 of them misspelled, below the 200 the course asks for; the
+synthetic test has more than 200.
 
 ## 6. Results
 
@@ -117,6 +119,17 @@ Synthetic test on unseen sentences:
 | | without back-off | 67.0% | 74.0% | 0.4% |
 | | full system | 66.7% | 74.0% | 0.4% |
 
+Test set from the held-out chat, run once (top-1 and top-3 over 113 words with missing letters,
+typos and abbreviations; accuracy over all 1 379 words):
+
+| System | top-1 | top-3 | Accuracy | Correct words broken |
+|---|---|---|---|---|
+| change nothing | 0% | 0% | 91.8% | 0% |
+| baseline: nearest word | 15.0% | 24.8% | 64.8% | 28.7% |
+| + letter restoration | 25.7% | 25.7% | 92.8% | 0.8% |
+| full system (+ spelling, language model order, back-off) | 38.9% | 42.5% | 92.0% | 2.0% |
+| + replace an unknown word one edit away (chosen on dev) | 38.9% | 42.5% | 86.6% | 6.9% |
+
 Next word on development chats, Kazakh letters ignored:
 
 | Model | top-3 | Keystrokes saved |
@@ -144,14 +157,28 @@ trigrams.
 data (88.2% against 80.9%), and it breaks three times as many correct words. We replace only when
 one candidate is clearly closest.
 
-**Errors.** The remaining errors are typos left as typed, forms never seen (mostly long
-compounds), a wrong form among several possible ones, and pairs where both spellings are words.
-The defense notebook lists examples from public text.
+**The test chat is harder than dev.** It has few missing Kazakh letters (19 words) and mostly
+slang and typos, so top-1 falls from 93.6% to 38.9%. The system is still 2.6 times the baseline
+and breaks 2.0% of correct words against 28.7%.
+
+**A rule chosen on dev did not hold.** On dev, replacing an unknown word by its best suggestion
+one edit away fixed 78% of typos instead of 15%. On the test it broke 6.9% of correct words: 242
+of the 1 211 correct words are unknown to the system, and the rule fires exactly on unknown
+words. The keyboard now leaves the rule off by default. This was decided after seeing the test,
+so we report both versions from the same run and tuned nothing on it.
+
+**Errors.** Of the 185 test errors of the version chosen on dev, 79 come from the one-edit rule,
+27 are abbreviations missing from the slang list, 17 typos whose right form is known but not in
+the top 3, and 16 right forms unknown to every list. On the synthetic test the remaining errors
+are typos left as typed, forms never seen (mostly long compounds), a wrong form among several
+possible ones, and pairs where both spellings are words. The defense notebook lists examples
+from public text.
 
 ## 8. Limitations
 
 - One development set of 346 words, used for all choices. One word is 0.3 points.
-- The test on a new chat is not run yet.
+- The test on a new chat has 168 misspelled words, fewer than 200, and the default was changed
+  after seeing it.
 - The synthetic text is formal Wikipedia prose, and the random typos are simpler than real ones.
 - The chats come from a few groups, mostly of students.
 
@@ -159,8 +186,9 @@ The defense notebook lists examples from public text.
 
 Counts, n-grams and edit distance restore Kazakh letters in mixed chat text with few wrong
 changes. For an agglutinative language the important addition is a safe way to handle forms never
-seen: a back-off list and learned endings. The next steps are the test on a new chat and a study
-with real users of the keyboard page.
+seen: a back-off list and learned endings. Typos and slang in real chats remain hard. The next
+steps are a second labelled chat, a larger slang list and a study with real users of the
+keyboard.
 
 ## References
 
