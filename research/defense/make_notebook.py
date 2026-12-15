@@ -107,8 +107,8 @@ Read from the result files of the evaluation scripts in `research/`.""",
     ),
     (
         CODE,
-        """def load(name):
-    return json.loads((ROOT / "research" / name / "results.json").read_text("utf-8"))
+        """def load(name, file="results.json"):
+    return json.loads((ROOT / "research" / name / file).read_text("utf-8"))
 
 
 def table(header, rows):
@@ -122,12 +122,16 @@ def percent(x):
 
 
 dev = load("autocorrect")
-names = ["M0 identity", "B1 nearest word", "v1 restore", "v2 strict", "v3 lm ranking",
-         "v4 back-off", "v5 one-edit fix (default)"]
+# The result files keep the key "(default)" for v5, the system chosen on dev. After the final
+# test the keyboard runs v4 by default.
+names = {"M0 identity": "M0 change nothing", "B1 nearest word": "B1 nearest word",
+         "v1 restore": "v1 restore", "v2 strict": "v2 strict", "v3 lm ranking": "v3 lm ranking",
+         "v4 back-off": "v4 back-off (default)",
+         "v5 one-edit fix (default)": "v5 one-edit fix (chosen on dev)"}
 print("Dev set, 346 real words")
 table(["system", "top-1", "top-3", "accuracy", "precision", "correct words broken"],
-      [[n, *[percent(dev[n][k]) for k in ("top1", "top@3", "accuracy", "precision",
-                                          "false_change")]] for n in names])""",
+      [[label, *[percent(dev[n][k]) for k in ("top1", "top@3", "accuracy", "precision",
+                                              "false_change")]] for n, label in names.items()])""",
     ),
     (
         CODE,
@@ -148,9 +152,44 @@ table(["model", "top-1", "top-3", "keystrokes saved"],
     ),
     (
         TEXT,
-        """## 4. Error analysis
+        """## 4. Final test
 
-The best system (v4) on the synthetic test. The sentences are from the public reference text, so
+A new set labelled from the test chat, never used for training or tuning. It was run once, on
+2026-12-16, with `research/final/final_test.py --all-labelled`, and every version was scored in
+that one run. It has fewer than 200 misspelled words, so the 200+ come from the synthetic test
+above (the course allows a rule-generated set). top-1 and top-3 are over the misspelled words
+that are Kazakh letters, typos and abbreviations.
+
+The one-edit rule of v5 broke many rare correct words here, so the keyboard now runs v4 by
+default and the rule is a switch. This was decided after seeing the test: the report keeps v5 as
+the system chosen on dev and shows v4 next to it. Nothing was tuned on the test.""",
+    ),
+    (
+        CODE,
+        """final = load("final")
+print("Test set:", final["test_set"]["words"], "words,", final["test_set"]["misspelled"],
+      "misspelled")
+table(["system", "top-1", "top-3", "accuracy", "precision", "correct words broken"],
+      [[label, *[percent(final[n][k]) for k in ("top1", "top@3", "accuracy", "precision",
+                                                "false_change")]]
+       for n, label in names.items() if n in final])""",
+    ),
+    (
+        TEXT,
+        """Mistakes of v5 on the test, by cause. Counts only: the words are real people's
+messages.""",
+    ),
+    (
+        CODE,
+        """errors = load("final", "error_groups.json")
+print("mistakes:", errors["errors"])
+table(["cause", "words"], [[g, n] for g, n in errors["groups"].items()])""",
+    ),
+    (
+        TEXT,
+        """## 5. Error analysis with examples
+
+The default system (v4) on the synthetic test. The sentences are from the public reference text, so
 examples can be shown. The word list and the language model are rebuilt without them.""",
     ),
     (
@@ -204,7 +243,7 @@ for group, errors in sorted(groups.items(), key=lambda g: -len(g[1])):
     ),
     (
         TEXT,
-        """## 5. Conclusions
+        """## 6. Conclusions
 
 - Against the baseline (smallest edit distance) the system is far ahead on top-1 overall, because
   the baseline does not restore Kazakh letters in words that already count as chat language. On
@@ -216,9 +255,16 @@ for group, errors in sorted(groups.items(), key=lambda g: -len(g[1])):
 - More data is not always better: YouTube comments made autocorrect worse and helped next-word
   suggestions only a little.
 - Context from n-grams helps to order suggestions, but hardly changes what gets replaced.
+- On a new chat the test is much harder than dev (top-1 38.9% against 93.6%): few missing Kazakh
+  letters, mostly slang and typos. The system still has 2.6 times the baseline's top-1 and breaks
+  2.0% of correct words against 28.7%.
+- A rule chosen on dev did not hold: replacing an unknown word one edit away broke 6.9% of the
+  test's correct words, because many of them are unknown to the keyboard. It is now off by
+  default.
 
-**Limits.** All thresholds were chosen on 346 dev words. The final test on a new chat is not run
-yet: it has too few misspelled words so far. The synthetic text is formal, not chat.""",
+**Limits.** All thresholds were chosen on 346 dev words. The final test has fewer than 200
+misspelled words, and the default was changed after seeing it. The synthetic text is formal, not
+chat.""",
     ),
 ]
 
