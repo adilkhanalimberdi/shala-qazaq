@@ -32,7 +32,7 @@ grep -q '^KEYBOARD_TAG=' .env || echo "KEYBOARD_TAG=" >> .env
 sed -i "s/^KEYBOARD_TAG=.*/KEYBOARD_TAG=$sha/" .env
 docker compose up -d --remove-orphans
 for _ in $(seq 1 60); do
-  if curl -fsS --max-time 2 -H "Host: shala.alimberdi.tech" http://127.0.0.1:8085/api/health; then
+  if curl -fs --max-time 2 -H "Host: shala.alimberdi.tech" http://127.0.0.1:8085/api/health; then
     echo; echo "deployed $sha"
     exit 0
   fi
