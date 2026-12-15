@@ -14,31 +14,38 @@ was tuned on these sentences.
 
 ## Results
 
-v3 is the system without the back-off, v4 (default) adds the public word counts and the stem +
-ending restoration (`research/coverage`). The public counts have the held-out sentences removed.
+v3 is the system without the back-off, v4 adds the public word counts and the stem + ending
+restoration (`research/coverage`), v5 (default) also replaces an unknown word by its best
+suggestion when that is one edit away. The public counts have the held-out sentences removed.
 
 | Rule | System | top-1 | top-3 | Accuracy | Change precision | Correct words broken |
 |---|---|---|---|---|---|---|
 | no Kazakh letters | B1: nearest known word | 53.6% | 67.2% | 58.6% | 49.2% | 12.4% |
 | | v3 | 82.8% | 83.5% | 88.5% | 98.2% | 0.6% |
-| | **v4 (default)** | **94.1%** | **94.8%** | **95.8%** | **98.1%** | **0.6%** |
+| | v4 | 94.1% | 94.8% | 95.8% | 98.1% | 0.6% |
+| | **v5 (default)** | **94.1%** | **94.8%** | 95.5% | 97.6% | 1.5% |
 | chat (`і → ы`) | B1: nearest known word | 52.8% | 66.1% | 58.5% | 48.0% | 12.4% |
 | | v3 | 82.7% | 83.5% | 88.4% | 98.0% | 0.6% |
-| | **v4 (default)** | **93.8%** | **94.6%** | **95.5%** | **97.8%** | **0.6%** |
+| | v4 | 93.8% | 94.6% | 95.5% | 97.8% | 0.6% |
+| | **v5 (default)** | **93.8%** | **94.6%** | 95.2% | 97.2% | 1.5% |
 | random typo | B1: nearest known word | 65.7% | **75.6%** | 82.5% | 33.8% | 14.4% |
-| | v3 | **67.0%** | 74.0% | **90.7%** | **91.5%** | **0.4%** |
-| | v4 (default) | 66.7% | 74.0% | 90.6% | 90.4% | 0.4% |
+| | v3 | **67.0%** | 74.0% | 90.7% | **91.5%** | 0.4% |
+| | v4 | 66.7% | 74.0% | 90.6% | 90.4% | 0.4% |
+| | **v5 (default)** | 66.7% | 74.0% | **93.8%** | 84.4% | 0.9% |
 
 Changing nothing gives accuracy 35.5% on the letter rules and 86.4% on typos. `results.json` has
 every system.
 
 ## What it shows
 
-- Letter restoration on unseen text: v4 is 40 points above the baseline at top-1.
+- Letter restoration on unseen text: v4 and v5 are 40 points above the baseline at top-1.
 - The back-off adds 11 points over v3 and breaks no more correct words.
 - `і → ы` costs almost nothing.
 - Typos: the back-off does not help. v4 is about even with the baseline at top-1 and behind at
   top-3.
+- The one-edit rule of v5 fixes 60% of the typos by itself instead of 33%, and the text ends up
+  right in 93.8% of words instead of 90.6%. It costs a few correct words: 0.9% instead of 0.4% on
+  typos, 1.5% instead of 0.6% on the letter rules, where rare formal words are unknown.
 - The baseline breaks one correct word in seven. On typos its text ends up worse than untouched
   text (82.5% against 86.4%).
 - These sentences are formal text, not chat. The numbers do not replace the chat test.
