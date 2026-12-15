@@ -22,7 +22,7 @@ one chat cannot be read out of it.
 | Correct words broken (dev) | 1.1% | 1.1% | 0.0% |
 | Next-word top-3 (dev) | 9.4% | 8.7% | weak |
 | Keystrokes saved (dev) | 19.9% | 18.7% | weak |
-| Memory of the server | 2.0 GB | 1.6 GB | 1.8 GB |
+| Memory of the server | 2.0 GB | 0.9 GB | 1.8 GB |
 
 Numbers: `research/share/results.json` (full and shared, measured in one run),
 `research/public/results.json`. The shared thresholds were picked on dev
@@ -60,6 +60,10 @@ its own numbers, a foreign Host gets 404, a `*.hf.space` Host gets the page, `к
 2026-12-15.
 
 ## Put it online (Hugging Face Spaces)
+
+Checked on 2026-12-16: a Docker Space on the free CPU basic hardware now needs a PRO subscription,
+and so does a "protected" Space (page open, files hidden). Without PRO the keyboard runs on the
+team server instead: `docs/deployment.md`, section Keyboard. The steps below still work with PRO.
 
 The owner does this step: it needs his account and publishes the page.
 
