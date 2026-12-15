@@ -15,23 +15,24 @@ was tuned on these sentences.
 ## Results
 
 v3 is the system without the back-off, v4 adds the public word counts and the stem + ending
-restoration (`research/coverage`), v5 (default) also replaces an unknown word by its best
-suggestion when that is one edit away. The public counts have the held-out sentences removed.
+restoration (`research/coverage`), v5 (chosen on dev) also replaces an unknown word by its best
+suggestion when that is one edit away. After the final test the keyboard runs v4 by default and
+the one-edit rule is a switch (`research/autocorrect`, `docs/decisions.md`). The public counts have the held-out sentences removed.
 
 | Rule | System | top-1 | top-3 | Accuracy | Change precision | Correct words broken |
 |---|---|---|---|---|---|---|
 | no Kazakh letters | B1: nearest known word | 53.6% | 67.2% | 58.6% | 49.2% | 12.4% |
 | | v3 | 82.8% | 83.5% | 88.5% | 98.2% | 0.6% |
 | | v4 | 94.1% | 94.8% | 95.8% | 98.1% | 0.6% |
-| | **v5 (default)** | **94.1%** | **94.8%** | 95.5% | 97.6% | 1.5% |
+| | **v5 (chosen on dev)** | **94.1%** | **94.8%** | 95.5% | 97.6% | 1.5% |
 | chat (`і → ы`) | B1: nearest known word | 52.8% | 66.1% | 58.5% | 48.0% | 12.4% |
 | | v3 | 82.7% | 83.5% | 88.4% | 98.0% | 0.6% |
 | | v4 | 93.8% | 94.6% | 95.5% | 97.8% | 0.6% |
-| | **v5 (default)** | **93.8%** | **94.6%** | 95.2% | 97.2% | 1.5% |
+| | **v5 (chosen on dev)** | **93.8%** | **94.6%** | 95.2% | 97.2% | 1.5% |
 | random typo | B1: nearest known word | 65.7% | **75.6%** | 82.5% | 33.8% | 14.4% |
 | | v3 | **67.0%** | 74.0% | 90.7% | **91.5%** | 0.4% |
 | | v4 | 66.7% | 74.0% | 90.6% | 90.4% | 0.4% |
-| | **v5 (default)** | 66.7% | 74.0% | **93.8%** | 84.4% | 0.9% |
+| | **v5 (chosen on dev)** | 66.7% | 74.0% | **93.8%** | 84.4% | 0.9% |
 
 Changing nothing gives accuracy 35.5% on the letter rules and 86.4% on typos. `results.json` has
 every system.
