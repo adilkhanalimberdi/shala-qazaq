@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Shala Qazaq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Autocorrect and suggestions for mixed Kazakh-Russian chat text. Off on every site until you turn it on.",
   "minimum_chrome_version": "120",
   "icons": {
@@ -24,6 +24,7 @@
   },
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
+    "https://shala.alimberdi.tech/*",
     "http://127.0.0.1:8765/*",
     "http://localhost:8765/*",
     "https://*.hf.space/*"

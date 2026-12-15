@@ -18,14 +18,18 @@ After you change the code, press the reload button on the extension card and rel
 
 ## Server
 
-By default the extension talks to the local server with the full model:
+By default the extension talks to the team's server, https://shala.alimberdi.tech, which runs
+the shared model (the chats' common language, `research/share`). The popup shows
+"Подключено. Общая модель..." when it answers.
+
+To use the full model on this computer instead, start the local server and type
+`http://127.0.0.1:8765` in the popup:
 
 ```bash
 uv run --project packages/qazaq_nlp python apps/playground/server.py
 ```
 
-It needs the local `data/` folder (see `apps/playground/README.md`). The popup shows
-"Подключено" when the server answers.
+It needs the local `data/` folder (see `apps/playground/README.md`).
 
 To use a public copy instead (a Hugging Face Space that runs
 `server.py --public --allow-host .hf.space`), type its address, such as
@@ -41,6 +45,19 @@ uv run --project packages/qazaq_nlp python apps/extension/test/stub_server.py
 ```
 
 It also serves a test page on http://127.0.0.1:8766 with every kind of field.
+
+## Publish
+
+Zip the files Chrome needs (no tests, no tools) for the Chrome Web Store:
+
+```bash
+uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
+```
+
+It writes `dist/shala-qazaq-extension-<version>.zip`. Uploading needs a Chrome Web Store
+developer account (one-time fee) and a privacy note: the extension sends the current line, at
+most 300 characters, to the server set in the popup, and neither side stores it. Until then,
+share the zip: unpack it and use **Load unpacked**.
 
 ## Keys
 
@@ -69,7 +86,7 @@ A word you took back with Backspace is not fixed again while you stay in that fi
   and their CORS and CSP rules do not apply.
 - Nothing typed is logged, in the extension or in the server.
 - The extension asks for `storage`, `activeTab` (so the popup knows the current site), the
-  local server, and `*.hf.space`. To run on any site it has a content script for all
+  team's server, the local server, and `*.hf.space`. To run on any site it has a content script for all
   `http` and `https` pages, so Chrome warns that it "can read and change data on all websites".
   That script stays asleep until a site is turned on.
 

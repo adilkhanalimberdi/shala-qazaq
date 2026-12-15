@@ -84,7 +84,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const address = normalizeServer(server.value);
   if (!address) {
-    return showStatus("Нужен адрес вида http://127.0.0.1:8765 или https://имя.hf.space", "error");
+    return showStatus("Нужен адрес вида https://shala.alimberdi.tech или http://127.0.0.1:8765", "error");
   }
   // Asked first: Chrome shows the prompt only right after a click.
   const permission = permissionFor(address);
