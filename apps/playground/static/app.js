@@ -6,7 +6,7 @@ const GROUPS = [
     ["accept_on_space", "Заменять по пробелу", "Выключи, и менять слова будет только Tab."],
     ["restore_letters", "Возвращать казахские буквы", "калай → қалай"],
     ["complete_partial", "Доделывать частично набранные", "адемі → әдемі"],
-    ["fix_typos", "Исправлять опечатки", "Только когда одно слово явно ближе остальных."],
+    ["fix_typos", "Исправлять опечатки", "Если похожее известное слово отличается одной буквой."],
     ["use_context", "Смотреть на соседние слова", "После русских слов меньше меняет на казахские."],
     ["guess_letters", "Угадывать буквы в незнакомых словах", "Смелее, но чаще ошибается."],
     ["replace_slang", "Раскрывать сокращения самой", "крч → короче. Обычно только предлагает."],
@@ -22,6 +22,19 @@ const GROUPS = [
   ]],
 ];
 const RANGE_TAB = "Тонко";
+const ABOUT_TAB = "О модели";
+
+// Numbers from research/autocorrect and research/synthetic (dev data, the test set is run once).
+const ABOUT = [
+  ["Что делает", "Возвращает казахские буквы (калай → қалай), исправляет опечатки, дописывает " +
+    "слово и подсказывает следующее. Сленг не трогает, только предлагает полную форму."],
+  ["Как", "Частоты слов из чатов и казахских текстов, n-граммы до трёх слов, поиск похожих " +
+    "слов по буквенным n-граммам (TF-IDF) и взвешенное расстояние Левенштейна. Без нейросетей."],
+  ["Насколько точно", "На 346 размеченных словах из чатов после автозамены верны 94.5% слов. " +
+    "Правильная форма стоит первой в 93.6% случаев и в первой тройке в 97.0%. " +
+    "Правильных слов меняет по ошибке 2.2%."],
+  ["Что видит программа", "Только текст до курсора. Ничего не сохраняет и не пишет в журнал."],
+];
 
 const RANGES = [
   ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
@@ -366,6 +379,12 @@ function rangeRow([name, label, note, min, max, step]) {
   return row;
 }
 
+function aboutRow([title, text]) {
+  const row = element("section", "about");
+  row.append(element("h3", "", title), element("p", "", text));
+  return row;
+}
+
 function openTab(title) {
   for (const tab of document.querySelectorAll("#tabs button")) {
     tab.setAttribute("aria-selected", tab.textContent === title);
@@ -379,6 +398,7 @@ function buildSettings() {
   const tabs = [
     ...GROUPS.map(([title, switches]) => [title, switches.map(switchRow)]),
     [RANGE_TAB, RANGES.map(rangeRow)],
+    [ABOUT_TAB, ABOUT.map(aboutRow)],
   ];
   for (const [title, rows] of tabs) {
     const tab = element("button", "", title);

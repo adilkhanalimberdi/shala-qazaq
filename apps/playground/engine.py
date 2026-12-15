@@ -19,8 +19,7 @@ from qazaq_nlp.guard import is_sentence_start
 from qazaq_nlp.keyboard import load_autocorrect, read_messages, read_reference
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
-from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, typed_frequencies
-from qazaq_nlp.spell import levenshtein
+from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, names, typed_frequencies
 from qazaq_nlp.tokenize import Kind, Token, tokenize
 
 
@@ -101,7 +100,8 @@ class Engine:
         else:
             chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
         unigram = typed_frequencies(chat, Lexicon.build(reference, chat, ru).vocabulary())
-        predictor = Predictor(NGramModel(unigram, chat, PREDICTION_WEIGHTS))
+        # Names of people from the chats are never offered (`names`).
+        predictor = Predictor(NGramModel(unigram, chat, PREDICTION_WEIGHTS), names(chat))
         return cls(autocorrect, predictor)
 
     def _configured(self, settings: Settings) -> Autocorrect:
@@ -143,12 +143,10 @@ class Engine:
             return match_case(word, fixed), "typo"
         if keyboard.known(word) or (keyboard.backoff and keyboard.backoff.knows(word)):
             return word, "keep_known"
-        # Space takes the best guess for an unknown word, but only one letter away: a further
-        # guess would often change the meaning of a word that was typed correctly.
-        if settings.accept_on_space and settings.fix_typos and len(word) > 2:
-            for guess in keyboard.suggest(word, left, settings.count):
-                if levenshtein(lowered, guess.lower()) == 1:
-                    return guess, "close"
+        # The best guess for an unknown word, but only one letter away: a further guess would
+        # often change the meaning of a word that was typed correctly.
+        if settings.fix_typos and (fixed := keyboard._closest(word, left)):
+            return match_case(word, fixed), "close"
         return word, "keep_unsure"
 
     def correct(self, text: str, settings: Settings) -> dict:

@@ -64,7 +64,7 @@ def main() -> None:
     systems = {
         "M0 identity": Identity(),
         "B1 nearest word": NearestWord(keyboard.lexicon.vocabulary()),
-        "v4 back-off (default)": keyboard,
+        "v5 one-edit fix (default)": keyboard,
     }
     results = {}
     for name, system in systems.items():

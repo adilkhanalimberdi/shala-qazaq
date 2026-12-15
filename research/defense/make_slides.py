@@ -70,7 +70,7 @@ def main() -> None:
     dev, synthetic, predict = load("autocorrect"), load("synthetic"), load("predict")
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
-    best = "v4 back-off (default)"
+    best = "v5 one-edit fix (default)"
 
     slide(
         deck,

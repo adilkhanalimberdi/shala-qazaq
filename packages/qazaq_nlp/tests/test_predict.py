@@ -1,6 +1,6 @@
 from qazaq_nlp.evaluate import perplexity
 from qazaq_nlp.ngram import NGramModel
-from qazaq_nlp.predict import Predictor, typed_frequencies
+from qazaq_nlp.predict import Predictor, names, typed_frequencies
 
 UNIGRAM = {"үйге": 0.3, "келдім": 0.2, "бардым": 0.1, "қалай": 0.25, "кино": 0.15}
 TEXTS = ["үйге келдім", "мектепке бардым"]
@@ -38,3 +38,14 @@ def test_typed_frequencies_follow_chats_not_the_general_list() -> None:
 
 def test_perplexity_of_a_uniform_model_is_the_vocabulary_size() -> None:
     assert round(perplexity(lambda word, left: 0.25, [["а", "б"], ["в"]]), 6) == 4.0
+
+
+def test_names_are_words_written_with_a_capital_inside_a_sentence() -> None:
+    texts = ["вчера видел Айдоса", "сен Айдоспен бардың ба", "Кино керемет", "мен кино көрдім"]
+    assert names(texts) == {"айдоса", "айдоспен"}
+
+
+def test_hidden_words_are_never_offered() -> None:
+    hidden = Predictor(NGramModel(UNIGRAM, TEXTS), hidden={"келдім"})
+    assert "келдім" not in hidden.next_words(["үйге"], 3)
+    assert hidden.complete([], "ке", 3) == []
