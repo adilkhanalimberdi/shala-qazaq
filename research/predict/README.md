@@ -20,9 +20,14 @@ messages, 760 000 words.
 |---|---|---|---|---|
 | Baseline: frequent chat words, no context | 0.7% | 3.4% | 17.0% | 2064 |
 | **n-gram, chat (default)** | **5.5%** | **9.4%** | **19.9%** | **1397** |
+| n-gram, chat, names from the chats hidden (playground) | 5.5% | 9.4% | 19.8% | – |
 | word frequencies from the general list | 4.9% | 7.8% | 18.5% | 1397 |
 | n-gram, chat x10 + reference text | 5.5% | 9.4% | 19.9% | 1411 |
 | n-gram, reference text only | 1.1% | 3.8% | 16.8% | 20152 |
+
+The playground hides about 5 500 words that people write with a capital letter inside a sentence
+(names of people and places), so it never offers a name from the training chats. It costs
+nothing visible on dev.
 
 Perplexity can be compared between rows of one run only: the vocabulary depends on the train text.
 
