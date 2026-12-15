@@ -14,4 +14,5 @@ uv run --no-project --with python-pptx==1.0.2 python research/defense/make_slide
   examples only, never team messages.
 - `shala_qazaq.pptx` is built locally and is not in git.
 
-Before presenting: run the final test (`docs/final-project.md`) and add its numbers.
+The final test was run once on 2026-12-16 (`research/final`). Both files show it: the notebook
+prints its table and the counts of its error groups, the slides have a final test slide.
