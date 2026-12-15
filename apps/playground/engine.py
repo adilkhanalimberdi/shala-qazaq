@@ -16,7 +16,7 @@ from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import SlangEntry
 from qazaq_nlp.guard import is_sentence_start
-from qazaq_nlp.keyboard import load_autocorrect, read_messages, read_reference
+from qazaq_nlp.keyboard import TYPO_FIX_EDITS, load_autocorrect, read_messages, read_reference
 from qazaq_nlp.lexicon import Lexicon
 from qazaq_nlp.ngram import NGramModel
 from qazaq_nlp.predict import PREDICTION_WEIGHTS, Predictor, names, typed_frequencies
@@ -30,6 +30,7 @@ class Settings:
     restore_letters: bool = True
     complete_partial: bool = True
     fix_typos: bool = True
+    one_edit_fix: bool = False
     use_context: bool = True
     guess_letters: bool = False
     replace_slang: bool = False
@@ -111,6 +112,7 @@ class Engine:
         keyboard.use_letters = settings.guess_letters
         keyboard.use_partial = settings.complete_partial
         keyboard.spell_max_distance = settings.typo_reach
+        keyboard.fix_edits = TYPO_FIX_EDITS if settings.one_edit_fix else 0
         if not settings.use_language_model:
             keyboard.language_model = None
         return keyboard

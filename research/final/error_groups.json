@@ -1,0 +1,26 @@
+{
+  "errors": 185,
+  "groups": {
+    "no_error: changed by the one-edit rule": 60,
+    "slang: full form not in our list": 27,
+    "typo: right form known, not among the suggestions": 17,
+    "slang_keep: changed by the one-edit rule": 15,
+    "no_error: changed by the kazakh letters": 15,
+    "typo: right form unknown to every list": 13,
+    "typo: right form suggested, not replaced": 10,
+    "no_error: changed by the strict typo rule": 7,
+    "typo: changed to a wrong word by the one-edit rule": 4,
+    "kazakh_letters: right form unknown to every list": 3,
+    "slang_keep: changed by the strict typo rule": 3,
+    "typo: changed to a wrong word by the strict typo rule": 2,
+    "kazakh_letters: right form suggested, not replaced": 2,
+    "no_error: changed by the partial letters": 2,
+    "slang: other": 2,
+    "slang_keep: changed by the kazakh letters": 2,
+    "typo: changed to a wrong word by the kazakh letters": 1
+  },
+  "correct words in the test, known to the keyboard or not": {
+    "known": 969,
+    "unknown": 242
+  }
+}
