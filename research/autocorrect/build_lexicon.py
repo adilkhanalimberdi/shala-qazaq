@@ -4,7 +4,8 @@ Usage (from the repo root):
     uv run --project packages/qazaq_nlp --group research \
         python research/autocorrect/build_lexicon.py
 
-Inputs (local only): data/processed/kk_reference.txt, data/splits/train.csv.
+Inputs (local only): data/processed/kk_reference.txt and data/splits/train_full.csv
+(made by research/collect/telegram.py).
 Output (local only): data/models/lexicon.json. Prints sizes, never text.
 """
 
@@ -15,7 +16,7 @@ import csv
 import json
 from pathlib import Path
 
-from qazaq_nlp.lexicon import Lexicon
+from qazaq_nlp.lexicon import AUTOCORRECT_CHAT_MIN_COUNT, Lexicon
 
 
 def russian_frequencies(top: int) -> dict[str, float]:
@@ -27,7 +28,7 @@ def russian_frequencies(top: int) -> dict[str, float]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reference", type=Path, default=Path("data/processed/kk_reference.txt"))
-    ap.add_argument("--train", type=Path, default=Path("data/splits/train.csv"))
+    ap.add_argument("--train", type=Path, default=Path("data/splits/train_full.csv"))
     ap.add_argument("--out", type=Path, default=Path("data/models/lexicon.json"))
     ap.add_argument("--ru-top", type=int, default=50_000)
     ap.add_argument("--ru-freq", type=Path, help="JSON word->frequency instead of wordfreq")
@@ -48,7 +49,13 @@ def main() -> None:
     else:
         ru = russian_frequencies(args.ru_top)
 
-    lex = Lexicon.build(reference, chat, ru)
+    lex = Lexicon.build(
+        reference,
+        chat,
+        ru,
+        chat_min_count=AUTOCORRECT_CHAT_MIN_COUNT,
+        chat_vocab_min_count=AUTOCORRECT_CHAT_MIN_COUNT,
+    )
     lex.save(args.out)
     print(
         f"reference lines {len(reference)}, chat messages {len(chat)}, "

@@ -19,6 +19,11 @@ from pathlib import Path
 from .alphabet import has_kazakh_letters, is_cyrillic_word
 from .tokenize import words
 
+# For autocorrect, a form counts as a real word only when chats repeat it this often: in a big
+# corpus a common typo is seen several times too. Chosen on dev with 337 000 chat words
+# (research/autocorrect). Prediction keeps the lower defaults of `Lexicon.build`.
+AUTOCORRECT_CHAT_MIN_COUNT = 20
+
 
 def count_words(texts: Iterable[str]) -> Counter[str]:
     counts: Counter[str] = Counter()

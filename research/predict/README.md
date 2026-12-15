@@ -11,41 +11,49 @@ that are not in train. The test split has not been run.
 All numbers except perplexity are `loose`: Kazakh letters are ignored, so `қалай` counts for a
 typed `калай`. `results.json` also has the `exact` numbers.
 
+Train: the chats without the per-chat cap plus YouTube comments with Kazakh letters, 158 565
+messages, 760 000 words.
+
 ## Results
 
 | Model | top-1 | top-3 | KSR | Perplexity |
 |---|---|---|---|---|
-| Baseline: frequent chat words, no context | 0.7% | 2.5% | 15.7% | 526 |
-| **n-gram, chat (default)** | **2.8%** | **5.7%** | **16.6%** | **462** |
-| word frequencies from the general list | 2.7% | 4.8% | 14.8% | 462 |
-| n-gram, chat x10 + reference text | 2.8% | 5.6% | 16.6% | 611 |
-| n-gram, reference text only | 1.2% | 3.1% | 15.5% | 3104 |
+| Baseline: frequent chat words, no context | 0.7% | 3.4% | 17.0% | 2064 |
+| **n-gram, chat (default)** | **5.5%** | **9.4%** | **19.9%** | **1397** |
+| word frequencies from the general list | 4.9% | 7.8% | 18.5% | 1397 |
+| n-gram, chat x10 + reference text | 5.5% | 9.4% | 19.9% | 1411 |
+| n-gram, reference text only | 1.1% | 3.8% | 16.8% | 20152 |
+
+Perplexity can be compared between rows of one run only: the vocabulary depends on the train text.
+
+## What more data gave
+
+| Train | Words | top-1 | top-3 | KSR |
+|---|---|---|---|---|
+| chats with the 3 500 cap | 40 000 | 2.8% | 5.7% | 16.6% |
+| chats, full | 337 000 | 4.7% | 8.8% | 19.3% |
+| + all YouTube comments | 1 516 000 | 5.6% | 9.0% | 19.4% |
+| **+ YouTube comments with Kazakh letters** | **760 000** | **5.5%** | **9.4%** | **19.9%** |
+
+The full chats helped most. Comments are a different kind of text: four times more of them in
+total added little, and the Kazakh ones alone worked better than all.
 
 ## Choices
 
-- **Word frequencies come from the chat train split.** The general word list puts `и`, `в` first;
-  chat frequencies add almost 2 points of KSR and 1 point of top-3.
-- **No reference text.** Encyclopedia sentences do not help to predict chat, and leaving them out
-  makes the model much smaller.
+- **Word frequencies come from chats.** The general word list puts `и`, `в` first.
+- **No reference text.** Encyclopedia sentences do not help to predict chat.
 - **Weights 0.6, 0.3, 0.1** (unigram, bigram, trigram), not the lecture's 0.1, 0.3, 0.6:
-  perplexity 462 against 722. top-3 and KSR are the same for all weights tried.
-
-## Why the numbers are low
-
-Only 9% of the neighbouring word pairs in dev appear anywhere in the chat train split, and 30% of
-dev words are not in the vocabulary. The model has too little chat text (40 000 words).
+  perplexity 1397 against 2138. top-3 and KSR are about the same.
 
 ## Learning curve
 
-| Part of the chat train split | Words | top-3 | KSR | Perplexity |
-|---|---|---|---|---|
-| 25% | 10 000 | 5.0% | 14.7% | 682 |
-| 50% | 20 000 | 5.4% | 16.0% | 563 |
-| 100% | 40 000 | 5.7% | 16.6% | 462 |
+| Part of the train data | top-3 | KSR |
+|---|---|---|
+| 25% | 8.5% | 18.3% |
+| 50% | 9.1% | 19.3% |
+| 100% | 9.4% | 19.9% |
 
-Every doubling helps, and the gain in top-3 and KSR gets smaller. More chat text should help,
-but we should not expect a jump from twice as much. The parts are random messages from the same
-chats, so new chats may behave differently.
+The curve is flattening: more text of the same kind will not change much.
 
 ## Run
 
