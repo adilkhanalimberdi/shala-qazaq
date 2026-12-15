@@ -91,3 +91,26 @@ Numbers: `research/predict/README.md`.
 
 The test script builds its own word list and language model without them, so the models used
 elsewhere stay as they were. Text is lowercased, as in chats. Numbers: `research/synthetic/README.md`.
+
+## 2026-12-15 Train on the full chats, count a chat form from 20 uses
+
+The team corpus keeps 3 500 messages per chat. For train only we rebuild the same chats without
+the cap (337 000 words instead of 40 000; the rebuild with the cap gives the corpus back exactly).
+Dev and test are unchanged. With more text, common typos repeat, so autocorrect counts a form as
+a word only from 20 uses.
+
+## 2026-12-15 Public corpora are a back-off, endings are learned
+
+Word counts from two Leipzig corpora (CC BY) are asked only about a word our own lists do not
+know, and unknown forms are cut into a known stem and a common ending. Restoring letters in unseen
+text rose from 85% to 95% on development data, dev top-1 stayed. Merging the lists instead made
+real chat words worse. Numbers: `research/coverage/README.md`.
+
+## 2026-12-15 YouTube comments only for next-word suggestions
+
+They made autocorrect worse on dev and helped prediction a little, the Kazakh ones most.
+
+## 2026-12-15 The final test is not run yet
+
+The labelled sheet has 76 misspelled words, the course asks for 200. Running the test now and
+again after adding rows would mean looking at it twice, so it waits for the second sheet.
