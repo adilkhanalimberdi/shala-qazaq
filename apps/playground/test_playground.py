@@ -80,6 +80,21 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
         server.shutdown()
 
 
+@pytest.mark.parametrize("public", [False, True])
+def test_health_says_which_models_run(engine: Engine, public: bool) -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine, public=public))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/api/health"
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            assert json.load(response) == {"ok": True, "public": public}
+        foreign = urllib.request.Request(url, headers={"Host": "evil.test"})
+        with pytest.raises(urllib.error.HTTPError, match="404"):
+            urllib.request.urlopen(foreign, timeout=5)  # noqa: S310
+    finally:
+        server.shutdown()
+
+
 def test_host_names_and_dotted_suffixes() -> None:
     from server import host_allowed
 
