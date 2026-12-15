@@ -6,7 +6,8 @@ const GROUPS = [
     ["accept_on_space", "Заменять по пробелу", "Выключи, и менять слова будет только Tab."],
     ["restore_letters", "Возвращать казахские буквы", "калай → қалай"],
     ["complete_partial", "Доделывать частично набранные", "адемі → әдемі"],
-    ["fix_typos", "Исправлять опечатки", "Если похожее известное слово отличается одной буквой."],
+    ["fix_typos", "Исправлять опечатки", "Только когда одно слово явно ближе остальных."],
+    ["one_edit_fix", "Смелее с опечатками", "Незнакомое слово меняет на подсказку, если разница в одну букву. Чаще портит редкие слова."],
     ["use_context", "Смотреть на соседние слова", "После русских слов меньше меняет на казахские."],
     ["guess_letters", "Угадывать буквы в незнакомых словах", "Смелее, но чаще ошибается."],
     ["replace_slang", "Раскрывать сокращения самой", "крч → короче. Обычно только предлагает."],
@@ -24,20 +25,21 @@ const GROUPS = [
 const RANGE_TAB = "Тонко";
 const ABOUT_TAB = "О модели";
 
-// Numbers from research/autocorrect and research/synthetic (dev data, the test set is run once).
+// Numbers from research/final (the real test, run once) and research/autocorrect (dev).
 const ABOUT = [
   ["Что делает", "Возвращает казахские буквы (калай → қалай), исправляет опечатки, дописывает " +
     "слово и подсказывает следующее. Сленг не трогает, только предлагает полную форму."],
   ["Как", "Частоты слов, n-граммы до трёх слов, поиск похожих слов по буквенным " +
     "n-граммам (TF-IDF) и взвешенное расстояние Левенштейна. Без нейросетей."],
-  ["Насколько точно", "На 346 размеченных словах из чатов после автозамены верны 94.5% слов. " +
-    "Правильная форма стоит первой в 93.6% случаев и в первой тройке в 97.0%. " +
-    "Правильных слов меняет по ошибке 2.2%."],
+  ["Насколько точно", "Проверка на 1 379 словах из чата, который программа не видела: после " +
+    "автозамены верны 92.0% слов (без неё 91.8%, почти все слова и так правильные). Правильная " +
+    "форма первая в 38.9% случаев и в первой тройке в 42.5%, правильных слов меняет 2.0%. На " +
+    "346 словах dev, где больше казахских букв: 93.6% и 97.0%."],
   ["Что видит программа", "Только текст до курсора. Ничего не сохраняет и не пишет в журнал."],
 ];
 // Shown instead of the accuracy above when the server runs the model built without chats.
 const ABOUT_PUBLIC = ["Насколько точно", "Это публичная версия: она учится только на открытых " +
-  "текстах (Википедия, новости), без чатов. На тех же 346 словах верны 89.6% слов, правильная " +
+  "текстах (Википедия, новости), без чатов. На 346 словах dev верны 81.2% слов, правильная " +
   "форма первая в 86.8% случаев и в первой тройке в 91.9%. Опечатки из чатов знает хуже."];
 
 const RANGES = [
@@ -49,14 +51,14 @@ const RANGES = [
 const DEFAULTS = {
   autocorrect: true, accept_on_space: true, restore_letters: true, complete_partial: true, fix_typos: true,
   use_context: true, guess_letters: false, replace_slang: false, protect_names: true,
-  protect_caps: true, backspace_undo: true, suggest_fixes: true, complete_word: true,
+  protect_caps: true, backspace_undo: true, one_edit_fix: false, suggest_fixes: true, complete_word: true,
   next_word: true, use_language_model: true, margin: 1, typo_reach: 0.6, count: 3,
 };
 
 const PRESETS = {
   "Как в телефоне": {},
   "Только подсказки": { autocorrect: false },
-  "Смелая": { guess_letters: true, replace_slang: true, margin: 0, typo_reach: 1.2 },
+  "Смелая": { guess_letters: true, replace_slang: true, one_edit_fix: true, margin: 0, typo_reach: 1.2 },
   "Всё выключено": {
     autocorrect: false, suggest_fixes: false, complete_word: false, next_word: false,
   },
@@ -64,7 +66,7 @@ const PRESETS = {
 
 // Switches that do nothing while autocorrect itself is off.
 const NEEDS_AUTOCORRECT = [
-  "accept_on_space", "restore_letters", "complete_partial", "fix_typos", "guess_letters", "replace_slang",
+  "accept_on_space", "restore_letters", "complete_partial", "fix_typos", "one_edit_fix", "guess_letters", "replace_slang",
   "protect_names", "protect_caps", "backspace_undo", "margin", "typo_reach",
 ];
 
