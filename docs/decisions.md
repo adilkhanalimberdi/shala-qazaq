@@ -176,3 +176,14 @@ in the "Смелая" preset; the extension uses the server's defaults. This cho
 seeing the test, between versions that were all scored in that one run, so the report keeps v5
 as the system chosen on dev and shows v4 next to it. No setting was tuned on the test.
 
+
+## 2026-12-16 The model put online learns only the chats' common language
+
+The owner's laptop cannot keep the 2 GB server running, so the keyboard goes to a free Hugging
+Face Space. Everything in a public Space can be downloaded, the model too, so it may not carry
+what one chat alone says. The shared model keeps a word, word pair or triple only when at least
+5 messages from at least 2 chats use it, never keeps a name, and ships counts, not messages
+(`qazaq_nlp.share`, `qazaq_nlp.export`). On dev it costs 0.6 points of words right (82.4% to
+81.8%), nothing in broken words, and 1.2 points of keystrokes saved (19.9% to 18.7%); it needs
+1.6 GB instead of 2 GB. Thresholds picked on dev among four variants (`research/share`). Kaggle
+was not used: it runs notebooks for hours, not a server that answers requests all day.
