@@ -56,7 +56,11 @@ async function checkHealth(address) {
     });
     if (!response.ok) return { ok: false, error: `http_${response.status}` };
     const data = await response.json();
-    return { ok: data.ok === true, public: data.public === true };
+    return {
+      ok: data.ok === true,
+      public: data.public === true,
+      shared: data.model === "shared",
+    };
   } catch (error) {
     console.warn("shala-qazaq: health check failed:", error.name);
     return { ok: false, error: "unreachable" };
