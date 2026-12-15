@@ -7,6 +7,8 @@ Then open http://127.0.0.1:8765. It listens on this computer only and logs no te
 
 For a public copy (`--public` models without chats, see `build_public_bundle.py`):
     python server.py --public --host 0.0.0.0 --port 7860 --allow-host .hf.space
+or with a saved shareable model (`--model`, see `build_public_bundle.py --shared`):
+    python server.py --model data/models/keyboard.json.gz --host 0.0.0.0 --port 7860 ...
 """
 
 from __future__ import annotations
@@ -42,9 +44,13 @@ def host_allowed(host: str, allowed: tuple[str, ...]) -> bool:
 
 
 def handler(
-    engine: Engine, hosts: tuple[str, ...] = LOCAL_HOSTS, public: bool = False
+    engine: Engine,
+    hosts: tuple[str, ...] = LOCAL_HOSTS,
+    public: bool = False,
+    model: str = "full",
 ) -> type[BaseHTTPRequestHandler]:
-    """`public`: the models were built without the chats; `/api/health` tells clients so."""
+    """`public`: the models were built without the chats. `model`: full, public or shared (the
+    common language of the chats, `qazaq_nlp.share`). `/api/health` tells clients both."""
     actions = {"/api/correct": engine.correct, "/api/suggest": engine.suggest}
 
     class Handler(BaseHTTPRequestHandler):
@@ -72,7 +78,7 @@ def handler(
 
         def do_GET(self) -> None:
             if self._local() and self.path == "/api/health":
-                return self._json(HTTPStatus.OK, {"ok": True, "public": public})
+                return self._json(HTTPStatus.OK, {"ok": True, "public": public, "model": model})
             if not self._local() or self.path not in FILES:
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
             name, content_type = FILES[self.path]
@@ -100,6 +106,11 @@ def handler(
     return Handler
 
 
+def kind(args: argparse.Namespace) -> str:
+    """Which model the server runs, for `/api/health`."""
+    return "shared" if args.model else "public" if args.public else "full"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data"))
@@ -107,11 +118,17 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 only for a public copy")
     ap.add_argument("--allow-host", action="append", default=[], help="more Host names")
     ap.add_argument("--public", action="store_true", help="models without the chats")
+    ap.add_argument("--model", type=Path, help="a keyboard saved by qazaq_nlp.export")
     args = ap.parse_args()
     print("loading the models, about a minute...", flush=True)
-    engine = Engine.load(args.data, args.public)
+    if args.model:
+        engine = Engine.from_file(args.model, args.data)
+    else:
+        engine = Engine.load(args.data, args.public)
     hosts = (*LOCAL_HOSTS, *args.allow_host)
-    server = ThreadingHTTPServer((args.host, args.port), handler(engine, hosts, args.public))
+    server = ThreadingHTTPServer(
+        (args.host, args.port), handler(engine, hosts, args.public, kind(args))
+    )
     print(f"open http://127.0.0.1:{args.port}", flush=True)
     server.serve_forever()
 

@@ -63,6 +63,8 @@ async function check() {
     showStatus("Не отвечает. Сервер запущен?", "error");
   } else if (answer.public) {
     showStatus("Подключено. Публичная модель, без чатов.", "ok");
+  } else if (answer.shared) {
+    showStatus("Подключено. Общая модель: частые слова чатов, без имён.", "ok");
   } else {
     showStatus("Подключено.", "ok");
   }

@@ -38,9 +38,18 @@ const ABOUT = [
   ["Что видит программа", "Только текст до курсора. Ничего не сохраняет и не пишет в журнал."],
 ];
 // Shown instead of the accuracy above when the server runs the model built without chats.
-const ABOUT_PUBLIC = ["Насколько точно", "Это публичная версия: она учится только на открытых " +
-  "текстах (Википедия, новости), без чатов. На 346 словах dev верны 81.2% слов, правильная " +
-  "форма первая в 86.8% случаев и в первой тройке в 91.9%. Опечатки из чатов знает хуже."];
+// What the page says when the server runs a model other than the full one (`/api/health`).
+const MODEL_KINDS = {
+  public: ["публичная модель", ["Насколько точно", "Это публичная версия: она учится только " +
+    "на открытых текстах (Википедия, новости), без чатов. На 346 словах dev верны 81.2% слов, " +
+    "правильная форма первая в 86.8% случаев и в первой тройке в 91.9%. Опечатки из чатов " +
+    "знает хуже."]],
+  shared: ["общая модель", ["Насколько точно", "Эта версия учится на открытых текстах и на " +
+    "общем языке наших чатов: только слова и сочетания, которые встречаются хотя бы в 5 " +
+    "сообщениях из двух чатов и больше, без имён и без самих сообщений. На 346 словах dev " +
+    "верны 81.8% слов, правильная форма первая в 93.6% случаев и в первой тройке в 96.2%, " +
+    "правильные слова портятся в 1.1% случаев. Полная модель: 82.4%, 93.6%, 97.0%, 1.1%."]],
+};
 
 const RANGES = [
   ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
@@ -394,12 +403,16 @@ function aboutRow([title, text]) {
 // The public copy says so in the header and quotes its own numbers.
 async function showModelKind() {
   const response = await fetch("/api/health");
-  if (!response.ok || !(await response.json()).public) return;
-  document.querySelector(".brand").append(element("span", "badge", "публичная модель"));
+  if (!response.ok) return;
+  const health = await response.json();
+  const kind = MODEL_KINDS[health.model ?? (health.public ? "public" : "full")];
+  if (!kind) return;
+  const [badge, about] = kind;
+  document.querySelector(".brand").append(element("span", "badge", badge));
   const accuracy = [...document.querySelectorAll(".about")].find(
-    (row) => row.firstChild.textContent === ABOUT_PUBLIC[0],
+    (row) => row.firstChild.textContent === about[0],
   );
-  accuracy?.replaceWith(aboutRow(ABOUT_PUBLIC));
+  accuracy?.replaceWith(aboutRow(about));
 }
 
 function openTab(title) {

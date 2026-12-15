@@ -9,7 +9,7 @@ import csv
 import gzip
 import json
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
 from .autocorrect import Autocorrect
@@ -18,6 +18,8 @@ from .data import SlangEntry, load_slang
 from .lexicon import AUTOCORRECT_CHAT_MIN_COUNT, Lexicon
 from .morphology import SuffixRestorer
 from .ngram import NGramModel
+from .predict import PREDICTION_WEIGHTS, Predictor, names, typed_frequencies
+from .share import CommonLanguage, Message, Thresholds
 
 # Chosen on dev (research/coverage): words the public corpora have 5 times or more, and endings
 # that at least 100 stems take.
@@ -27,6 +29,8 @@ ENDING_MIN_STEMS = 100
 # Chosen on dev, but on the real test it broke 6.9% of correct words against 2.0% without it
 # (research/final), so the keyboard leaves it off unless asked (`fix_edits`).
 TYPO_FIX_EDITS = 1
+# What a model shown to other people learns from the chats (research/share).
+SHARED_THRESHOLDS = Thresholds(min_messages=5, several_chats=True)
 
 
 def build_backoff(lexicon: Lexicon, public_counts: Mapping[str, int]) -> Backoff:
@@ -61,6 +65,61 @@ def build_autocorrect(
         backoff=build_backoff(lexicon, public_counts),
         fix_edits=fix_edits,
     )
+
+
+def build_predictor(
+    reference: Sequence[str],
+    chat: Sequence[str],
+    ru_freq: Mapping[str, float],
+    hidden: Iterable[str] = (),
+    keep: Callable[[tuple[str, ...]], bool] | None = None,
+) -> Predictor:
+    """Next words and completion learned from `chat`. `hidden` words are never offered;
+    `keep` prunes the word pairs and triples (`share`)."""
+    unigram = typed_frequencies(chat, Lexicon.build(reference, chat, ru_freq).vocabulary())
+    model = NGramModel(unigram, chat, PREDICTION_WEIGHTS)
+    if keep is not None:
+        model.prune(keep)
+    return Predictor(model, hidden)
+
+
+def reference_grams(reference: Sequence[str]) -> set[tuple[str, ...]]:
+    """Every word, word pair and triple of the public reference text."""
+    model = NGramModel({}, reference)
+    return {*((b,) for b in model.bigram_contexts), *model.bigrams, *model.trigrams}
+
+
+def build_shared(
+    reference: Sequence[str],
+    autocorrect_chat: Sequence[Message],
+    predict_chat: Sequence[Message],
+    ru_freq: Mapping[str, float],
+    slang: Mapping[str, SlangEntry],
+    public_counts: Mapping[str, int],
+    thresholds: Thresholds | None = None,
+) -> tuple[Autocorrect, Predictor]:
+    """The keyboard from chats, learning only their common language (`share`): what a model
+    shown to other people may hold."""
+    hidden = names(m.text for m in [*autocorrect_chat, *predict_chat])
+    public = reference_grams(reference)
+
+    def common(messages: Sequence[Message]) -> tuple[list[str], Callable[[tuple[str, ...]], bool]]:
+        language = CommonLanguage.find(messages, hidden, thresholds or Thresholds())
+        texts = language.segments(m.text for m in messages)
+        return texts, lambda gram: gram in public or language.keeps(gram)
+
+    chat, keep = common(autocorrect_chat)
+    autocorrect = build_autocorrect(reference, chat, ru_freq, slang, public_counts)
+    if autocorrect.language_model is not None:
+        autocorrect.language_model.prune(keep)
+    chat, keep = common(predict_chat)
+    return autocorrect, build_predictor(reference, chat, ru_freq, keep=keep)
+
+
+def read_chat(path: Path) -> list[Message]:
+    """Messages with the chat they come from (a split CSV)."""
+    with path.open(encoding="utf-8", newline="") as f:
+        return [Message(row["chat_id"], row["text"]) for row in csv.DictReader(f)]
 
 
 def read_messages(path: Path) -> list[str]:

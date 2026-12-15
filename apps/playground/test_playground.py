@@ -84,14 +84,16 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
         server.shutdown()
 
 
-@pytest.mark.parametrize("public", [False, True])
-def test_health_says_which_models_run(engine: Engine, public: bool) -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine, public=public))
+@pytest.mark.parametrize(
+    ("public", "model"), [(False, "full"), (True, "public"), (False, "shared")]
+)
+def test_health_says_which_models_run(engine: Engine, public: bool, model: str) -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine, public=public, model=model))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/api/health"
     try:
         with urllib.request.urlopen(url, timeout=5) as response:
-            assert json.load(response) == {"ok": True, "public": public}
+            assert json.load(response) == {"ok": True, "public": public, "model": model}
         foreign = urllib.request.Request(url, headers={"Host": "evil.test"})
         with pytest.raises(urllib.error.HTTPError, match="404"):
             urllib.request.urlopen(foreign, timeout=5)  # noqa: S310
@@ -107,3 +109,21 @@ def test_host_names_and_dotted_suffixes() -> None:
     assert host_allowed("name-user.hf.space", allowed)
     assert not host_allowed("evil.com", allowed)
     assert not host_allowed("hf.space.evil.com", allowed)
+
+
+def test_engine_loads_a_saved_keyboard(tmp_path) -> None:
+    from qazaq_nlp.export import save_keyboard
+    from qazaq_nlp.keyboard import build_autocorrect, build_predictor
+
+    texts = ["қалай жағдай", "қалай барасың", "сен қалайсың"] * 25
+    ru = {"привет": 0.01}
+    autocorrect = build_autocorrect(texts, texts, ru, {}, {})
+    save_keyboard(
+        tmp_path / "models" / "keyboard.json.gz", autocorrect, build_predictor(texts, texts, ru)
+    )
+    (tmp_path / "models" / "ru_freq.json").write_text(json.dumps(ru), "utf-8")
+    (tmp_path / "processed").mkdir()
+    (tmp_path / "processed" / "slang.csv").write_text("short,full,lang\n", "utf-8")
+    loaded = Engine.from_file(tmp_path / "models" / "keyboard.json.gz", tmp_path)
+    assert loaded.correct("калай", Settings())["result"] == "қалай"
+    assert loaded.suggest("қалай ", Settings())["items"]
