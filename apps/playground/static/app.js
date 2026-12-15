@@ -28,13 +28,17 @@ const ABOUT_TAB = "О модели";
 const ABOUT = [
   ["Что делает", "Возвращает казахские буквы (калай → қалай), исправляет опечатки, дописывает " +
     "слово и подсказывает следующее. Сленг не трогает, только предлагает полную форму."],
-  ["Как", "Частоты слов из чатов и казахских текстов, n-граммы до трёх слов, поиск похожих " +
-    "слов по буквенным n-граммам (TF-IDF) и взвешенное расстояние Левенштейна. Без нейросетей."],
+  ["Как", "Частоты слов, n-граммы до трёх слов, поиск похожих слов по буквенным " +
+    "n-граммам (TF-IDF) и взвешенное расстояние Левенштейна. Без нейросетей."],
   ["Насколько точно", "На 346 размеченных словах из чатов после автозамены верны 94.5% слов. " +
     "Правильная форма стоит первой в 93.6% случаев и в первой тройке в 97.0%. " +
     "Правильных слов меняет по ошибке 2.2%."],
   ["Что видит программа", "Только текст до курсора. Ничего не сохраняет и не пишет в журнал."],
 ];
+// Shown instead of the accuracy above when the server runs the model built without chats.
+const ABOUT_PUBLIC = ["Насколько точно", "Это публичная версия: она учится только на открытых " +
+  "текстах (Википедия, новости), без чатов. На тех же 346 словах верны 89.6% слов, правильная " +
+  "форма первая в 86.8% случаев и в первой тройке в 91.9%. Опечатки из чатов знает хуже."];
 
 const RANGES = [
   ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
@@ -385,6 +389,17 @@ function aboutRow([title, text]) {
   return row;
 }
 
+// The public copy says so in the header and quotes its own numbers.
+async function showModelKind() {
+  const response = await fetch("/api/health");
+  if (!response.ok || !(await response.json()).public) return;
+  document.querySelector(".brand").append(element("span", "badge", "публичная модель"));
+  const accuracy = [...document.querySelectorAll(".about")].find(
+    (row) => row.firstChild.textContent === ABOUT_PUBLIC[0],
+  );
+  accuracy?.replaceWith(aboutRow(ABOUT_PUBLIC));
+}
+
 function openTab(title) {
   for (const tab of document.querySelectorAll("#tabs button")) {
     tab.setAttribute("aria-selected", tab.textContent === title);
@@ -453,3 +468,5 @@ setTheme(stored("theme", "dark"));
 buildSettings();
 showSettings();
 then(refresh);
+// Without an answer the page keeps the full model's numbers; nothing else depends on it.
+showModelKind().catch(() => {});
