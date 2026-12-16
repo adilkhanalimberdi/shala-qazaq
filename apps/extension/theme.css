@@ -1,4 +1,5 @@
-/* Fonts and colours shared by the popup and the welcome page: the playground palette. */
+/* Fonts, colours and the small parts shared by the popup and the welcome page: the site's look
+   (apps/playground/static/app.css). The light theme follows the system. */
 
 @font-face {
   font-family: "Inter";
@@ -23,34 +24,129 @@
 }
 
 :root {
-  --ground: #ffffff;
-  --panel: #fafafa;
-  --line: #e4e5e7;
-  --strong: #c6c8cc;
-  --ink: #000000;
-  --quiet: #5f636b;
+  --ground: #f3f4f5;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --line: #e5e7ea;
+  --strong: #c3c7cd;
+  --off: #8b919b;
+  --ink: #15171a;
+  --quiet: #5a606a;
   --green: #067a52;
   --on-green: #ffffff;
-  --tint: #dcf5ea;
+  --knob-on: #ffffff;
+  --tint: #d3f2e4;
   --red: #b42318;
-  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #000000;
-    --panel: #0c0d0d;
-    --line: #24262a;
-    --strong: #3a3d42;
-    --ink: #ffffff;
-    --quiet: #8a8f98;
+    --ground: #0c0d0e;
+    --panel: #15171a;
+    --raised: #1c1f23;
+    --line: #2a2e34;
+    --strong: #4a4f57;
+    --off: #5c626c;
+    --ink: #f4f5f6;
+    --quiet: #a1a7b0;
     --green: #34d59a;
-    --on-green: #000000;
-    --tint: #0e2a20;
+    --on-green: #04140d;
+    --knob-on: #04140d;
+    --tint: #12382a;
     --red: #ff8a80;
     color-scheme: dark;
   }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* A key, as on the site. */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--strong);
+  border-bottom-width: 2px;
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 500 0.75rem/1 "Inter", system-ui, sans-serif;
+}
+
+/* An on/off switch, as on the site. */
+.switch input {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--off);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.15s;
+}
+
+.switch input:checked { background: var(--green); }
+.switch input:checked::after { translate: 18px 0; background: var(--knob-on); }
+
+/* Secondary buttons and links that look like them. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pill:hover { border-color: var(--ink); }
+
+/* Nine Kazakh letters behind a full page, the site's signature. A page gives the spans. */
+.letters { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; user-select: none; }
+
+.letters span {
+  position: absolute;
+  translate: -50% -50%;
+  color: color-mix(in srgb, var(--ink) 5%, transparent);
+  font-size: clamp(150px, 23vw, 400px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.letters span:nth-child(1) { left: 3%; top: 62%; rotate: -10deg; }
+.letters span:nth-child(2) { left: 22%; top: 4%; rotate: 8deg; }
+.letters span:nth-child(3) { left: 97%; top: 78%; rotate: 9deg; }
+.letters span:nth-child(4) { left: 78%; top: 8%; rotate: -7deg; }
+.letters span:nth-child(5) { left: 1%; top: 14%; rotate: 11deg; }
+.letters span:nth-child(6) { left: 29%; top: 92%; rotate: 7deg; }
+.letters span:nth-child(7) { left: 50%; top: 99%; rotate: -6deg; }
+.letters span:nth-child(8) { left: 72%; top: 94%; rotate: -9deg; }
+.letters span:nth-child(9) { left: 100%; top: 32%; rotate: 8deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
 
 /* The language switcher: one compact segmented block, the same as on the site

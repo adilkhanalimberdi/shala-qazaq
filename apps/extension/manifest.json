@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Shala Qazaq",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Autocorrect and suggestions for mixed Kazakh-Russian chat text. Off on every site until you turn it on.",
   "homepage_url": "https://shala.alimberdi.tech",
   "minimum_chrome_version": "120",

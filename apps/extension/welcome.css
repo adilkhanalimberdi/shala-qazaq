@@ -1,14 +1,13 @@
-/* The welcome page: the playground look on a full tab. One big example, then hairline panels. */
+/* The welcome page: the site's look on a full tab. Kazakh letters behind, one rounded frame
+   divided by hairlines, one big example. */
 
 @import url("theme.css");
-
-* { box-sizing: border-box; }
 
 body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 16px/1.55 "Inter", system-ui, sans-serif;
+  font: 16px/1.5 "Inter", system-ui, sans-serif;
 }
 
 /* Hidden until welcome.js has put in the words of the writer's language. */
@@ -17,59 +16,64 @@ body:not([data-ready]) { visibility: hidden; }
 h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 a { color: var(--green); }
 a:hover { color: var(--ink); }
-:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-header, main { width: min(920px, calc(100% - 40px)); margin-inline: auto; }
+header, main { width: min(960px, calc(100% - 40px)); margin-inline: auto; }
 
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: 18px;
+  gap: 12px;
+  padding-block: 16px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
-main { border: 1px solid var(--line); }
+.brand img { width: 30px; height: 30px; }
+
+main {
+  margin-block: 8px 40px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  overflow: hidden;
+}
+
 main > section, .pair { border-top: 1px solid var(--line); }
 main > section:first-child { border-top: 0; }
 section { padding: 28px 32px; }
 
-h2 {
-  margin-bottom: 16px;
-  color: var(--quiet);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
+h2 { margin-bottom: 16px; font-size: 1.05rem; font-weight: 600; }
 
 /* The example is the one loud thing on the page: the green letters are what the extension adds. */
-.hero { padding-block: 48px 40px; }
-.hero h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+.hero { padding-block: 44px 40px; }
+.hero h1 { color: var(--quiet); font-size: 1.05rem; font-weight: 500; }
 
 .demo {
   display: grid;
-  margin: 28px 0 24px;
+  gap: 4px;
+  margin: 24px 0 26px;
   font-size: clamp(2.6rem, 7vw, 4.4rem);
-  font-weight: 600;
-  line-height: 1.08;
+  font-weight: 650;
+  line-height: 1.1;
   letter-spacing: -0.035em;
 }
 
-.demo .typed { color: var(--strong); }
-.demo mark { background: none; color: var(--green); }
+.demo .typed { color: var(--off); }
+.demo mark { padding: 0 2px; border-radius: 10px; background: var(--tint); color: var(--green); }
 .lead { max-width: 34em; color: var(--quiet); font-size: 1.1rem; }
 
+/* Three steps in order, so they carry numbers. */
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -80,15 +84,20 @@ h2 {
 
 .steps li::before {
   content: counter(step);
-  display: block;
-  margin-bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--tint);
   color: var(--green);
-  font: 600 1.6rem/1 var(--mono);
+  font-weight: 650;
 }
 
 h3 { margin-bottom: 6px; font-size: 1rem; font-weight: 600; }
-.steps p, .pair p { color: var(--quiet); font-size: 0.92rem; }
-.pair p { margin-bottom: 10px; }
+.steps p, .pair p { color: var(--quiet); font-size: 0.95rem; }
+.pair p { margin-bottom: 14px; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; }
 .pair section + section { border-left: 1px solid var(--line); }
@@ -96,35 +105,20 @@ h3 { margin-bottom: 6px; font-size: 1rem; font-weight: 600; }
 .keys {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 10px 16px;
-  align-items: baseline;
-  font-size: 0.92rem;
+  gap: 12px 16px;
+  align-items: center;
+  font-size: 0.95rem;
 }
 
-.keys dt { white-space: nowrap; }
+.keys dt { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .keys dd { color: var(--quiet); }
 
-kbd {
-  display: inline-block;
-  min-width: 1.6em;
-  margin-right: 2px;
-  padding: 1px 6px;
-  border: 1px solid var(--strong);
-  border-radius: 4px;
-  color: var(--ink);
-  font: 0.75rem/1.5 var(--mono);
-  text-align: center;
-}
-
-.links { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 0; list-style: none; }
-.links a { font-weight: 500; }
-
-main { margin-bottom: 48px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
 
 @media (max-width: 720px) {
   section { padding: 24px 20px; }
   .steps, .pair { grid-template-columns: minmax(0, 1fr); }
   .steps li, .steps li + li { padding: 0; border-left: 0; }
-  .steps li + li { margin-top: 20px; }
+  .steps li + li { margin-top: 22px; }
   .pair section + section { border-left: 0; border-top: 1px solid var(--line); }
 }

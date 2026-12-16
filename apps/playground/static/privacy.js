@@ -14,6 +14,8 @@ const TEXTS = {
     sentNote: "Сервер түзетулер мен ұсыныстарды есептеп, бірден жауап береді. Кеңейтпе тек өзіңіз " +
       "қосқан сайттарда жұмыс істейді: басқа сайттарға Chrome оған рұқсат бермейді. Ол құпиясөз, банк картасы, бір реттік код, пошта, телефон, " +
       "сілтеме және іздеу өрістерін ешқашан оқымайды.",
+    tryLink: "Байқап көру",
+    aboutLink: "Жоба туралы",
     keptTitle: "Не сақталады",
     keptServer: "Серверде: терілген мәтіннің ешбір бөлігі сақталмайды.",
     keptBrowser: "Браузеріңізде: сайттағы баптаулар мен тақырып, кеңейтпедегі қосулы сайттар " +
@@ -48,6 +50,8 @@ const TEXTS = {
     sentNote: "Сервер считает исправления и подсказки и сразу отвечает. Расширение работает только " +
       "на сайтах, где вы сами его включили: к остальным Chrome не даёт ему доступа. Оно никогда не читает поля паролей, банковских карт, " +
       "одноразовых кодов, почты, телефона, ссылок и поиска.",
+    tryLink: "Попробовать",
+    aboutLink: "О проекте",
     keptTitle: "Что сохраняется",
     keptServer: "На сервере: ничего из набранного текста.",
     keptBrowser: "В вашем браузере: настройки и тема на сайте, список включённых сайтов и адрес " +
@@ -82,6 +86,8 @@ const TEXTS = {
     sentNote: "The server works out the fixes and suggestions and answers at once. The extension " +
       "works only on sites where you turned it on: Chrome gives it no access to any other site. It never reads password, card, one-time code, " +
       "email, phone, URL or search fields.",
+    tryLink: "Try it",
+    aboutLink: "About",
     keptTitle: "What is kept",
     keptServer: "On the server: none of the typed text.",
     keptBrowser: "In your browser: the settings and theme on the site, and the list of sites and " +
