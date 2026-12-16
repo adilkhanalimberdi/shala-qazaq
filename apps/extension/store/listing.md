@@ -53,7 +53,7 @@ Shala Qazaq помогает писать в чатах на смешанном 
 • На сервер уходит только текущая строка до курсора, не больше 300 символов. Сервер сразу отвечает и ничего не сохраняет.
 • Без рекламы, трекеров и аккаунтов.
 
-Как это работает: классические методы обработки языка (n-граммы, TF-IDF, взвешенное расстояние Левенштейна), без нейросетей. Проект студентов SDU для курса NLP (INF 376).
+Как это работает: классические методы обработки языка (n-граммы, TF-IDF, взвешенное расстояние Левенштейна), без нейросетей.
 
 Попробовать без установки: https://shala.alimberdi.tech
 Конфиденциальность: https://shala.alimberdi.tech/privacy
@@ -78,7 +78,7 @@ Shala Qazaq аралас қазақша-орысша чатта адамдар �
 • Серверге курсорға дейінгі ағымдағы жол ғана барады, 300 таңбадан аспайды. Сервер бірден жауап береді және ештеңе сақтамайды.
 • Жарнамасыз, трекерсіз, аккаунтсыз.
 
-Қалай жұмыс істейді: тілді өңдеудің классикалық әдістері (n-граммалар, TF-IDF, салмақталған Левенштейн қашықтығы), нейрожелісіз. SDU студенттерінің NLP курсына (INF 376) арналған жобасы.
+Қалай жұмыс істейді: тілді өңдеудің классикалық әдістері (n-граммалар, TF-IDF, салмақталған Левенштейн қашықтығы), нейрожелісіз.
 
 Орнатпай көріңіз: https://shala.alimberdi.tech
 Құпиялылық: https://shala.alimberdi.tech/privacy
@@ -103,7 +103,7 @@ Privacy:
 • Only the current line up to the cursor, at most 300 characters, goes to the server. The server answers at once and stores nothing.
 • No ads, no trackers, no accounts.
 
-How it works: classic language processing (n-grams, TF-IDF, weighted Levenshtein distance), no neural networks. A student project at SDU for the NLP course (INF 376).
+How it works: classic language processing (n-grams, TF-IDF, weighted Levenshtein distance), no neural networks.
 
 Try it without installing: https://shala.alimberdi.tech
 Privacy: https://shala.alimberdi.tech/privacy

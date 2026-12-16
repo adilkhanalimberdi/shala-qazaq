@@ -19,7 +19,7 @@ a { color: var(--green); }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-header, main, footer { width: min(920px, calc(100% - 40px)); margin-inline: auto; }
+header, main { width: min(920px, calc(100% - 40px)); margin-inline: auto; }
 
 header {
   display: flex;
@@ -35,28 +35,6 @@ header {
   font-weight: 700;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
-}
-
-.languages { display: flex; gap: 4px; }
-
-.languages button {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: none;
-  color: var(--quiet);
-  font: inherit;
-  font-size: 0.83rem;
-  cursor: pointer;
-}
-
-.languages button:hover { border-color: var(--ink); color: var(--ink); }
-
-.languages button[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--ground);
-  font-weight: 500;
 }
 
 main { border: 1px solid var(--line); }
@@ -141,7 +119,7 @@ kbd {
 .links { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 0; list-style: none; }
 .links a { font-weight: 500; }
 
-footer { padding-block: 20px 40px; color: var(--quiet); font-size: 0.83rem; }
+main { margin-bottom: 48px; }
 
 @media (max-width: 720px) {
   section { padding: 24px 20px; }

@@ -62,11 +62,24 @@ h1 {
 .switch:has(input:disabled) { cursor: default; }
 .switch:has(input:disabled) span { opacity: 0.4; }
 
+/* Every note keeps the same height in every language: one line, or exactly two. */
 .switch small {
   grid-column: 1;
+  overflow: hidden;
   color: var(--quiet);
   font-size: 0.75rem;
   font-weight: 400;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.switch small.two-lines {
+  display: -webkit-box;
+  height: 2.7em;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .switch input {
@@ -99,15 +112,20 @@ h1 {
 .switch input:checked::after { translate: 13px 0; background: var(--on-green); }
 .switch input:disabled { opacity: 0.35; cursor: default; }
 
+/* Three equal columns, the key over its word: the same size whatever the language. */
 .keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
   color: var(--quiet);
   font-size: 0.75rem;
+  line-height: 1.35;
 }
+
+.keys > span { display: grid; gap: 4px; justify-items: start; white-space: nowrap; }
+.keys > span > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 .more { border-bottom: 1px solid var(--line); }
 
@@ -162,30 +180,16 @@ h1 {
 
 .link:hover { color: var(--ink); }
 footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
 }
 
-.languages { display: flex; gap: 2px; margin-left: auto; }
-
-.languages button {
-  padding: 1px 7px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: none;
-  color: var(--quiet);
-  font-size: 0.7rem;
-}
-
-.languages button:hover { color: var(--ink); }
-
-.languages button[aria-pressed="true"] {
-  border-color: var(--strong);
-  color: var(--ink);
-  font-weight: 500;
-}
+/* One link per line, so a longer word never pushes the switcher around. */
+.links { display: grid; gap: 4px; justify-items: start; }
+.links .link { white-space: nowrap; }
 
 kbd {
   padding: 0 4px;

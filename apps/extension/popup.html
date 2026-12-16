@@ -27,14 +27,14 @@
     <label class="switch">
       <span data-text="spaceLabel"></span>
       <input type="checkbox" id="fix-on-space">
-      <small data-text="spaceNote"></small>
+      <small class="two-lines" data-text="spaceNote"></small>
     </label>
   </section>
 
   <p class="keys">
-    <span><kbd>Tab</kbd> <span data-text="keyAccept"></span></span>
-    <span><kbd>Alt</kbd>+<kbd>1–3</kbd> <span data-text="keyPick"></span></span>
-    <span><kbd>Esc</kbd> <span data-text="keyHide"></span></span>
+    <span><span><kbd>Tab</kbd></span><span data-text="keyAccept"></span></span>
+    <span><span><kbd>Alt</kbd>+<kbd>1–3</kbd></span><span data-text="keyPick"></span></span>
+    <span><span><kbd>Esc</kbd></span><span data-text="keyHide"></span></span>
   </p>
 
   <details id="more" class="more">
@@ -51,9 +51,11 @@
   </details>
 
   <footer>
-    <a class="link" href="welcome.html" target="_blank" data-text="guide"></a>
-    <a class="link" href="https://shala.alimberdi.tech/privacy" target="_blank" rel="noopener"
-      data-text="privacy"></a>
+    <nav class="links">
+      <a class="link" href="welcome.html" target="_blank" data-text="guide"></a>
+      <a class="link" href="https://shala.alimberdi.tech/privacy" target="_blank" rel="noopener"
+        data-text="privacy"></a>
+    </nav>
     <div class="languages" role="group">
       <button type="button" data-lang="kk" lang="kk">Қаз</button>
       <button type="button" data-lang="ru" lang="ru">Рус</button>
