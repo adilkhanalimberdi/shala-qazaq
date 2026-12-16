@@ -10,12 +10,24 @@ zip comes from `tools/pack.py`. How to publish, step by step: `README.md` next t
 **Summary** (from the manifest, 132 characters at most):
 Autocorrect and suggestions for mixed Kazakh-Russian chat text. Off on every site until you turn it on.
 
-**Category:** Productivity → Tools (or "Communication" if the dashboard offers it).
+**Category:** Communication ("Общение и связь").
 
-**Language:** Russian is the main one; add Kazakh and English as extra languages and paste their
-descriptions below.
+**Language:** Russian. The store has no Kazakh at all (its 55 languages do not include `kk`), and
+the package has no `_locales`, so the dashboard shows one description "for all languages". Paste
+the three descriptions below into it one after another: Russian, Kazakh, English, with an empty
+line between them. Copy from this file in an editor, not from the GitHub page, or the line breaks
+are lost.
 
-**Homepage:** https://shala.alimberdi.tech
+**Official URL:** optional, leave it empty. It lists only sites verified in Google Search Console
+under the same Google account; to fill it later, verify the domain there (a TXT record in
+Cloudflare DNS) and pick it from the list.
+
+**Homepage URL:** https://shala.alimberdi.tech
+
+**Support URL:** leave empty. The repository is private, so its issues page would not open for
+people; the store shows the developer contact email anyway.
+
+**Mature content:** off.
 
 **Icon:** `icons/icon-128.png` from the zip (the dashboard reads it from the manifest).
 
@@ -30,9 +42,6 @@ descriptions below.
 
 **Marquee promo tile** (1400×560, optional, used if the store ever features it):
 `promo-marquee-1400x560.png`.
-
-**Kazakh in the dashboard.** If the language list has no Kazakh, put the Kazakh description
-under the Russian one in the Russian listing, separated by an empty line.
 
 ### Description (Russian, main)
 
