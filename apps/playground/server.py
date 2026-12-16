@@ -29,6 +29,11 @@ FILES = {
     "/privacy": ("privacy.html", "text/html"),
     "/privacy.css": ("privacy.css", "text/css"),
     "/privacy.js": ("privacy.js", "text/javascript"),
+    "/icon.svg": ("icon.svg", "image/svg+xml"),
+    "/icon-32.png": ("icon-32.png", "image/png"),
+    "/icon-180.png": ("icon-180.png", "image/png"),
+    # Some browsers and bots ask for this path without reading the page; a PNG works there too.
+    "/favicon.ico": ("icon-32.png", "image/png"),
     **{
         f"/fonts/inter-{subset}.woff2": (f"fonts/inter-{subset}-wght-normal.woff2", "font/woff2")
         for subset in ("latin", "cyrillic", "cyrillic-ext")
@@ -62,7 +67,8 @@ def handler(
 
         def _send(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
             self.send_response(status)
-            charset = "" if content_type.startswith("font/") else "; charset=utf-8"
+            binary = content_type.startswith(("font/", "image/png"))
+            charset = "" if binary else "; charset=utf-8"
             self.send_header("Content-Type", content_type + charset)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")

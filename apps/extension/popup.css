@@ -75,7 +75,14 @@ header {
   border-bottom: 1px solid var(--line);
 }
 
-h1 { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
 
 .state {
   padding: 1px 8px;
