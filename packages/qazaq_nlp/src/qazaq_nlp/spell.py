@@ -125,7 +125,11 @@ class SpellIndex:
     def candidates(
         self, typed: str, max_distance: float = 2.0, shortlist: int | None = None
     ) -> list[tuple[str, float]]:
-        """(word, cost) sorted by cost; cost = distance minus a small frequency bonus."""
+        """(word, distance), ordered by distance minus a small frequency bonus.
+
+        The bonus only orders the list; the returned number is the plain distance, which is
+        what the autocorrect thresholds compare against.
+        """
         t = typed.lower()
         out = []
         for w in self.retrieve(t, shortlist):
