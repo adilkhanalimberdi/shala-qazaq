@@ -1,4 +1,5 @@
-/* The text pages (privacy, about): the keyboard page's palette and font, one readable column. */
+/* The text pages (privacy, about): the keyboard page's look (app.css). Kazakh letters behind,
+   one rounded frame, one readable column inside it. */
 
 @font-face {
   font-family: "Inter";
@@ -26,23 +27,31 @@
 
 :root {
   --ground: #0c0d0e;
-  --line: #24272c;
+  --panel: #15171a;
+  --raised: #1c1f23;
+  --line: #2a2e34;
   --strong: #4a4f57;
   --ink: #f4f5f6;
   --quiet: #a1a7b0;
   --green: #34d59a;
+  --tint: #12382a;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --ground: #ffffff;
-  --line: #e4e5e7;
-  --strong: #c6c8cc;
-  --ink: #000000;
-  --quiet: #5f636b;
+  --ground: #f3f4f5;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --line: #e5e7ea;
+  --strong: #c3c7cd;
+  --ink: #15171a;
+  --quiet: #5a606a;
   --green: #067a52;
+  --tint: #d3f2e4;
   color-scheme: light;
 }
+
+*, ::before, ::after { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -52,14 +61,39 @@ body {
 }
 
 a { color: var(--green); }
+a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Nine Kazakh letters behind the page, as on the keyboard page. */
+.letters { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; user-select: none; }
+
+.letters span {
+  position: absolute;
+  translate: -50% -50%;
+  color: color-mix(in srgb, var(--ink) 5%, transparent);
+  font-size: clamp(150px, 23vw, 400px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.letters span:nth-child(1) { left: 3%; top: 62%; rotate: -10deg; }
+.letters span:nth-child(2) { left: 22%; top: 4%; rotate: 8deg; }
+.letters span:nth-child(3) { left: 97%; top: 78%; rotate: 9deg; }
+.letters span:nth-child(4) { left: 78%; top: 8%; rotate: -7deg; }
+.letters span:nth-child(5) { left: 1%; top: 14%; rotate: 11deg; }
+.letters span:nth-child(6) { left: 29%; top: 92%; rotate: 7deg; }
+.letters span:nth-child(7) { left: 50%; top: 99%; rotate: -6deg; }
+.letters span:nth-child(8) { left: 72%; top: 94%; rotate: -9deg; }
+.letters span:nth-child(9) { left: 100%; top: 32%; rotate: 8deg; }
+
+header, main { width: min(780px, calc(100% - 32px)); margin-inline: auto; }
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px max(20px, calc((100% - 680px) / 2));
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding-block: 16px;
 }
 
 .brand {
@@ -67,26 +101,56 @@ header {
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  font-size: 1.1rem;
+  letter-spacing: -0.015em;
   text-decoration: none;
 }
 
-main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+.brand img { width: 30px; height: 30px; }
 
-h1 { margin: 0; font-size: 2rem; letter-spacing: -0.03em; line-height: 1.15; }
-h2 { margin: 32px 0 8px; font-size: 1.1rem; letter-spacing: -0.01em; }
-p, ul, ol { margin: 0 0 12px; }
-ul, ol { padding-left: 20px; }
-li + li { margin-top: 4px; }
+main {
+  margin-block: 8px 40px;
+  padding: 44px 48px 40px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+}
 
-.lead { margin-top: 20px; font-size: 1.1rem; }
+h1 { margin: 0; font-size: 2.2rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; }
+h2 { margin: 36px 0 10px; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+p, ul, ol { max-width: 66ch; margin: 0 0 12px; }
+ul, ol { padding-left: 22px; }
+li + li { margin-top: 6px; }
+li::marker { color: var(--quiet); }
+
+.lead { margin-top: 18px; color: var(--quiet); font-size: 1.15rem; line-height: 1.5; }
 
 .links {
   display: flex;
-  gap: 20px;
-  margin-top: 40px;
-  padding-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 40px -48px -40px;
+  padding: 18px 48px 22px;
   border-top: 1px solid var(--line);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--strong);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.links a:hover { border-color: var(--ink); }
+
+@media (max-width: 560px) {
+  main { padding: 30px 20px 28px; }
+  h1 { font-size: 1.8rem; }
+  .links { margin: 32px -20px -28px; padding-inline: 20px; }
 }
