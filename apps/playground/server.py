@@ -26,6 +26,9 @@ FILES = {
     "/": ("index.html", "text/html"),
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/privacy": ("privacy.html", "text/html"),
+    "/privacy.css": ("privacy.css", "text/css"),
+    "/privacy.js": ("privacy.js", "text/javascript"),
     **{
         f"/fonts/inter-{subset}.woff2": (f"fonts/inter-{subset}-wght-normal.woff2", "font/woff2")
         for subset in ("latin", "cyrillic", "cyrillic-ext")

@@ -55,9 +55,10 @@ uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
 ```
 
 It writes `dist/shala-qazaq-extension-<version>.zip`. Uploading needs a Chrome Web Store
-developer account (one-time fee) and a privacy note: the extension sends the current line, at
-most 300 characters, to the server set in the popup, and neither side stores it. Until then,
-share the zip: unpack it and use **Load unpacked**.
+developer account (one-time fee) and a privacy policy: https://shala.alimberdi.tech/privacy
+(the page is `apps/playground/static/privacy.html`, linked from the popup). It says the
+extension sends the current line, at most 300 characters, to the server set in the popup, and
+neither side stores it. Until then, share the zip: unpack it and use **Load unpacked**.
 
 ## Keys
 
