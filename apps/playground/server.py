@@ -82,7 +82,8 @@ def handler(
             self.send_header("Content-Security-Policy", "default-src 'self'")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":
+                self.wfile.write(body)
 
         def _json(self, status: HTTPStatus, data: dict) -> None:
             self._send(status, json.dumps(data, ensure_ascii=False).encode(), "application/json")
@@ -99,6 +100,10 @@ def handler(
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
             name, content_type = FILES[self.path]
             self._send(HTTPStatus.OK, (STATIC / name).read_bytes(), content_type)
+
+        # Link checkers (the Chrome Web Store, Search Console) ask with HEAD: the same answer
+        # as GET, without the body.
+        do_HEAD = do_GET
 
         def do_POST(self) -> None:
             action = actions.get(self.path)
