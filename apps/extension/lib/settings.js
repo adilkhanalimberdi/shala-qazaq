@@ -65,3 +65,23 @@ export function permissionFor(server) {
   if (server.startsWith("http:")) return `http://${new URL(server).hostname}/*`;
   return `${server}/*`;
 }
+
+/** The permission and script pattern for every page of a site. */
+export function sitePattern(origin) {
+  return `${origin}/*`;
+}
+
+/** The site of a permission pattern such as "https://example.com/*", or null for any other. */
+export function originOfPattern(pattern) {
+  if (typeof pattern !== "string" || !pattern.endsWith("/*")) return null;
+  const origin = pattern.slice(0, -2);
+  return isWebOrigin(origin) && !origin.includes("*") ? origin : null;
+}
+
+/** The sites the writer turned on, in a stable order. */
+export function turnedOnSites(sites) {
+  if (!sites || typeof sites !== "object") return [];
+  return Object.keys(sites)
+    .filter((origin) => sites[origin] === true && isWebOrigin(origin))
+    .sort();
+}

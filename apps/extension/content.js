@@ -1,8 +1,12 @@
-// Runs on every page, but stays asleep: the keyboard code is loaded only after the writer turns
-// the extension on for this site. A classic script, because content scripts cannot be modules.
+// Runs only on sites the writer turned on and allowed (background.js registers it, and starts it
+// in tabs that were already open). It loads the keyboard code while the site is on.
+// A classic script, because content scripts cannot be modules.
 "use strict";
 
 (() => {
+  // Started again in an open tab when a site is turned off and on: once is enough.
+  if (globalThis.shalaQazaqStarted) return;
+  globalThis.shalaQazaqStarted = true;
   const origin = location.origin;
   let loading = null;
 

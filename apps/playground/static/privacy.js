@@ -12,7 +12,7 @@ const TEXTS = {
     sentLine: "Курсорға дейінгі ағымдағы жол, соңғы 300 таңбадан аспайды.",
     sentSettings: "Ұсыныс баптаулары: қай түзетулер қосулы екені.",
     sentNote: "Сервер түзетулер мен ұсыныстарды есептеп, бірден жауап береді. Кеңейтпе тек өзіңіз " +
-      "қосқан сайттарда жұмыс істейді. Ол құпиясөз, банк картасы, бір реттік код, пошта, телефон, " +
+      "қосқан сайттарда жұмыс істейді: басқа сайттарға Chrome оған рұқсат бермейді. Ол құпиясөз, банк картасы, бір реттік код, пошта, телефон, " +
       "сілтеме және іздеу өрістерін ешқашан оқымайды.",
     keptTitle: "Не сақталады",
     keptServer: "Серверде: терілген мәтіннің ешбір бөлігі сақталмайды.",
@@ -46,7 +46,7 @@ const TEXTS = {
     sentLine: "Текущая строка до курсора, не больше 300 последних символов.",
     sentSettings: "Настройки подсказок: какие исправления включены.",
     sentNote: "Сервер считает исправления и подсказки и сразу отвечает. Расширение работает только " +
-      "на сайтах, где вы сами его включили. Оно никогда не читает поля паролей, банковских карт, " +
+      "на сайтах, где вы сами его включили: к остальным Chrome не даёт ему доступа. Оно никогда не читает поля паролей, банковских карт, " +
       "одноразовых кодов, почты, телефона, ссылок и поиска.",
     keptTitle: "Что сохраняется",
     keptServer: "На сервере: ничего из набранного текста.",
@@ -80,7 +80,7 @@ const TEXTS = {
     sentLine: "The current line up to the cursor, at most the last 300 characters.",
     sentSettings: "The suggestion settings: which fixes are on.",
     sentNote: "The server works out the fixes and suggestions and answers at once. The extension " +
-      "works only on sites where you turned it on. It never reads password, card, one-time code, " +
+      "works only on sites where you turned it on: Chrome gives it no access to any other site. It never reads password, card, one-time code, " +
       "email, phone, URL or search fields.",
     keptTitle: "What is kept",
     keptServer: "On the server: none of the typed text.",

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Shala Qazaq",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Autocorrect and suggestions for mixed Kazakh-Russian chat text. Off on every site until you turn it on.",
   "homepage_url": "https://shala.alimberdi.tech",
   "minimum_chrome_version": "120",
@@ -23,7 +23,7 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": [
     "https://shala.alimberdi.tech/*",
     "http://127.0.0.1:8765/*",
@@ -31,15 +31,7 @@
   ],
   "optional_host_permissions": [
     "https://*/*",
-    "http://127.0.0.1/*",
-    "http://localhost/*"
-  ],
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
+    "http://*/*"
   ],
   "web_accessible_resources": [
     {
