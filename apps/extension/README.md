@@ -80,9 +80,11 @@ A word you took back with Backspace is not fixed again while you stay in that fi
 
 ## Privacy
 
-- Off by default on every site. The popup turns it on per site (stored per origin in
-  `chrome.storage.local`) and has a global pause. On a site that is off, the content script only
-  reads these two settings; the keyboard code is not even loaded.
+- Off by default on every site, and without access to any. Turning a site on in the popup asks
+  Chrome for that one site (`chrome.permissions.request`); turning it off gives the access back.
+  The background worker registers the page script only for sites that are on and allowed
+  (`chrome.scripting.registerContentScripts`) and starts it in tabs that are already open. There
+  is also a global pause.
 - Never works in password fields, fields with `autocomplete` of `cc-*`, `one-time-code`,
   `current-password` or `new-password`, inputs of type email, number, tel, url or search, and
   anything inside an element with `data-shala-off`. Only `<textarea>`, `<input type="text">`
@@ -91,18 +93,17 @@ A word you took back with Backspace is not fixed again while you stay in that fi
 - All requests go through the background service worker. Pages never see the server address
   and their CORS and CSP rules do not apply.
 - Nothing typed is logged, in the extension or in the server.
-- The extension asks for `storage`, `activeTab` (so the popup knows the current site), the
-  team's server and the local server. To run on any site it has a content script for all `http`
-  and `https` pages, so Chrome warns that it "can read and change data on all websites".
-  That script stays asleep until a site is turned on.
+- The extension asks for `storage`, `activeTab` (so the popup knows the current site),
+  `scripting`, the team's server and the local server. Sites are optional host permissions,
+  granted one by one, so installing it shows no "all websites" warning.
 
 ## How it works
 
 | File | Job |
 |---|---|
-| `manifest.json` | permissions, the content script, the popup |
-| `background.js` | the only code that talks to the server; checks that the site is on |
-| `content.js` | asleep on every page; loads `content/main.js` once the site is turned on |
+| `manifest.json` | permissions, the popup |
+| `background.js` | the only code that talks to the server; keeps the page script on the allowed sites |
+| `content.js` | runs on allowed sites only; loads `content/main.js` while the site is on |
 | `content/main.js` | watches the focused field: debounced suggestions, autocorrect on space, keys |
 | `content/field.js` | reads the text before the caret and replaces it in all kinds of fields |
 | `content/strip.js` | the strip under the caret and the short glow over a changed word, in a closed Shadow DOM |

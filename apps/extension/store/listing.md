@@ -57,7 +57,7 @@ Shala Qazaq помогает писать в чатах на смешанном 
 • Меню и короткий гид на казахском, русском и английском.
 
 Приватность:
-• По умолчанию выключено на всех сайтах. Включается переключателем только для нужного сайта.
+• По умолчанию выключено на всех сайтах. Включается переключателем только для нужного сайта, Chrome спросит доступ к нему. К остальным сайтам у расширения доступа нет.
 • Никогда не читает поля паролей, банковских карт, одноразовых кодов, почты и телефона.
 • На сервер уходит только текущая строка до курсора, не больше 300 символов. Сервер сразу отвечает и ничего не сохраняет.
 • Без рекламы, трекеров и аккаунтов.
@@ -82,7 +82,7 @@ Shala Qazaq аралас қазақша-орысша чатта адамдар �
 • Мәзір мен қысқа нұсқаулық қазақ, орыс және ағылшын тілдерінде.
 
 Құпиялылық:
-• Әдепкі бойынша барлық сайтта өшірулі. Тек өзіңізге керек сайтта қосасыз.
+• Әдепкі бойынша барлық сайтта өшірулі. Тек өзіңізге керек сайтта қосасыз, Chrome оған рұқсат сұрайды. Басқа сайттарға кеңейтпенің қолы жетпейді.
 • Құпиясөз, банк картасы, бір реттік код, пошта және телефон өрістерін ешқашан оқымайды.
 • Серверге курсорға дейінгі ағымдағы жол ғана барады, 300 таңбадан аспайды. Сервер бірден жауап береді және ештеңе сақтамайды.
 • Жарнамасыз, трекерсіз, аккаунтсыз.
@@ -107,7 +107,7 @@ What it does:
 • Menu and a short guide in Kazakh, Russian and English.
 
 Privacy:
-• Off on every site by default. You turn it on per site.
+• Off on every site by default. You turn it on per site and Chrome asks you to allow that site. It has no access to any other site.
 • Never reads password, card, one-time code, email or phone fields.
 • Only the current line up to the cursor, at most 300 characters, goes to the server. The server answers at once and stores nothing.
 • No ads, no trackers, no accounts.
@@ -129,10 +129,13 @@ Fix and suggest words while the user types mixed Kazakh-Russian text, on the sit
 |---|---|
 | `storage` | Keeps the user's settings on this computer: which sites are turned on, the pause switch, the server address. |
 | `activeTab` | Lets the popup read the current site's address, so the user can turn the extension on or off for that site. |
+| `scripting` | Runs the extension's own script only on the sites the user turned on and allowed, including tabs that are already open. |
 | Host permission `https://shala.alimberdi.tech/*` | The extension's own server. It receives the line being typed and answers with fixes and suggestions. |
 | Host permissions `http://127.0.0.1:8765/*`, `http://localhost:8765/*` | Optional local server on the user's own computer, for people who run the model themselves. |
-| Content script on `http://*/*`, `https://*/*` | The user may turn the extension on for any site they write on. On every site that is not turned on, the script only reads the on/off setting and does nothing else. |
-| Optional host permissions | Asked for at run time only if the user types a different server address in the popup. |
+| Optional host permissions `https://*/*`, `http://*/*` | Never granted up front. When the user turns the extension on for a site, Chrome asks for that one site only; turning it off gives the access back. Also asked for one address if the user types a different server in the popup. |
+
+In the dashboard the host field takes one text: paste the rows from "Host permission" down, one per
+line.
 
 **Remote code:** No, I am not using remote code. (The extension only sends and receives JSON; all its code is in the package.)
 

@@ -7,7 +7,8 @@ Not part of CI (it downloads a browser). Run from the repo root:
         python apps/extension/test/e2e.py --shots <folder for screenshots>
 
 The extension is copied to a temporary folder and its manifest gets the stub server's random
-port, so a real server on 8765 does not get in the way.
+port, so a real server on 8765 does not get in the way. The copy is also allowed on the test
+site up front: headless Chromium cannot click "Allow" in Chrome's own prompt.
 """
 
 from __future__ import annotations
@@ -36,12 +37,12 @@ def check(name: str, ok: bool) -> None:
         failures.append(name)
 
 
-def copy_extension(target: Path, api_port: int) -> Path:
+def copy_extension(target: Path, api_port: int, site: str) -> Path:
     folder = target / "extension"
     shutil.copytree(EXTENSION, folder, ignore=shutil.ignore_patterns("test", "tools"))
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8"))
-    manifest["host_permissions"].append(f"http://127.0.0.1:{api_port}/*")
+    manifest["host_permissions"] += [f"http://127.0.0.1:{api_port}/*", f"{site}/*"]
     manifest_path.write_text(json.dumps(manifest, indent=2), "utf-8")
     return folder
 
@@ -173,12 +174,60 @@ def wait_for(condition: Callable[[], bool], page: Page) -> bool:
     return False
 
 
+def fixes_letters(page: Page) -> bool:
+    """Whether the keyboard runs in the page: a finished word gets its Kazakh letters."""
+    fresh(page, "#textarea")
+    page.keyboard.type("калай ")
+    return wait_value(page, "#textarea", "қалай ")
+
+
+def registered(worker: Worker) -> list[str]:
+    scripts = worker.evaluate("() => chrome.scripting.getRegisteredContentScripts()")
+    return [match for script in scripts for match in script["matches"]]
+
+
+def run_site_switch(
+    context: BrowserContext,
+    worker: Worker,
+    extension_id: str,
+    page: Page,
+    origin: str,
+    engine: FakeEngine,
+) -> None:
+    """The popup's "On this site" switch, as if it was opened on the test site."""
+    set_storage(worker, {"paused": False})
+    popup = context.new_page()
+    popup.add_init_script(f"chrome.tabs.query = async () => [{{ url: '{origin}/' }}];")
+    popup.goto(f"chrome-extension://{extension_id}/popup.html")
+    switch = popup.locator("#site")
+    wait_for(lambda: switch.is_checked(), popup)
+    switch.uncheck()
+    off = wait_for(lambda: registered(worker) == [], popup)
+    check("turning the site off unregisters the script", off)
+    calls = engine.calls
+    page.reload()
+    fresh(page, "#textarea")
+    page.keyboard.type("калай ")
+    page.wait_for_timeout(SETTLE_MS)
+    quiet = value_of(page, "#textarea") == "калай " and engine.calls == calls
+    check("a site turned off is not touched after a reload", quiet)
+
+    switch.check()
+    on = wait_for(lambda: registered(worker) == [f"{origin}/*"], popup)
+    check("turning the site on registers the script again", on)
+    pending = worker.evaluate("() => chrome.storage.local.get('pendingSite')")
+    check("nothing is left pending after the switch", pending == {})
+    page.reload()
+    check("a site turned on works after a reload", fixes_letters(page))
+    popup.close()
+
+
 def run(shots: Path | None) -> None:
     engine = FakeEngine()
     api, site = serve(engine, 0, 0)
     origin = f"http://127.0.0.1:{site.server_port}"
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as playwright:
-        extension = copy_extension(Path(temp), api.server_port)
+        extension = copy_extension(Path(temp), api.server_port, origin)
         context: BrowserContext = playwright.chromium.launch_persistent_context(
             str(Path(temp) / "profile"),
             channel="chromium",
@@ -199,7 +248,9 @@ def run(shots: Path | None) -> None:
         check("off by default: nothing is sent", engine.calls == 0)
 
         set_storage(worker, {"sites": {origin: True}})
-        page.wait_for_timeout(300)
+        on = wait_for(lambda: registered(worker) == [f"{origin}/*"], page)
+        check("the script is registered for this site only", on)
+        check("the open tab starts without a reload", fixes_letters(page))
         run_textarea_checks(page, engine, shots)
         run_other_fields(page, engine)
 
@@ -238,6 +289,7 @@ def run(shots: Path | None) -> None:
         popup.fill("#server", "http://example.com")
         popup.click("button[type=submit]")
         check("popup refuses plain http to another computer", "Нужен адрес" in status.inner_text())
+        run_site_switch(context, worker, extension_id, page, origin, engine)
         context.close()
     api.shutdown()
     site.shutdown()
