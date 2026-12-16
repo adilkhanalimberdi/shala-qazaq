@@ -84,7 +84,11 @@ def build_predictor(
 
 
 def reference_grams(reference: Sequence[str]) -> set[tuple[str, ...]]:
-    """Every word, word pair and triple of the public reference text."""
+    """Word pairs and triples of the public reference text, and every word that starts a pair.
+
+    A word seen only at the end of a sentence starts no pair and is not included; `prune` checks
+    single words only as contexts, so it needs no more.
+    """
     model = NGramModel({}, reference)
     return {*((b,) for b in model.bigram_contexts), *model.bigrams, *model.trigrams}
 
