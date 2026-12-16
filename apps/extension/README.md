@@ -31,10 +31,8 @@ uv run --project packages/qazaq_nlp python apps/playground/server.py
 
 It needs the local `data/` folder (see `apps/playground/README.md`).
 
-To use a public copy instead (a Hugging Face Space that runs
-`server.py --public --allow-host .hf.space`), type its address, such as
-`https://name-user.hf.space`, in the popup and press **Проверить**. `*.hf.space` is allowed in
-the manifest. Any other `https` address asks for permission first. Plain `http` is accepted only
+Any other `https` server (for example a public copy that runs `server.py --public`) can be typed
+in the popup too; Chrome asks for permission to reach it first. Plain `http` is accepted only
 for this computer (`127.0.0.1`, `localhost`), so typed text never crosses the network
 unencrypted.
 
@@ -54,11 +52,13 @@ Zip the files Chrome needs (no tests, no tools) for the Chrome Web Store:
 uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
 ```
 
-It writes `dist/shala-qazaq-extension-<version>.zip`. Uploading needs a Chrome Web Store
-developer account (one-time fee) and a privacy policy: https://shala.alimberdi.tech/privacy
-(the page is `apps/playground/static/privacy.html`, linked from the popup). It says the
-extension sends the current line, at most 300 characters, to the server set in the popup, and
-neither side stores it. Until then, share the zip: unpack it and use **Load unpacked**.
+It writes `dist/shala-qazaq-extension-<version>.zip`. The store listing is ready in
+[`store/`](store/): texts in Russian, Kazakh and English, the privacy form answers, four
+screenshots and the promo tile, and the steps in [`store/README.md`](store/README.md). The
+privacy policy is https://shala.alimberdi.tech/privacy (`apps/playground/static/privacy.html`,
+linked from the popup).
+
+Before the store approves it, share the zip: unpack it and use **Load unpacked**.
 
 ## Keys
 
@@ -87,8 +87,8 @@ A word you took back with Backspace is not fixed again while you stay in that fi
   and their CORS and CSP rules do not apply.
 - Nothing typed is logged, in the extension or in the server.
 - The extension asks for `storage`, `activeTab` (so the popup knows the current site), the
-  team's server, the local server, and `*.hf.space`. To run on any site it has a content script for all
-  `http` and `https` pages, so Chrome warns that it "can read and change data on all websites".
+  team's server and the local server. To run on any site it has a content script for all `http`
+  and `https` pages, so Chrome warns that it "can read and change data on all websites".
   That script stays asleep until a site is turned on.
 
 ## How it works

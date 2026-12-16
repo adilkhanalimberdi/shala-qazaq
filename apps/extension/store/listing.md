@@ -1,0 +1,138 @@
+# Chrome Web Store: what to paste
+
+Everything the developer dashboard asks for, ready to copy. The images are in this folder. The
+zip comes from `tools/pack.py`. How to publish, step by step: `README.md` next to this file.
+
+## Store listing tab
+
+**Name** (from the manifest): Shala Qazaq
+
+**Summary** (from the manifest, 132 characters at most):
+Autocorrect and suggestions for mixed Kazakh-Russian chat text. Off on every site until you turn it on.
+
+**Category:** Productivity → Tools (or "Communication" if the dashboard offers it).
+
+**Language:** Russian is the main one; add Kazakh and English as extra languages and paste their
+descriptions below.
+
+**Homepage:** https://shala.alimberdi.tech
+
+**Icon:** `icons/icon-128.png` from the zip (the dashboard reads it from the manifest).
+
+**Screenshots** (1280×800), in this order:
+
+1. `screenshot-1-letters.png`: Kazakh letters come back on space.
+2. `screenshot-2-strip.png`: the suggestion strip under the caret.
+3. `screenshot-3-slang.png`: slang stays, the full form is only suggested.
+4. `screenshot-4-popup.png`: off by default, one switch per site.
+
+**Small promo tile** (440×280): `promo-tile-440x280.png`.
+
+### Description (Russian, main)
+
+```
+Shala Qazaq помогает писать в чатах на смешанном казахско-русском, как люди пишут на самом деле.
+
+Что делает:
+• Возвращает казахские буквы: калай → қалай, жаксы → жақсы, корем → көрем. Просто нажмите пробел.
+• Исправляет явные опечатки: отрмын → отырмын. Если не уверено, только предлагает: рахмт → рахмет.
+• Подсказывает, как закончить слово и какое слово написать дальше. Tab берёт первую подсказку, Alt+1, 2, 3 нужную, Esc скрывает.
+• Не трогает ваш стиль: сленг вроде «крч» остаётся, полная форма «короче» появляется только в подсказках.
+• Backspace сразу после замены возвращает слово как было.
+
+Приватность:
+• По умолчанию выключено на всех сайтах. Включается переключателем только для нужного сайта.
+• Никогда не читает поля паролей, банковских карт, одноразовых кодов, почты и телефона.
+• На сервер уходит только текущая строка до курсора, не больше 300 символов. Сервер сразу отвечает и ничего не сохраняет.
+• Без рекламы, трекеров и аккаунтов.
+
+Как это работает: классические методы обработки языка (n-граммы, TF-IDF, взвешенное расстояние Левенштейна), без нейросетей. Проект студентов SDU для курса NLP (INF 376).
+
+Попробовать без установки: https://shala.alimberdi.tech
+Конфиденциальность: https://shala.alimberdi.tech/privacy
+```
+
+### Description (Kazakh)
+
+```
+Shala Qazaq аралас қазақша-орысша чатта адамдар шынымен қалай жазса, солай жазуға көмектеседі.
+
+Не істейді:
+• Қазақ әріптерін қайтарады: калай → қалай, жаксы → жақсы, корем → көрем. Тек бос орынды басыңыз.
+• Анық қателерді түзетеді: отрмын → отырмын. Сенімсіз болса, тек ұсынады: рахмт → рахмет.
+• Сөзді қалай аяқтау керегін және келесі сөзді ұсынады. Tab бірінші ұсынысты алады, Alt+1, 2, 3 керегін, Esc жасырады.
+• Стиліңізге тимейді: «крч» сияқты сленг қалады, толық «короче» тек ұсыныстарда шығады.
+• Ауыстырудан кейін бірден Backspace сөзді қайтарады.
+
+Құпиялылық:
+• Әдепкі бойынша барлық сайтта өшірулі. Тек өзіңізге керек сайтта қосасыз.
+• Құпиясөз, банк картасы, бір реттік код, пошта және телефон өрістерін ешқашан оқымайды.
+• Серверге курсорға дейінгі ағымдағы жол ғана барады, 300 таңбадан аспайды. Сервер бірден жауап береді және ештеңе сақтамайды.
+• Жарнамасыз, трекерсіз, аккаунтсыз.
+
+Қалай жұмыс істейді: тілді өңдеудің классикалық әдістері (n-граммалар, TF-IDF, салмақталған Левенштейн қашықтығы), нейрожелісіз. SDU студенттерінің NLP курсына (INF 376) арналған жобасы.
+
+Орнатпай көріңіз: https://shala.alimberdi.tech
+Құпиялылық: https://shala.alimberdi.tech/privacy
+```
+
+### Description (English)
+
+```
+Shala Qazaq helps you write mixed Kazakh-Russian chat text the way people actually type it.
+
+What it does:
+• Puts Kazakh letters back: калай → қалай, жаксы → жақсы, корем → көрем. Just press space.
+• Fixes clear typos: отрмын → отырмын. When unsure it only suggests: рахмт → рахмет.
+• Suggests how to finish the word and which word comes next. Tab takes the first suggestion, Alt+1, 2, 3 the one you want, Esc hides them.
+• Keeps your style: slang like "крч" stays, the full form "короче" only shows up as a suggestion.
+• Backspace right after a replacement puts your word back.
+
+Privacy:
+• Off on every site by default. You turn it on per site.
+• Never reads password, card, one-time code, email or phone fields.
+• Only the current line up to the cursor, at most 300 characters, goes to the server. The server answers at once and stores nothing.
+• No ads, no trackers, no accounts.
+
+How it works: classic language processing (n-grams, TF-IDF, weighted Levenshtein distance), no neural networks. A student project at SDU for the NLP course (INF 376).
+
+Try it without installing: https://shala.alimberdi.tech
+Privacy: https://shala.alimberdi.tech/privacy
+```
+
+## Privacy practices tab
+
+**Single purpose:**
+Fix and suggest words while the user types mixed Kazakh-Russian text, on the sites where the user turned the extension on.
+
+**Permission justifications:**
+
+| Permission | Why |
+|---|---|
+| `storage` | Keeps the user's settings on this computer: which sites are turned on, the pause switch, the server address. |
+| `activeTab` | Lets the popup read the current site's address, so the user can turn the extension on or off for that site. |
+| Host permission `https://shala.alimberdi.tech/*` | The extension's own server. It receives the line being typed and answers with fixes and suggestions. |
+| Host permissions `http://127.0.0.1:8765/*`, `http://localhost:8765/*` | Optional local server on the user's own computer, for people who run the model themselves. |
+| Content script on `http://*/*`, `https://*/*` | The user may turn the extension on for any site they write on. On every site that is not turned on, the script only reads the on/off setting and does nothing else. |
+| Optional host permissions | Asked for at run time only if the user types a different server address in the popup. |
+
+**Remote code:** No, I am not using remote code. (The extension only sends and receives JSON; all its code is in the package.)
+
+**Data usage:** tick these two, nothing else:
+
+- **Personal communications**: the chat text the user is typing.
+- **Website content**: the same text, read from the field on the page.
+
+Then tick all three statements:
+
+- I do not sell or transfer user data to third parties, outside of the approved use cases.
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
+- I do not use or transfer user data to determine creditworthiness or for lending purposes.
+
+**Privacy policy URL:** https://shala.alimberdi.tech/privacy
+
+## Distribution tab
+
+- **Payments:** free.
+- **Visibility:** Public, or Unlisted to share it by link only.
+- **Regions:** all regions.
