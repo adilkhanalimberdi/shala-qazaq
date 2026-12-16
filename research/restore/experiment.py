@@ -272,8 +272,6 @@ def main() -> None:
             ch += sum(a != b for a, b in zip(toks, pred, strict=True))
             tot += len(toks)
     result["russian_words_changed_lid"] = {"percent": round(100 * ch / tot, 2)}
-    for mode in ():
-        result[f"russian_words_changed_{mode}"] = {"percent": share, "examples": examples}
     json.dump(result, open(out, "w"), ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in result.items()}, ensure_ascii=False, indent=1))
 

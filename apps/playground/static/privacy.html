@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shala Qazaq: конфиденциальность</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/privacy.css">
+  <script src="/privacy.js"></script>
+</head>
+<body>
+  <!-- The Russian text below is what shows without JavaScript; privacy.js holds all three languages. -->
+  <header>
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Shala Qazaq</a>
+    <div class="languages" role="group" aria-label="Язык">
+      <button type="button" data-lang="kk" lang="kk">Қаз</button>
+      <button type="button" data-lang="ru" lang="ru">Рус</button>
+      <button type="button" data-lang="en" lang="en">Eng</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 data-text="title">Конфиденциальность</h1>
+    <p class="lead" data-text="lead">Shala Qazaq исправляет и подсказывает слова в смешанном
+      казахско-русском тексте. Это сайт shala.alimberdi.tech и расширение для Chrome. Набранный
+      текст нужен только для ответа и нигде не сохраняется.</p>
+
+    <h2 data-text="sentTitle">Что уходит на сервер</h2>
+    <ul>
+      <li data-text="sentLine">Текущая строка до курсора, не больше 300 последних символов.</li>
+      <li data-text="sentSettings">Настройки подсказок: какие исправления включены.</li>
+    </ul>
+    <p data-text="sentNote">Сервер считает исправления и подсказки и сразу отвечает. Расширение
+      работает только на сайтах, где вы сами его включили. Оно никогда не читает поля паролей,
+      банковских карт, одноразовых кодов, почты, телефона, ссылок и поиска.</p>
+
+    <h2 data-text="keptTitle">Что сохраняется</h2>
+    <ul>
+      <li data-text="keptServer">На сервере: ничего из набранного текста.</li>
+      <li data-text="keptBrowser">В вашем браузере: настройки и тема на сайте, список включённых
+        сайтов и адрес сервера в расширении. Они не покидают ваш компьютер. История на странице
+        живёт только в открытой вкладке.</li>
+    </ul>
+
+    <h2 data-text="failureTitle">Если сервер сломался</h2>
+    <p data-text="failureNote">Когда сервер не может ответить, веб-сервер записывает строку об
+      ошибке с IP-адресом, чтобы мы могли найти причину. Текста там нет. Такие записи удаляются
+      через 14 дней.</p>
+
+    <h2 data-text="othersTitle">Кто ещё участвует</h2>
+    <ul>
+      <li data-text="othersCloudflare">Cloudflare передаёт запросы до нашего сервера и защищает
+        его от атак.</li>
+      <li data-text="othersAws">Сервер стоит в Amazon Web Services (Стокгольм).</li>
+    </ul>
+
+    <h2 data-text="noneTitle">Чего нет</h2>
+    <ul>
+      <li data-text="noneAds">Рекламы, трекеров, аккаунтов.</li>
+      <li data-text="noneSale">Продажи и передачи данных кому-либо.</li>
+      <li data-text="noneTraining">Обучения модели на вашем тексте: модель собрана заранее и от
+        ваших запросов не меняется.</li>
+    </ul>
+
+    <h2 data-text="modelTitle">Модель</h2>
+    <p data-text="modelNote">Модель знает только частые слова и словосочетания, которые
+      встречались у многих людей в разных чатах, и общедоступные тексты. Имён из чатов в ней
+      нет.</p>
+  </main>
+</body>
+</html>

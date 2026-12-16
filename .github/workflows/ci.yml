@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -59,6 +59,36 @@ jobs:
       - run: uv export --frozen --no-dev --no-emit-project -o /tmp/requirements.txt
       - run: uv run pip-audit --strict -r /tmp/requirements.txt
 
+  qazaq-nlp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/qazaq_nlp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - run: uv run ruff check ../../research/collect
+      - run: uv run ruff format --check ../../research/collect
+      - run: uv run pytest -q ../../research/collect
+      - run: uv run ruff check ../../research/data
+      - run: uv run ruff format --check ../../research/data
+      - run: uv run ruff check ../../research/corpus
+      - run: uv run ruff format --check ../../research/corpus
+      - run: uv run ruff check ../../research/coverage
+      - run: uv run ruff format --check ../../research/coverage
+      - run: uv run ruff check ../../research/final ../../research/public ../../research/share
+      - run: uv run ruff format --check ../../research/final ../../research/public ../../research/share
+      - run: uv run pytest -q ../../research/data ../../research/corpus ../../research/final
+      - run: uv run ruff check ../../apps/playground
+      - run: uv run ruff format --check ../../apps/playground
+      - run: uv run pytest -q ../../apps/playground
+
   survey-web:
     runs-on: ubuntu-latest
     defaults:
@@ -76,6 +106,30 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm audit --audit-level=high --omit=dev
+
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node --test
+      # The Python helpers (stub server, end-to-end script, icons) follow the NLP package's ruff.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --frozen
+        working-directory: packages/qazaq_nlp
+      - run: uv run ruff check ../../apps/extension
+        working-directory: packages/qazaq_nlp
+      - run: uv run ruff format --check ../../apps/extension
+        working-directory: packages/qazaq_nlp
+      - run: uv run pytest -q ../../apps/extension/test/test_pack.py
+        working-directory: packages/qazaq_nlp
 
   images:
     runs-on: ubuntu-latest

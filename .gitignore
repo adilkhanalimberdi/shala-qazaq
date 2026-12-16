@@ -12,9 +12,10 @@ infra/.env.backup
 # Agent / tool local state (may hold keys or personal settings)
 .mcp.json
 .claude/settings.local.json
+.claude/worktrees/
 
 # Data never goes into git: it is people's real messages.
-data/
+/data/
 *.dump
 *.jsonl
 *.csv
@@ -38,3 +39,10 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Course materials (lectures, assignments): kept locally
+/materials/
+
+*.pptx
+
+/dist/

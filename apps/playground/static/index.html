@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shala Qazaq</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1 class="brand"><img src="/icon.svg" alt="" width="24" height="24">Shala Qazaq</h1>
+    <div id="presets" class="presets" role="group" aria-label="Готовые режимы"></div>
+    <button type="button" id="theme" class="icon">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.500"/>
+        <path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <div class="column">
+      <section class="composer">
+        <label for="text" class="hidden">Сообщение</label>
+        <div class="field">
+          <textarea id="text" rows="6" spellcheck="false" autocorrect="off" autocapitalize="off"
+            autocomplete="off" placeholder="Начни печатать сообщение…"></textarea>
+          <div id="suggestions" class="suggestions" role="listbox" aria-label="Подсказки" hidden></div>
+        </div>
+        <div class="composer-foot">
+          <p id="preview" role="status"></p>
+          <p class="keys"><kbd>Tab</kbd> принять <kbd>↑</kbd><kbd>↓</kbd> выбрать <kbd>Esc</kbd> скрыть</p>
+          <button type="button" id="clear" class="link">Очистить</button>
+        </div>
+      </section>
+
+      <div class="samples">
+        <span>Примеры</span>
+        <button type="button" class="chip">калай жагдайын </button>
+        <button type="button" class="chip">бугин сабакка бармаймын </button>
+        <button type="button" class="chip">бзр жок крч </button>
+        <button type="button" class="chip">привет как дела </button>
+        <a class="link privacy" href="/privacy">Конфиденциальность</a>
+      </div>
+
+      <section class="history">
+        <h2 class="bar">История</h2>
+        <ol id="log" aria-live="polite"></ol>
+        <p id="empty">Напиши слово и нажми пробел: здесь появится, что с ним произошло и почему.</p>
+      </section>
+    </div>
+
+    <aside>
+      <h2 class="hidden">Настройки</h2>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Настройки"></div>
+      <div id="settings"></div>
+    </aside>
+  </main>
+</body>
+</html>

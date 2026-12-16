@@ -13,17 +13,23 @@ Goal: a keyboard helper for mixed Kazakh-Russian chat text ("шала қазақ
 
 Method: n-gram language models plus a spellchecker (weighted edit distance, char n-gram TF-IDF). No neural networks in the core.
 
-Right now the repo holds the **data collection survey** (survey.alimberdi.tech). The NLP package comes next.
+Live: the keyboard demo at shala.alimberdi.tech (site, API and privacy page), the Chrome extension
+(`apps/extension`, store listing in `apps/extension/store/`) and the data collection survey at
+survey.alimberdi.tech. The final test has been run once (`research/final`) and must not be rerun.
 
 ## Layout
 
 ```
 apps/survey-api/   FastAPI backend (Python 3.13, uv)
 apps/survey-web/   survey frontend (Vite + React + TypeScript)
+apps/playground/   keyboard demo site and API (Python standard library)
+apps/extension/    Chrome extension (Manifest V3, plain JavaScript)
+packages/qazaq_nlp/ NLP core: tokenizer, guard rules, restoration, n-grams (Python, no deps)
+research/          experiments and evaluation
 db/                SQL migrations, grants, prompts.csv (survey tasks)
 infra/             docker compose, Caddyfile, backup script
 neon.ts, .neon     Neon project link and branch policy (no secrets)
-docs/              architecture, security, data collection, deployment
+docs/              architecture, security, deployment, stage notes, defense, paper
 .claude/skills/    vetted agent skills (see below)
 ```
 
@@ -38,6 +44,20 @@ TEST_ADMIN_DATABASE_URL=postgresql://... uv run pytest      # disposable local P
 uv run --env-file .env.dev uvicorn survey_api.asgi:app --reload --port 8000
 uv run survey-manage setup-db | migrate | sync-prompts | stats | export --out ../../data/processed
 
+# NLP core
+cd packages/qazaq_nlp
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
+uv run pytest -q ../../research/data ../../research/corpus ../../research/final ../../apps/playground
+
+# Keyboard demo site, full local model (needs data/)
+uv run --project packages/qazaq_nlp python apps/playground/server.py    # http://127.0.0.1:8765
+
+# Extension
+cd apps/extension && node --test
+uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py   # store zip in dist/
+
 # Web
 cd apps/survey-web
 npm ci
@@ -46,6 +66,10 @@ npm run build        # typecheck + production build
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of this plus gitleaks, pip-audit, npm audit and image builds. Keep it green.
+
+## Branches
+
+`main` is production, `dev` is integration. Work on `feat/`, `fix/`, `research/`, `docs/`, `chore/` branches cut from `dev`, open a PR into `dev`, squash-merge when CI is green. `dev` reaches `main` only through a PR. Details: `docs/git-workflow.md`. Design decisions are logged in `docs/decisions.md`.
 
 ## Hard rules
 

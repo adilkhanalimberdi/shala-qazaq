@@ -22,6 +22,31 @@ Nothing is built on the server. Server files: `docker-compose.yaml` (= `infra/do
 
 Automatic deploy from Actions needs three repo secrets (`DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`); until they exist, run `deploy.sh` by hand.
 
+### Keyboard (shala.alimberdi.tech)
+
+| | |
+|---|---|
+| URL | https://shala.alimberdi.tech (DNS proxied by Cloudflare) |
+| Server | same host, project dir `~/projects/shala-keyboard` |
+| Container | `shala_keyboard` (`127.0.0.1:8085`), `mem_limit 1200m`, read-only, about 0.9 GB used |
+| Model | the shared model (`research/share`): the chats' common language only, no messages |
+| TLS | host nginx + Let's Encrypt (webroot), config `infra/nginx/shala.alimberdi.tech`, no access log |
+| Image | `shala-qazaq-keyboard:<sha>`, local only (no registry) |
+
+The image holds a model built from the local `data/` folder, which CI never sees. So it is built
+on the team's computer and loaded over SSH:
+
+```bash
+infra/keyboard/deploy.sh ec2-13-50-93-241.eu-north-1.compute.amazonaws.com
+```
+
+It needs a clean checkout, builds `dist/keyboard-server`, sends the image with
+`docker save | ssh docker load`, pins `KEYBOARD_TAG` in the server's `.env`, restarts the
+container, checks `/api/health` and rolls back on failure. Nothing is built on the server.
+
+Hugging Face Spaces was the first plan, but since December 2026 a Docker Space on free hardware
+needs a PRO subscription, and the host has room once the model loads its counts compactly.
+
 ---
 
 The rest of this file describes the general setup options.
