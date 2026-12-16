@@ -25,11 +25,11 @@
 }
 
 :root {
-  --ground: #000000;
-  --line: #24262a;
-  --strong: #3a3d42;
-  --ink: #ffffff;
-  --quiet: #8a8f98;
+  --ground: #0c0d0e;
+  --line: #24272c;
+  --strong: #4a4f57;
+  --ink: #f4f5f6;
+  --quiet: #a1a7b0;
   --green: #34d59a;
   color-scheme: dark;
 }

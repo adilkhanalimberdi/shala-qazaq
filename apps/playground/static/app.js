@@ -1,17 +1,29 @@
 "use strict";
 
-// The settings tabs and what each holds. Their words, in three languages, are in texts.js.
+// Every single setting, by section. They are folded away under "Set up by hand": the panel itself
+// asks one question, which of the PRESETS to use.
+// Their words, in three languages, are in texts.js.
 const GROUPS = [
-  ["autocorrect", [
-    "autocorrect", "accept_on_space", "restore_letters", "complete_partial", "fix_typos",
-    "one_edit_fix", "use_context", "guess_letters", "replace_slang", "protect_names", "protect_caps",
-    "backspace_undo",
+  ["main", ["autocorrect", "restore_letters", "fix_typos", "complete_word", "next_word"]],
+  ["when", [
+    "accept_on_space", "complete_partial", "guess_letters", "one_edit_fix", "replace_slang",
+    "backspace_undo", "margin", "typo_reach",
   ]],
-  ["suggestions", ["suggest_fixes", "complete_word", "next_word", "use_language_model"]],
+  ["leave", ["protect_names", "protect_caps", "use_context"]],
+  ["hints", ["suggest_fixes", "use_language_model", "count"]],
 ];
-const RANGE_TAB = "fine";
-// [name, min, max, step]
-const RANGES = [["margin", 0, 4, 0.5], ["typo_reach", 0, 2, 0.1], ["count", 1, 8, 1]];
+// name: [min, max, step]. The rest are switches.
+const RANGES = { margin: [0, 4, 0.5], typo_reach: [0, 2, 0.1], count: [1, 8, 1] };
+
+// Phrases to try with one press, typed as a person would.
+const EXAMPLES = ["калай жагдайын", "бугин сабакка бармаймын", "привет как дела"];
+
+// The letters a Russian keyboard does not have. They stand behind the page (app.css .letters),
+// and one lights up when the program puts it back into a word.
+const KAZAKH_LETTERS = "қәңүғөіұһ";
+
+// Words that were simply fine: the history does not list them.
+const NOTHING_HAPPENED = ["keep_known", "keep_latin", "keep_off"];
 
 const DEFAULTS = {
   autocorrect: true, accept_on_space: true, restore_letters: true, complete_partial: true, fix_typos: true,
@@ -22,9 +34,15 @@ const DEFAULTS = {
 
 const PRESETS = {
   phone: {},
-  hints: { autocorrect: false },
   bold: { guess_letters: true, replace_slang: true, one_edit_fix: true, margin: 0, typo_reach: 1.2 },
+  hints: { autocorrect: false },
   off: { autocorrect: false, suggest_fixes: false, complete_word: false, next_word: false },
+};
+
+// One phrase and what each preset makes of it (checked against the model on 2026-12-16).
+const SAMPLE = "калай отрмын крч";
+const SAMPLE_RESULTS = {
+  phone: "қалай отырмын крч", bold: "қалай отырмын короче", hints: SAMPLE, off: SAMPLE,
 };
 
 // Switches that do nothing while autocorrect itself is off.
@@ -39,6 +57,7 @@ const WORD_END = /\p{L}$/u;
 const textarea = document.querySelector("#text");
 const popup = document.querySelector("#suggestions");
 const preview = document.querySelector("#preview");
+const keys = document.querySelector("#keys");
 const log = document.querySelector("#log");
 const empty = document.querySelector("#empty");
 const themeButton = document.querySelector("#theme");
@@ -103,36 +122,48 @@ async function finishWord(end) {
     flashWord(start, start + answer.result.length);
   }
   addToLog(answer, start);
-  refresh();
+}
+
+for (const letter of KAZAKH_LETTERS) {
+  const node = element("span", "", letter);
+  node.addEventListener("animationend", () => node.classList.remove("lit"));
+  document.querySelector("#letters").append(node);
+}
+
+function lightUp(text) {
+  for (const node of document.querySelectorAll("#letters span")) {
+    if (!text.toLowerCase().includes(node.textContent)) continue;
+    node.classList.remove("lit");
+    void node.offsetWidth; // start the glow again if the letter is still lit
+    node.classList.add("lit");
+  }
 }
 
 function addToLog(answer, start) {
   const changed = answer.result !== answer.word;
+  if (!changed && NOTHING_HAPPENED.includes(answer.reason)) return;
   const item = element("li");
   const word = element("span", "word", changed ? `${answer.word} → ` : answer.word);
   if (changed) {
     const result = element("span", "changed");
     for (const [text, isNew] of changedLetters(answer.word, answer.result)) {
+      if (isNew) lightUp(text);
       result.append(isNew ? element("mark", "", text) : text);
     }
     word.append(result);
   }
   item.append(word, element("span", "why", texts.reasons[answer.reason]));
   if (changed) {
-    const undo = element("button", "link", texts.undo);
+    const undo = element("button", "undo", texts.undo);
     undo.type = "button";
     undo.addEventListener("click", () => {
       if (textarea.value.startsWith(answer.result, start)) {
         replace(start, start + answer.result.length, answer.word);
         undo.replaceWith(element("span", "why", texts.undone));
-        refresh();
+        refreshSoon();
       }
     });
     item.append(undo);
-  }
-  const others = answer.options.filter((option) => option !== answer.result);
-  if (others.length) {
-    item.append(element("span", "other", `${texts.others}: ${others.join(", ")}`));
   }
   log.prepend(item);
   while (log.children.length > 30) log.lastChild.remove();
@@ -150,10 +181,10 @@ function pick({ word, kind, reason }) {
   // Accepting the pending replacement is a change the history should show and undo.
   if (reason) {
     lastChange = { start, from: typed, to: word };
-    addToLog({ word: typed, result: word, reason, options: [] }, start);
+    addToLog({ word: typed, result: word, reason }, start);
   }
   textarea.focus();
-  refresh();
+  refreshSoon();
 }
 
 function hideSuggestions() {
@@ -162,6 +193,7 @@ function hideSuggestions() {
   popup.classList.remove("armed");
   popup.replaceChildren();
   popup.hidden = true;
+  keys.classList.add("idle");
 }
 
 function select(index) {
@@ -226,6 +258,7 @@ function showSuggestions(items, armed) {
   if (!items.length || !textarea.value || document.activeElement !== textarea) return;
   choices = items;
   popup.hidden = false;
+  keys.classList.remove("idle");
   for (const item of items) {
     const button = element("button", item.kind === "keep" ? "keep" : "", item.label ?? item.word);
     button.type = "button";
@@ -240,10 +273,19 @@ function showSuggestions(items, armed) {
   placeSuggestions();
 }
 
+// Suggestions left from an earlier text are taken away if the new ones take longer than this.
+const STALE_AFTER = 250;
+let staleTimer = 0;
+
+const textBeforeCursor = () => textarea.value.slice(0, textarea.selectionStart);
+
 async function refresh() {
   const request = ++suggestRequest;
-  const answer = await ask("/api/suggest", textarea.value.slice(0, textarea.selectionStart));
-  if (request !== suggestRequest) return;
+  const before = textBeforeCursor();
+  const answer = await ask("/api/suggest", before);
+  // The writer typed on: this answer is about another text, and the next refresh is waiting.
+  if (request !== suggestRequest || before !== textBeforeCursor()) return;
+  clearTimeout(staleTimer);
   const will = answer.word && answer.result !== answer.word;
   let items = answer.items.filter((item) => !will || item.word !== answer.result);
   if (will) {
@@ -265,11 +307,27 @@ function then(job) {
   queue = queue.then(job).catch(fail);
 }
 
+// Ask for suggestions once for all the letters typed while the previous answer was on its way.
+let refreshWaits = false;
+function refreshSoon() {
+  if (refreshWaits) return;
+  refreshWaits = true;
+  then(() => {
+    refreshWaits = false;
+    return refresh();
+  });
+}
+
 textarea.addEventListener("input", (event) => {
   const cursor = textarea.selectionStart;
   const typed = event.data ?? (event.inputType === "insertLineBreak" ? "\n" : "");
   if (typed.length === 1 && SEPARATOR.test(typed)) then(() => finishWord(cursor - 1));
-  then(refresh);
+  refreshSoon();
+  clearTimeout(staleTimer);
+  staleTimer = setTimeout(() => {
+    hideSuggestions();
+    preview.textContent = "";
+  }, STALE_AFTER);
 });
 
 textarea.addEventListener("keydown", (event) => {
@@ -300,19 +358,19 @@ textarea.addEventListener("keydown", (event) => {
   event.preventDefault();
   replace(start, end, from);
   lastChange = null;
-  then(refresh);
+  refreshSoon();
 });
 
 textarea.addEventListener("blur", hideSuggestions);
-textarea.addEventListener("focus", () => then(refresh));
-textarea.addEventListener("click", () => then(refresh));
+textarea.addEventListener("focus", refreshSoon);
+textarea.addEventListener("click", refreshSoon);
 textarea.addEventListener("scroll", () => {
   removeFlash();
   if (!popup.hidden) placeSuggestions();
 });
 addEventListener("resize", () => popup.hidden || placeSuggestions());
 
-document.querySelector("#clear").addEventListener("click", () => {
+function clearText() {
   textarea.value = "";
   removeFlash();
   log.replaceChildren();
@@ -320,14 +378,46 @@ document.querySelector("#clear").addEventListener("click", () => {
   empty.hidden = false;
   lastChange = null;
   textarea.focus();
-  then(refresh);
+}
+
+document.querySelector("#clear").addEventListener("click", () => {
+  clearText();
+  refreshSoon();
+});
+
+// Type a phrase one character at a time, so the program treats it like the writer's own typing.
+function typeExample(phrase) {
+  clearText();
+  for (const char of `${phrase} `) {
+    then(async () => {
+      const end = textarea.value.length;
+      textarea.value += char;
+      textarea.setSelectionRange(end + 1, end + 1);
+      if (SEPARATOR.test(char)) await finishWord(end);
+    });
+  }
+  refreshSoon();
+}
+
+for (const phrase of EXAMPLES) {
+  const button = element("button", "pill", phrase);
+  button.type = "button";
+  button.addEventListener("click", () => typeExample(phrase));
+  document.querySelector("#examples").append(button);
+}
+
+const copyButton = document.querySelector("#copy");
+copyButton.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(textarea.value);
+  copyButton.textContent = texts.copied;
+  setTimeout(() => { copyButton.textContent = texts.copy; }, 1500);
 });
 
 function save(changes) {
   settings = { ...settings, ...changes };
   localStorage.setItem("settings", JSON.stringify(settings));
   showSettings();
-  then(refresh);
+  refreshSoon();
 }
 
 // A settings row; its words come from showLanguage.
@@ -348,7 +438,8 @@ function switchRow(name) {
   return row;
 }
 
-function rangeRow([name, min, max, step]) {
+function rangeRow(name) {
+  const [min, max, step] = RANGES[name];
   const row = settingRow(name, "range");
   const input = row.querySelector("input");
   Object.assign(input, { type: "range", min, max, step });
@@ -357,57 +448,60 @@ function rangeRow([name, min, max, step]) {
   return row;
 }
 
-function openTab(id) {
-  for (const tab of document.querySelectorAll("#tabs button")) {
-    tab.setAttribute("aria-selected", tab.dataset.tab === id);
-  }
-  for (const panel of document.querySelectorAll("#settings > div")) {
-    panel.hidden = panel.dataset.tab !== id;
-  }
+// The sample phrase after preset `id`, with the new letters marked.
+function sampleResult(id) {
+  const line = element("span", "result");
+  const typed = SAMPLE.split(" ");
+  SAMPLE_RESULTS[id].split(" ").forEach((word, i) => {
+    if (i) line.append(" ");
+    // An abbreviation opened up is a new word, not a few new letters.
+    const opened = word.length > typed[i].length + 1;
+    for (const [text, isNew] of opened ? [[word, true]] : changedLetters(typed[i], word)) {
+      line.append(isNew ? element("mark", "", text) : text);
+    }
+  });
+  // Nothing is changed here, only offered.
+  if (id === "hints") line.append(element("span", "offer", "қалай"));
+  return line;
 }
 
 function buildSettings() {
-  const tabs = [
-    ...GROUPS.map(([id, names]) => [id, names.map(switchRow)]),
-    [RANGE_TAB, RANGES.map(rangeRow)],
-  ];
-  for (const [id, rows] of tabs) {
-    const tab = element("button");
-    tab.type = "button";
-    tab.dataset.tab = id;
-    tab.setAttribute("role", "tab");
-    tab.addEventListener("click", () => openTab(id));
-    document.querySelector("#tabs").append(tab);
-    const panel = element("div");
-    panel.dataset.tab = id;
-    panel.setAttribute("role", "tabpanel");
-    panel.append(...rows);
-    document.querySelector("#settings").append(panel);
+  document.querySelector("#sample").textContent = SAMPLE;
+  for (const [id, names] of GROUPS) {
+    const group = element("div", "group");
+    const title = element("h3");
+    title.dataset.section = id;
+    group.append(title);
+    group.append(...names.map((name) => (name in RANGES ? rangeRow(name) : switchRow(name))));
+    document.querySelector("#settings").append(group);
   }
-  openTab(tabs[0][0]);
 
   for (const [id, changes] of Object.entries(PRESETS)) {
     const button = element("button");
     button.type = "button";
     button.dataset.preset = id;
+    button.append(element("strong"), element("span", "note"), sampleResult(id));
     button.addEventListener("click", () => save({ ...DEFAULTS, ...changes }));
     document.querySelector("#presets").append(button);
   }
 }
 
 function showSettings() {
-  for (const input of document.querySelectorAll("#settings input")) {
+  for (const input of document.querySelectorAll("aside input")) {
     if (input.type === "checkbox") input.checked = settings[input.name];
     else input.value = settings[input.name];
     const output = input.parentElement.querySelector("output");
     if (output) output.textContent = settings[input.name];
     input.disabled = !settings.autocorrect && NEEDS_AUTOCORRECT.includes(input.name);
   }
+  let custom = true;
   for (const button of document.querySelectorAll("#presets button")) {
     const preset = { ...DEFAULTS, ...PRESETS[button.dataset.preset] };
     const active = Object.keys(DEFAULTS).every((name) => preset[name] === settings[name]);
     button.setAttribute("aria-pressed", active);
+    if (active) custom = false;
   }
+  document.querySelector("#custom").hidden = !custom;
 }
 
 // Every word on the page in `lang`. The history keeps the words it was written in.
@@ -427,15 +521,17 @@ function showLanguage(lang) {
     small.textContent = note;
     small.hidden = !note;
   }
-  for (const tab of document.querySelectorAll("#tabs button")) {
-    tab.textContent = texts.tabs[tab.dataset.tab];
+  for (const title of document.querySelectorAll("[data-section]")) {
+    title.textContent = texts.sections[title.dataset.section];
   }
   for (const button of document.querySelectorAll("#presets button")) {
-    button.textContent = texts.presets[button.dataset.preset];
+    const [name, note] = texts.presets[button.dataset.preset];
+    button.querySelector("strong").textContent = name;
+    button.querySelector(".note").textContent = note;
   }
   markLanguage(lang, texts.languages);
   setTheme(document.documentElement.dataset.theme);
-  then(refresh);
+  refreshSoon();
 }
 
 function setTheme(theme) {

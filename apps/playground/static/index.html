@@ -15,9 +15,10 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
+  <div id="letters" class="letters" aria-hidden="true"></div>
+
   <header>
     <h1 class="brand"><img src="/icon.svg" alt="" width="24" height="24">Shala Qazaq</h1>
-    <div id="presets" class="presets" role="group" data-label="presetsLabel"></div>
     <div class="tools">
       <div class="languages" role="group">
         <button type="button" data-lang="kk" lang="kk">Қаз</button>
@@ -46,24 +47,37 @@
           <div id="suggestions" class="suggestions" role="listbox" data-label="suggestionsLabel" hidden></div>
         </div>
         <div class="composer-foot">
-          <p id="preview" role="status"></p>
-          <p class="keys"><kbd>Tab</kbd> <span data-text="keyAccept"></span> <kbd>↑</kbd><kbd>↓</kbd>
-            <span data-text="keyPick"></span> <kbd>Esc</kbd> <span data-text="keyHide"></span></p>
-          <button type="button" id="clear" class="link" data-text="clear"></button>
+          <div class="help">
+            <p id="preview" role="status"></p>
+            <p id="keys" class="keys idle">
+              <span><kbd>Tab</kbd><span data-text="keyAccept"></span></span>
+              <span><kbd>↑</kbd><kbd>↓</kbd><span data-text="keyPick"></span></span>
+              <span><kbd>Esc</kbd><span data-text="keyHide"></span></span>
+            </p>
+          </div>
+          <button type="button" id="clear" class="pill plain" data-text="clear"></button>
+          <button type="button" id="copy" class="pill" data-text="copy"></button>
         </div>
       </section>
 
       <section class="history">
-        <h2 class="bar" data-text="history"></h2>
+        <h2 data-text="history"></h2>
         <ol id="log" aria-live="polite"></ol>
-        <p id="empty" data-text="empty"></p>
+        <div id="empty">
+          <p data-text="empty"></p>
+          <div id="examples" class="examples" role="group" data-label="examplesLabel"></div>
+        </div>
       </section>
     </div>
 
     <aside>
-      <h2 class="hidden" data-text="settingsLabel"></h2>
-      <div id="tabs" class="tabs" role="tablist" data-label="settingsLabel"></div>
-      <div id="settings"></div>
+      <h2 data-text="presetsLabel"></h2>
+      <p class="sample"><span data-text="typed"></span> <b id="sample"></b></p>
+      <div id="presets" class="presets" role="group" data-label="presetsLabel"></div>
+      <details>
+        <summary><span data-text="more"></span><small id="custom" data-text="custom" hidden></small></summary>
+        <div id="settings"></div>
+      </details>
     </aside>
   </main>
 
