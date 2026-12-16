@@ -195,3 +195,13 @@ its projects, so the shared model was made to load compactly (each word stored o
 index for autocorrect): 0.9 GB instead of 1.6 GB, with the same answers. It runs as its own
 compose project behind nginx at shala.alimberdi.tech; the image is built locally because CI never
 sees the data, and sent over SSH (`infra/keyboard/deploy.sh`).
+
+## 2026-12-16 The keyboard never offers swear words
+
+A friend testing the keyboard got Russian and Kazakh mat among the suggestions: the chats have it,
+so the model learned it. Swear words now stay out of every suggestion, completion, next word and
+fix (`qazaq_nlp.profanity`); a swear word the writer types is left as typed. The filter is in the
+code every answer goes through, not in the model, so the list can grow without rebuilding it. Most
+roots match only at the start of a word or after a prefix, because plain substrings block
+ordinary words (`хлеб`, `корабля`, `тихую`, Kazakh `көтеру`). It blocks 72 of the 111,488 words of
+the shared model. Quality numbers are not rerun: these words are rare and never the right fix.

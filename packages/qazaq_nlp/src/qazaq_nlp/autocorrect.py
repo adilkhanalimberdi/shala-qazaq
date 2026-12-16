@@ -17,6 +17,8 @@ suggestion is at most that many plain edits away; otherwise we only suggest.
 
 Slang abbreviations (`крч → короче`) are never replaced, only suggested.
 
+Swear words (`profanity`) are never offered or put in: a typed one stays as typed.
+
 With a language model, spelling suggestions are ordered by it (see `ngram.rank`). Replacing
 stays stricter and looks only at the weighted distance.
 """
@@ -31,6 +33,7 @@ from .backoff import Backoff
 from .data import SlangEntry
 from .lexicon import Lexicon
 from .ngram import NGramModel, rank
+from .profanity import is_profane
 from .restore import Restorer
 from .slang import is_abbreviation
 from .spell import SpellIndex, levenshtein
@@ -61,7 +64,9 @@ class Autocorrect:
         self.lexicon = lexicon
         self.restorer = Restorer(lexicon)
         self.slang = {
-            k: v for k, v in (slang or {}).items() if not v.keep and is_abbreviation(k, v.full)
+            k: v
+            for k, v in (slang or {}).items()
+            if not v.keep and is_abbreviation(k, v.full) and not is_profane(v.full)
         }
         self.slang_words = set(slang or {})
         self.margin = margin
@@ -75,7 +80,8 @@ class Autocorrect:
         self.backoff = backoff
         self.suggest_shortlist = suggest_shortlist
         self.fix_edits = fix_edits
-        self.spell = SpellIndex(lexicon.vocabulary()) if use_spell else None
+        clean = {w: p for w, p in lexicon.vocabulary().items() if not is_profane(w)}
+        self.spell = SpellIndex(clean) if use_spell else None
 
     # Word language ---------------------------------------------------------------------
 
@@ -136,6 +142,10 @@ class Autocorrect:
 
     def _restore(self, word: str, left: Sequence[str]) -> str | None:
         """Restored form, or None to keep the word."""
+        fixed = self._restore_any(word, left)
+        return None if fixed is None or is_profane(fixed) else fixed
+
+    def _restore_any(self, word: str, left: Sequence[str]) -> str | None:
         w = word.lower()
         if has_kazakh_letters(w):
             if not self.use_partial or self.lexicon.p_kk(w):
@@ -174,7 +184,7 @@ class Autocorrect:
             return None
         if self.backoff is not None and self.backoff.knows(w):
             return None
-        best = self.suggest(w, left, 1)
+        best = self.suggest(w, left, 1)  # never a swear word
         if best and levenshtein(w, best[0], self.fix_edits) <= self.fix_edits:
             return best[0]
         return None
@@ -205,6 +215,6 @@ class Autocorrect:
                 out += found
         unique: list[str] = []
         for s in out:
-            if s != w and s not in unique:
+            if s != w and s not in unique and not is_profane(s):
                 unique.append(s)
         return [match_case(word, s) for s in unique[:k]]

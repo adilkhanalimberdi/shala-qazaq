@@ -16,6 +16,7 @@ from .alphabet import has_kazakh_letters, is_cyrillic_word, match_case, skeleton
 from .guard import is_sentence_start
 from .lexicon import count_words
 from .ngram import START, NGramModel
+from .profanity import is_profane
 from .tokenize import Kind, tokenize
 
 # Interpolation weights for prediction. With little chat data most trigrams were never seen,
@@ -59,10 +60,12 @@ def names(texts: Iterable[str], share: float = 0.5) -> set[str]:
 class Predictor:
     def __init__(self, model: NGramModel, hidden: Iterable[str] = ()) -> None:
         """The known words are those of the model's unigram table, minus `hidden` ones
-        (`names`), which are never offered."""
+        (`names`) and swear words (`profanity`), which are never offered."""
         self.model = model
         hidden = set(hidden)
-        self.words = {w: p for w, p in model.unigram.items() if w not in hidden}
+        self.words = {
+            w: p for w, p in model.unigram.items() if w not in hidden and not is_profane(w)
+        }
         # Sorted (spelling, word) pairs: all words with a prefix are one slice of the list.
         self.typed = sorted((w, w) for w in self.words)
         self.plain = sorted(
