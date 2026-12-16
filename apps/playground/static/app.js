@@ -4,7 +4,7 @@
 // asks one question, which of the PRESETS to use.
 // Their words, in three languages, are in texts.js.
 const GROUPS = [
-  ["main", ["autocorrect", "restore_letters", "fix_typos", "complete_word", "next_word"]],
+  ["main", ["autocorrect", "restore_letters", "fix_typos", "complete_word", "next_word", "suggest_slang"]],
   ["when", [
     "accept_on_space", "complete_partial", "guess_letters", "one_edit_fix", "replace_slang",
     "backspace_undo", "margin", "typo_reach",
@@ -28,15 +28,15 @@ const NOTHING_HAPPENED = ["keep_known", "keep_latin", "keep_off"];
 const DEFAULTS = {
   autocorrect: true, accept_on_space: true, restore_letters: true, complete_partial: true, fix_typos: true,
   use_context: true, guess_letters: false, replace_slang: false, protect_names: true,
-  protect_caps: true, backspace_undo: true, one_edit_fix: false, suggest_fixes: true, complete_word: true,
-  next_word: true, use_language_model: true, margin: 1, typo_reach: 0.6, count: 3,
+  protect_caps: true, backspace_undo: true, one_edit_fix: false, suggest_fixes: true, suggest_slang: false,
+  complete_word: true, next_word: true, use_language_model: true, margin: 1, typo_reach: 0.6, count: 3,
 };
 
 const PRESETS = {
   phone: {},
   bold: { guess_letters: true, replace_slang: true, one_edit_fix: true, margin: 0, typo_reach: 1.2 },
   hints: { autocorrect: false },
-  off: { autocorrect: false, suggest_fixes: false, complete_word: false, next_word: false },
+  off: { autocorrect: false, suggest_fixes: false, suggest_slang: false, complete_word: false, next_word: false },
 };
 
 // One phrase and what each preset makes of it (checked against the model on 2026-12-16).
@@ -260,7 +260,8 @@ function showSuggestions(items, armed) {
   popup.hidden = false;
   keys.classList.remove("idle");
   for (const item of items) {
-    const button = element("button", item.kind === "keep" ? "keep" : "", item.label ?? item.word);
+    const kindClass = item.kind === "keep" ? "keep" : item.slang ? "slang" : "";
+    const button = element("button", kindClass, item.label ?? item.word);
     button.type = "button";
     button.setAttribute("role", "option");
     // Keep the cursor in the text while a suggestion is pressed.
