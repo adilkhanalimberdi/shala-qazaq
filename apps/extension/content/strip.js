@@ -1,11 +1,12 @@
 // The suggestion strip under the caret. It lives in a closed shadow root: page CSS cannot
 // reach inside, and its own CSS cannot leak out.
 
-// The playground palette (apps/playground/static/app.css), light and dark.
+// The site's suggestion strip (apps/playground/static/app.css .suggestions), light and dark.
+// Page fonts cannot reach a shadow root without leaking into the page, so it uses the system font.
 const CSS = `
 :host { all: initial; }
 .bar {
-  --raised: #f0f0f1; --line: #e4e5e7; --strong: #c6c8cc; --ink: #000000; --quiet: #5f636b;
+  --raised: #ffffff; --line: #e5e7ea; --strong: #c3c7cd; --ink: #15171a; --quiet: #5a606a;
   --green: #067a52; --on-green: #ffffff;
   position: fixed;
   display: flex;
@@ -13,18 +14,18 @@ const CSS = `
   max-width: min(560px, calc(100vw - 8px));
   padding: 4px;
   border: 1px solid var(--strong);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--raised);
   color: var(--ink);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
   font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   .bar {
-    --raised: #18191b; --line: #24262a; --strong: #3a3d42; --ink: #ffffff; --quiet: #8a8f98;
-    --green: #34d59a; --on-green: #000000;
+    --raised: #1c1f23; --line: #2a2e34; --strong: #4a4f57; --ink: #f4f5f6; --quiet: #a1a7b0;
+    --green: #34d59a; --on-green: #04140d;
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
     color-scheme: dark;
   }
@@ -35,23 +36,24 @@ button {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 5px;
+  padding: 3px 12px;
+  border-radius: 6px;
   white-space: nowrap;
   cursor: pointer;
 }
 button:hover { background: var(--line); }
 button:first-child { background: var(--green); color: var(--on-green); font-weight: 500; }
-.key { color: var(--quiet); font: 11px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
+.key { color: var(--quiet); font-size: 11px; font-variant-numeric: tabular-nums; }
 button:first-child .key { color: inherit; opacity: 0.7; }
 .flash {
+  /* Over the page's text, not behind it as on the site: see-through, or the word is hidden. */
   --tint: rgb(6 122 82 / 0.16); --green: #067a52;
   position: fixed;
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--tint);
   box-shadow: inset 0 -2px var(--green);
   pointer-events: none;
-  animation: flash 1.4s ease-out forwards;
+  animation: flash 1.8s ease-out forwards;
 }
 @media (prefers-color-scheme: dark) {
   .flash { --tint: rgb(52 213 154 / 0.2); --green: #34d59a; }
@@ -60,7 +62,7 @@ button:first-child .key { color: inherit; opacity: 0.7; }
   .flash { animation-timing-function: steps(1, end); }
 }
 @keyframes flash {
-  0%, 30% { opacity: 1; }
+  0%, 40% { opacity: 1; }
   100% { opacity: 0; }
 }
 `;
