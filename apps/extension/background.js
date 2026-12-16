@@ -72,6 +72,14 @@ function isValidAsk(message) {
   );
 }
 
+// The first install opens a short guide; updates stay quiet.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason !== chrome.runtime.OnInstalledReason.INSTALL) return;
+  chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") }).catch((error) => {
+    console.warn("shala-qazaq: welcome page:", error.name);
+  });
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !message || typeof message !== "object") return false;
   let job = null;

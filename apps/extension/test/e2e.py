@@ -188,7 +188,7 @@ def run(shots: Path | None) -> None:
         worker = context.service_workers[0] if context.service_workers else None
         worker = worker or context.wait_for_event("serviceworker")
         extension_id = worker.url.split("/")[2]
-        set_storage(worker, {"server": f"http://127.0.0.1:{api.server_port}"})
+        set_storage(worker, {"server": f"http://127.0.0.1:{api.server_port}", "lang": "ru"})
 
         page = context.new_page()
         page.goto(origin + "/")
@@ -224,13 +224,17 @@ def run(shots: Path | None) -> None:
         popup.set_viewport_size({"width": 320, "height": 420})
         popup.goto(f"chrome-extension://{extension_id}/popup.html")
         status = popup.locator("#server-status")
-        connected = wait_for(lambda: status.inner_text() == "Подключено.", popup)
+        # Folded away while it works, so the text is there but not drawn.
+        connected = wait_for(lambda: status.text_content() == "Подключено.", popup)
         check("popup check says connected", connected)
         check("popup site switch is off on its own page", popup.locator("#site").is_disabled())
         if shots:
             popup.screenshot(path=shots / "popup-light.png", full_page=True)
             popup.emulate_media(color_scheme="dark")
             popup.screenshot(path=shots / "popup-dark.png", full_page=True)
+        folded = not popup.locator("#server").is_visible()
+        check("popup folds the server away while it works", folded)
+        popup.click("#more summary")
         popup.fill("#server", "http://example.com")
         popup.click("button[type=submit]")
         check("popup refuses plain http to another computer", "Нужен адрес" in status.inner_text())
