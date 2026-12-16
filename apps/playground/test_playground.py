@@ -86,7 +86,7 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
         server.shutdown()
 
 
-def test_privacy_page_and_its_files_are_served(engine: Engine) -> None:
+def test_privacy_page_icons_and_their_files_are_served(engine: Engine) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
@@ -100,6 +100,9 @@ def test_privacy_page_and_its_files_are_served(engine: Engine) -> None:
         assert "300" in page and 'href="/privacy.css"' in page and 'src="/privacy.js"' in page
         assert get("/privacy.css") and get("/privacy.js")
         assert 'href="/privacy"' in get("/")
+        for path in ("/icon.svg", "/icon-32.png", "/icon-180.png", "/favicon.ico"):
+            with urllib.request.urlopen(base + path, timeout=5) as response:  # noqa: S310
+                assert response.headers["Content-Type"].startswith("image/")
     finally:
         server.shutdown()
 
