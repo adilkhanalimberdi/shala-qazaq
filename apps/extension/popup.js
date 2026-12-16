@@ -5,6 +5,7 @@ import {
   normalizeServer,
   permissionFor,
   readState,
+  sitePattern,
 } from "./lib/settings.js";
 import { applyTexts, listenForLanguage, loadLanguage, markLanguage } from "./lib/i18n.js";
 import { POPUP_TEXTS } from "./lib/popup-texts.js";
@@ -84,11 +85,41 @@ function showLanguage(lang) {
   if (lastStatus) showStatus(...lastStatus);
 }
 
-site.addEventListener("change", () => {
+async function turnSite(on) {
   const sites = { ...state.sites };
-  if (site.checked) sites[origin] = true;
+  if (on) sites[origin] = true;
   else delete sites[origin];
-  save({ sites });
+  await chrome.storage.local.remove("pendingSite");
+  await save({ sites });
+}
+
+// Access to a site is asked for when it is turned on and given back when it is turned off,
+// so the extension can read only the sites the writer chose.
+async function releaseSite() {
+  const pattern = sitePattern(origin);
+  const required = chrome.runtime.getManifest().host_permissions ?? [];
+  // The server's own permission stays, or the extension could no longer reach it.
+  if (required.includes(pattern) || permissionFor(state.server) === pattern) return;
+  await chrome.permissions.remove({ origins: [pattern] });
+}
+
+site.addEventListener("change", () => {
+  const fail = (error) => {
+    render();
+    showStatus("errorPrefix", "error", error.message);
+  };
+  if (!site.checked) {
+    turnSite(false).then(releaseSite).catch(fail);
+    return;
+  }
+  // Chrome shows its prompt only right after a click, so it is asked first. The popup may close
+  // behind the prompt; background.js then finishes from `pendingSite`.
+  chrome.storage.local.set({ pendingSite: origin });
+  chrome.permissions
+    .request({ origins: [sitePattern(origin)] })
+    .then((granted) => (granted ? turnSite(true) : chrome.storage.local.remove("pendingSite")))
+    .then(render)
+    .catch(fail);
 });
 
 paused.addEventListener("change", () => save({ paused: paused.checked }));

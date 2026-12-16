@@ -5,8 +5,11 @@ import {
   DEFAULT_SERVER,
   isSiteOn,
   normalizeServer,
+  originOfPattern,
   permissionFor,
   readState,
+  sitePattern,
+  turnedOnSites,
 } from "../lib/settings.js";
 
 describe("readState", () => {
@@ -80,5 +83,28 @@ describe("permissionFor", () => {
     assert.equal(permissionFor("https://example.com"), "https://example.com/*");
     assert.equal(permissionFor("https://name-user.hf.space"), "https://name-user.hf.space/*");
     assert.equal(permissionFor("http://127.0.0.1:9000"), "http://127.0.0.1/*");
+  });
+});
+
+describe("site patterns", () => {
+  test("a site's pattern covers its pages and maps back to the site", () => {
+    assert.equal(sitePattern("https://web.whatsapp.com"), "https://web.whatsapp.com/*");
+    assert.equal(originOfPattern("https://web.whatsapp.com/*"), "https://web.whatsapp.com");
+    assert.equal(originOfPattern("http://localhost:3000/*"), "http://localhost:3000");
+  });
+
+  test("wide or odd patterns are not a site", () => {
+    for (const pattern of ["https://*/*", "http://*.example.com/*", "<all_urls>", "file:///*", 5]) {
+      assert.equal(originOfPattern(pattern), null, String(pattern));
+    }
+  });
+
+  test("only sites switched on with a web address count", () => {
+    const sites = { "https://b.kz": true, "https://a.kz": true, "https://off.kz": false };
+    assert.deepEqual(turnedOnSites({ ...sites, "chrome://settings": true }), [
+      "https://a.kz",
+      "https://b.kz",
+    ]);
+    assert.deepEqual(turnedOnSites(null), []);
   });
 });
