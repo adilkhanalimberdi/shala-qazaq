@@ -1,8 +1,10 @@
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 from engine import Engine, Settings
@@ -100,6 +102,17 @@ def test_privacy_page_and_its_files_are_served(engine: Engine) -> None:
         assert 'href="/privacy"' in get("/")
     finally:
         server.shutdown()
+
+
+def test_privacy_page_has_every_text_in_three_languages() -> None:
+    static = Path(__file__).parent / "static"
+    keys = set(re.findall(r'data-text="(\w+)"', (static / "privacy.html").read_text("utf-8")))
+    script = (static / "privacy.js").read_text("utf-8")
+    blocks = re.split(r"^  (kk|ru|en): \{$", script, flags=re.M)
+    languages = dict(zip(blocks[1::2], blocks[2::2], strict=True))
+    assert set(languages) == {"kk", "ru", "en"} and keys
+    for block in languages.values():
+        assert keys | {"pageTitle", "languages"} == set(re.findall(r"^    (\w+):", block, re.M))
 
 
 @pytest.mark.parametrize(

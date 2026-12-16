@@ -309,17 +309,6 @@ aside { min-width: 0; }
 
 .switch:hover { background: var(--panel); }
 
-.badge {
-  margin-left: 10px;
-  padding: 2px 8px;
-  border: 1px solid var(--strong);
-  border-radius: 999px;
-  color: var(--quiet);
-  font-size: 0.72rem;
-  font-weight: 400;
-  vertical-align: middle;
-}
-
 .about { padding: 10px 18px 12px; border-bottom: 1px solid var(--line); }
 .about h3 { margin: 0 0 3px; font-size: 0.85rem; font-weight: 500; }
 .about p { color: var(--quiet); font-size: 0.8rem; line-height: 1.45; }
