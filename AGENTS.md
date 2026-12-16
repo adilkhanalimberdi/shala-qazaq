@@ -13,19 +13,23 @@ Goal: a keyboard helper for mixed Kazakh-Russian chat text ("шала қазақ
 
 Method: n-gram language models plus a spellchecker (weighted edit distance, char n-gram TF-IDF). No neural networks in the core.
 
-Right now the repo holds the **data collection survey** (survey.alimberdi.tech). The NLP package comes next.
+Live: the keyboard demo at shala.alimberdi.tech (site, API and privacy page), the Chrome extension
+(`apps/extension`, store listing in `apps/extension/store/`) and the data collection survey at
+survey.alimberdi.tech. The final test has been run once (`research/final`) and must not be rerun.
 
 ## Layout
 
 ```
 apps/survey-api/   FastAPI backend (Python 3.13, uv)
 apps/survey-web/   survey frontend (Vite + React + TypeScript)
+apps/playground/   keyboard demo site and API (Python standard library)
+apps/extension/    Chrome extension (Manifest V3, plain JavaScript)
 packages/qazaq_nlp/ NLP core: tokenizer, guard rules, restoration, n-grams (Python, no deps)
 research/          experiments and evaluation
 db/                SQL migrations, grants, prompts.csv (survey tasks)
 infra/             docker compose, Caddyfile, backup script
 neon.ts, .neon     Neon project link and branch policy (no secrets)
-docs/              architecture, security, data collection, deployment
+docs/              architecture, security, deployment, stage notes, defense, paper
 .claude/skills/    vetted agent skills (see below)
 ```
 
@@ -45,6 +49,14 @@ cd packages/qazaq_nlp
 uv sync
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
+uv run pytest -q ../../research/data ../../research/corpus ../../research/final ../../apps/playground
+
+# Keyboard demo site, full local model (needs data/)
+uv run --project packages/qazaq_nlp python apps/playground/server.py    # http://127.0.0.1:8765
+
+# Extension
+cd apps/extension && node --test
+uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py   # store zip in dist/
 
 # Web
 cd apps/survey-web

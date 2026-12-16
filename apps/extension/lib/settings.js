@@ -61,7 +61,6 @@ export function normalizeServer(address) {
 /** The permission pattern to request for `server`, or null when the manifest already has it. */
 export function permissionFor(server) {
   if (KNOWN_SERVERS.has(server)) return null;
-  if (/^https:\/\/[^/:]+\.hf\.space$/.test(server)) return null;
   // Another port on this computer: a pattern without a port covers them all.
   if (server.startsWith("http:")) return `http://${new URL(server).hostname}/*`;
   return `${server}/*`;

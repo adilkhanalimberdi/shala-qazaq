@@ -74,12 +74,11 @@ describe("permissionFor", () => {
     assert.equal(permissionFor(DEFAULT_SERVER), null);
     assert.equal(permissionFor("http://127.0.0.1:8765"), null);
     assert.equal(permissionFor("http://localhost:8765"), null);
-    assert.equal(permissionFor("https://name-user.hf.space"), null);
   });
 
   test("asks for any other server", () => {
     assert.equal(permissionFor("https://example.com"), "https://example.com/*");
-    assert.equal(permissionFor("https://hf.space.evil.com"), "https://hf.space.evil.com/*");
+    assert.equal(permissionFor("https://name-user.hf.space"), "https://name-user.hf.space/*");
     assert.equal(permissionFor("http://127.0.0.1:9000"), "http://127.0.0.1/*");
   });
 });
