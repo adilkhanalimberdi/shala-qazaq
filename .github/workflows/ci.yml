@@ -120,6 +120,9 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+      # The site's one tested script (letters.js) runs under the same Node.
+      - run: node --test
+        working-directory: apps/playground
       # The Python helpers (stub server, end-to-end script, icons) follow the NLP package's ruff.
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --frozen

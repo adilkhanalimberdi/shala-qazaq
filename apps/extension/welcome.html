@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shala Qazaq</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="welcome.css">
+  <script type="module" src="welcome.js"></script>
+</head>
+<body>
+  <!-- Opened once after install (background.js) and from the popup. Words: lib/welcome-texts.js. -->
+  <header>
+    <p class="brand"><img src="icons/icon-32.png" alt="" width="24" height="24">Shala Qazaq</p>
+    <div class="languages" role="group">
+      <button type="button" data-lang="kk" lang="kk">Қаз</button>
+      <button type="button" data-lang="ru" lang="ru">Рус</button>
+      <button type="button" data-lang="en" lang="en">Eng</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-text="hello"></h1>
+      <p class="demo" aria-hidden="true">
+        <span class="typed">калай жагдай</span>
+        <span class="fixed"><mark>қ</mark>алай жа<mark>ғ</mark>дай</span>
+      </p>
+      <p class="lead" data-text="lead"></p>
+    </section>
+
+    <section>
+      <h2 data-text="stepsTitle"></h2>
+      <ol class="steps">
+        <li><h3 data-text="step1Title"></h3><p data-text="step1Note"></p></li>
+        <li><h3 data-text="step2Title"></h3><p data-text="step2Note"></p></li>
+        <li><h3 data-text="step3Title"></h3><p data-text="step3Note"></p></li>
+      </ol>
+    </section>
+
+    <div class="pair">
+      <section>
+        <h2 data-text="keysTitle"></h2>
+        <dl class="keys">
+          <dt><kbd>Tab</kbd></dt><dd data-text="keyTab"></dd>
+          <dt><kbd>Alt</kbd>+<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd data-text="keyAlt"></dd>
+          <dt><kbd>Esc</kbd></dt><dd data-text="keyEsc"></dd>
+          <dt><kbd>Backspace</kbd></dt><dd data-text="keyBackspace"></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 data-text="privacyTitle"></h2>
+        <p data-text="privacyNote"></p>
+        <a href="https://shala.alimberdi.tech/privacy" target="_blank" rel="noopener"
+          data-text="privacyLink"></a>
+      </section>
+    </div>
+
+    <section>
+      <h2 data-text="linksTitle"></h2>
+      <ul class="links">
+        <li><a href="https://shala.alimberdi.tech" target="_blank" rel="noopener" data-text="linkTry"></a></li>
+        <li><a href="https://shala.alimberdi.tech/about" target="_blank" rel="noopener" data-text="linkAbout"></a></li>
+        <li><a href="https://github.com/adilkhanalimberdi" target="_blank" rel="noopener" data-text="linkGithub"></a></li>
+      </ul>
+    </section>
+  </main>
+
+</body>
+</html>

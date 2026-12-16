@@ -86,7 +86,7 @@ def test_server_answers_and_refuses(engine: Engine) -> None:
         server.shutdown()
 
 
-def test_privacy_page_icons_and_their_files_are_served(engine: Engine) -> None:
+def test_text_pages_icons_and_their_files_are_served(engine: Engine) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler(engine))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
@@ -96,10 +96,16 @@ def test_privacy_page_icons_and_their_files_are_served(engine: Engine) -> None:
             return response.read().decode()
 
     try:
-        page = get("/privacy")
-        assert "300" in page and 'href="/privacy.css"' in page and 'src="/privacy.js"' in page
-        assert get("/privacy.css") and get("/privacy.js")
-        assert 'href="/privacy"' in get("/")
+        pages = (("/privacy", "/privacy.js", "300"), ("/about", "/about.js", "1 379"))
+        for path, script, text in pages:
+            page = get(path)
+            assert text in page and f'src="{script}"' in page and get(script)
+            assert 'href="/page.css"' in page and 'src="/page.js"' in page
+        assert get("/page.css") and get("/page.js")
+        home = get("/")
+        assert 'href="/privacy"' in home and 'href="/about"' in home
+        for path in ("/lang.js", "/texts.js", "/languages.css", "/letters.js"):
+            assert f'"{path}"' in home and get(path)
         for path in ("/icon.svg", "/icon-32.png", "/icon-180.png", "/favicon.ico"):
             with urllib.request.urlopen(base + path, timeout=5) as response:  # noqa: S310
                 assert response.headers["Content-Type"].startswith("image/")
@@ -107,10 +113,11 @@ def test_privacy_page_icons_and_their_files_are_served(engine: Engine) -> None:
         server.shutdown()
 
 
-def test_privacy_page_has_every_text_in_three_languages() -> None:
+@pytest.mark.parametrize("page", ["privacy", "about"])
+def test_text_page_has_every_text_in_three_languages(page: str) -> None:
     static = Path(__file__).parent / "static"
-    keys = set(re.findall(r'data-text="(\w+)"', (static / "privacy.html").read_text("utf-8")))
-    script = (static / "privacy.js").read_text("utf-8")
+    keys = set(re.findall(r'data-text="(\w+)"', (static / f"{page}.html").read_text("utf-8")))
+    script = (static / f"{page}.js").read_text("utf-8")
     blocks = re.split(r"^  (kk|ru|en): \{$", script, flags=re.M)
     languages = dict(zip(blocks[1::2], blocks[2::2], strict=True))
     assert set(languages) == {"kk", "ru", "en"} and keys

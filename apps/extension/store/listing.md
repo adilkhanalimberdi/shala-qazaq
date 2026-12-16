@@ -21,12 +21,18 @@ descriptions below.
 
 **Screenshots** (1280×800), in this order:
 
-1. `screenshot-1-letters.png`: Kazakh letters come back on space.
-2. `screenshot-2-strip.png`: the suggestion strip under the caret.
+1. `screenshot-1-letters.png`: Kazakh letters come back on space, the changed word glows.
+2. `screenshot-2-suggestions.png`: the suggestion strip under the cursor and its keys.
 3. `screenshot-3-slang.png`: slang stays, the full form is only suggested.
-4. `screenshot-4-popup.png`: off by default, one switch per site.
+4. `screenshot-4-privacy.png`: off by default, one switch per site, what is never read.
 
-**Small promo tile** (440×280): `promo-tile-440x280.png`.
+**Small promo tile** (440×280): `promo-small-440x280.png`.
+
+**Marquee promo tile** (1400×560, optional, used if the store ever features it):
+`promo-marquee-1400x560.png`.
+
+**Kazakh in the dashboard.** If the language list has no Kazakh, put the Kazakh description
+under the Russian one in the Russian listing, separated by an empty line.
 
 ### Description (Russian, main)
 
@@ -38,7 +44,8 @@ Shala Qazaq помогает писать в чатах на смешанном 
 • Исправляет явные опечатки: отрмын → отырмын. Если не уверено, только предлагает: рахмт → рахмет.
 • Подсказывает, как закончить слово и какое слово написать дальше. Tab берёт первую подсказку, Alt+1, 2, 3 нужную, Esc скрывает.
 • Не трогает ваш стиль: сленг вроде «крч» остаётся, полная форма «короче» появляется только в подсказках.
-• Backspace сразу после замены возвращает слово как было.
+• Backspace сразу после замены возвращает слово как было. Заменённое слово на секунду подсвечивается.
+• Меню и короткий гид на казахском, русском и английском.
 
 Приватность:
 • По умолчанию выключено на всех сайтах. Включается переключателем только для нужного сайта.
@@ -46,7 +53,7 @@ Shala Qazaq помогает писать в чатах на смешанном 
 • На сервер уходит только текущая строка до курсора, не больше 300 символов. Сервер сразу отвечает и ничего не сохраняет.
 • Без рекламы, трекеров и аккаунтов.
 
-Как это работает: классические методы обработки языка (n-граммы, TF-IDF, взвешенное расстояние Левенштейна), без нейросетей. Проект студентов SDU для курса NLP (INF 376).
+Как это работает: классические методы обработки языка (n-граммы, TF-IDF, взвешенное расстояние Левенштейна), без нейросетей.
 
 Попробовать без установки: https://shala.alimberdi.tech
 Конфиденциальность: https://shala.alimberdi.tech/privacy
@@ -62,7 +69,8 @@ Shala Qazaq аралас қазақша-орысша чатта адамдар �
 • Анық қателерді түзетеді: отрмын → отырмын. Сенімсіз болса, тек ұсынады: рахмт → рахмет.
 • Сөзді қалай аяқтау керегін және келесі сөзді ұсынады. Tab бірінші ұсынысты алады, Alt+1, 2, 3 керегін, Esc жасырады.
 • Стиліңізге тимейді: «крч» сияқты сленг қалады, толық «короче» тек ұсыныстарда шығады.
-• Ауыстырудан кейін бірден Backspace сөзді қайтарады.
+• Ауыстырудан кейін бірден Backspace сөзді қайтарады. Ауыстырылған сөз бір сәтке белгіленеді.
+• Мәзір мен қысқа нұсқаулық қазақ, орыс және ағылшын тілдерінде.
 
 Құпиялылық:
 • Әдепкі бойынша барлық сайтта өшірулі. Тек өзіңізге керек сайтта қосасыз.
@@ -70,7 +78,7 @@ Shala Qazaq аралас қазақша-орысша чатта адамдар �
 • Серверге курсорға дейінгі ағымдағы жол ғана барады, 300 таңбадан аспайды. Сервер бірден жауап береді және ештеңе сақтамайды.
 • Жарнамасыз, трекерсіз, аккаунтсыз.
 
-Қалай жұмыс істейді: тілді өңдеудің классикалық әдістері (n-граммалар, TF-IDF, салмақталған Левенштейн қашықтығы), нейрожелісіз. SDU студенттерінің NLP курсына (INF 376) арналған жобасы.
+Қалай жұмыс істейді: тілді өңдеудің классикалық әдістері (n-граммалар, TF-IDF, салмақталған Левенштейн қашықтығы), нейрожелісіз.
 
 Орнатпай көріңіз: https://shala.alimberdi.tech
 Құпиялылық: https://shala.alimberdi.tech/privacy
@@ -86,7 +94,8 @@ What it does:
 • Fixes clear typos: отрмын → отырмын. When unsure it only suggests: рахмт → рахмет.
 • Suggests how to finish the word and which word comes next. Tab takes the first suggestion, Alt+1, 2, 3 the one you want, Esc hides them.
 • Keeps your style: slang like "крч" stays, the full form "короче" only shows up as a suggestion.
-• Backspace right after a replacement puts your word back.
+• Backspace right after a replacement puts your word back. The changed word glows for a moment.
+• Menu and a short guide in Kazakh, Russian and English.
 
 Privacy:
 • Off on every site by default. You turn it on per site.
@@ -94,7 +103,7 @@ Privacy:
 • Only the current line up to the cursor, at most 300 characters, goes to the server. The server answers at once and stores nothing.
 • No ads, no trackers, no accounts.
 
-How it works: classic language processing (n-grams, TF-IDF, weighted Levenshtein distance), no neural networks. A student project at SDU for the NLP course (INF 376).
+How it works: classic language processing (n-grams, TF-IDF, weighted Levenshtein distance), no neural networks.
 
 Try it without installing: https://shala.alimberdi.tech
 Privacy: https://shala.alimberdi.tech/privacy

@@ -112,28 +112,74 @@ export function replaceBeforeCaret(field, remove, insert) {
   return insertText(field, insert);
 }
 
-function controlCaret(field, container) {
+// Where the text from `start` to `end` of a text control falls on screen. A hidden copy with
+// the same styles, put in `container` for a moment, shows where its letters go.
+function controlBox(field, start, end, container) {
   const style = getComputedStyle(field);
   const mirror = document.createElement("div");
   for (const name of MIRRORED) mirror.style[name] = style[name];
-  const single = field.tagName === "INPUT";
   Object.assign(mirror.style, {
     position: "fixed", top: "0", left: "0", visibility: "hidden", overflow: "hidden",
-    whiteSpace: single ? "pre" : "pre-wrap", overflowWrap: "break-word",
+    whiteSpace: field.tagName === "INPUT" ? "pre" : "pre-wrap", overflowWrap: "break-word",
   });
   const mark = document.createElement("span");
-  mark.textContent = "​";
-  mirror.append(field.value.slice(0, field.selectionStart ?? 0), mark);
+  mark.textContent = field.value.slice(start, end) || "\u200b";
+  mirror.append(field.value.slice(0, start), mark);
   container.append(mirror);
   const at = mark.getBoundingClientRect();
   const origin = mirror.getBoundingClientRect();
   mirror.remove();
   const box = field.getBoundingClientRect();
-  const left = Math.min(Math.max(box.left + at.left - origin.left - field.scrollLeft, box.left), box.right);
+  return {
+    left: box.left + at.left - origin.left - field.scrollLeft,
+    top: box.top + at.top - origin.top - field.scrollTop,
+    width: at.width,
+    height: at.height,
+    box,
+  };
+}
+
+function controlCaret(field, container) {
+  const caret = field.selectionStart ?? 0;
+  const { left: x, top, height, box } = controlBox(field, caret, caret, container);
+  const left = Math.min(Math.max(x, box.left), box.right);
   // A one-line input centres its text; under the whole field is close enough.
-  if (single) return { left, top: box.top, bottom: box.bottom };
-  const top = box.top + at.top - origin.top - field.scrollTop;
-  return { left, top, bottom: Math.min(top + at.height, box.bottom) };
+  if (field.tagName === "INPUT") return { left, top: box.top, bottom: box.bottom };
+  return { left, top, bottom: Math.min(top + height, box.bottom) };
+}
+
+function controlText(field, length, skip, container) {
+  const caret = field.selectionStart;
+  if (caret === null || caret < length + skip) return null;
+  const start = caret - skip - length;
+  const { left, top, width, height, box } = controlBox(field, start, start + length, container);
+  // A one-line input centres its text vertically.
+  const y = field.tagName === "INPUT" ? box.top + (box.height - height) / 2 : top;
+  // Scrolled out of the field: nothing to point at.
+  if (left < box.left || left + width > box.right || y < box.top || y + height > box.bottom) return null;
+  return { left, top: y, width, height };
+}
+
+function editableText(field, length, skip) {
+  const selection = caretSelection(field);
+  const node = selection?.focusNode;
+  const offset = selection?.focusOffset;
+  if (node?.nodeType !== Node.TEXT_NODE || offset < length + skip) return null;
+  const range = document.createRange();
+  range.setStart(node, offset - skip - length);
+  range.setEnd(node, offset - skip);
+  const rect = range.getBoundingClientRect();
+  return rect.width ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : null;
+}
+
+/**
+ * Where the `length` characters that end `skip` characters before the caret are on screen
+ * ({left, top, width, height}), or null when that cannot be told.
+ */
+export function textRect(field, length, skip, container) {
+  return isTextControl(field)
+    ? controlText(field, length, skip, container)
+    : editableText(field, length, skip);
 }
 
 function editableCaret(field) {

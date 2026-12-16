@@ -13,7 +13,18 @@ from pathlib import Path
 
 EXTENSION = Path(__file__).resolve().parents[1]
 ROOT = EXTENSION.parents[1]
-PARTS = ("manifest.json", "background.js", "content.js", "popup.html", "popup.css", "popup.js")
+PARTS = (
+    "manifest.json",
+    "background.js",
+    "content.js",
+    "theme.css",
+    "popup.html",
+    "popup.css",
+    "popup.js",
+    "welcome.html",
+    "welcome.css",
+    "welcome.js",
+)
 FOLDERS = ("content", "lib", "icons", "fonts")
 
 
