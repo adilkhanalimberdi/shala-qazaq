@@ -27,6 +27,9 @@ server {
     location / {
         limit_req zone=shala_keyboard burst=40 nodelay;
         limit_req_status 429;
+        # Refusals still happen; they are logged at info, below the error log's level, so a
+        # refused visitor's address is not written down.
+        limit_req_log_level info;
         proxy_pass http://127.0.0.1:8085;
         proxy_set_header Host $host;
         proxy_connect_timeout 3s;
