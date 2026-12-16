@@ -11,8 +11,8 @@ export const WELCOME_TEXTS = {
     step1Note: "Мекенжай жолының оң жағындағы пазлды басып, Shala Qazaq жанындағы түйреуішті " +
       "басыңыз.",
     step2Title: "Керек сайтта қосыңыз",
-    step2Note: "Хат жазатын сайтты ашып, белгішені басыңыз да, «Осы сайтта» қосыңыз. Әдепкі " +
-      "бойынша кеңейтпе барлық жерде өшірулі.",
+    step2Note: "Хат жазатын сайтты ашып, белгішені басыңыз да, «Осы сайтта» қосыңыз. Chrome " +
+      "осы сайтқа рұқсат сұрайды: «Рұқсат ету» басыңыз. Оған дейін кеңейтпе ешбір сайтты оқи алмайды.",
     step3Title: "Әдеттегідей жазыңыз",
     step3Note: "Бос орын қазақ әріптерін қайтарады, курсордың астында ұсыныстар шығады.",
     keysTitle: "Пернелер",
@@ -39,7 +39,8 @@ export const WELCOME_TEXTS = {
     step1Note: "Нажмите на пазл справа от адресной строки и на булавку рядом с Shala Qazaq.",
     step2Title: "Включите на нужном сайте",
     step2Note: "Откройте сайт, где переписываетесь, нажмите на значок и включите «На этом " +
-      "сайте». По умолчанию расширение выключено везде.",
+      "сайте». Chrome спросит доступ к этому сайту: нажмите «Разрешить». До этого расширение " +
+      "не может читать ни один сайт.",
     step3Title: "Пишите как обычно",
     step3Note: "Пробел вернёт казахские буквы, под курсором появятся подсказки.",
     keysTitle: "Клавиши",
@@ -66,8 +67,8 @@ export const WELCOME_TEXTS = {
     step1Note: "Click the puzzle piece to the right of the address bar, then the pin next to " +
       "Shala Qazaq.",
     step2Title: "Turn it on where you write",
-    step2Note: "Open the site you chat on, click the icon and switch on \"On this site\". The " +
-      "extension is off everywhere until you do.",
+    step2Note: "Open the site you chat on, click the icon and switch on \"On this site\". Chrome " +
+      "asks for access to that site: press \"Allow\". Until then the extension cannot read any site.",
     step3Title: "Type as usual",
     step3Note: "Space puts the Kazakh letters back, suggestions appear under the cursor.",
     keysTitle: "Keys",
