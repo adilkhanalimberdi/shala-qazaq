@@ -181,6 +181,7 @@ h1 { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
 }
 
 .link:hover { color: var(--ink); }
+footer .privacy { margin-left: auto; }
 
 footer {
   display: flex;

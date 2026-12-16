@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shala Qazaq: конфиденциальность</title>
+  <link rel="stylesheet" href="/privacy.css">
+  <script src="/privacy.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Shala Qazaq</a>
+    <a href="#en" lang="en">English</a>
+  </header>
+
+  <main>
+    <article>
+      <h1>Конфиденциальность</h1>
+      <p class="updated">Обновлено 16 декабря 2026</p>
+
+      <p class="lead">Shala Qazaq исправляет и подсказывает слова в смешанном казахско-русском тексте.
+        Это сайт shala.alimberdi.tech и расширение для Chrome. Набранный текст нужен только для
+        ответа и нигде не сохраняется.</p>
+
+      <h2>Что уходит на сервер</h2>
+      <ul>
+        <li>Текущая строка до курсора, не больше 300 последних символов.</li>
+        <li>Настройки подсказок: какие исправления включены.</li>
+      </ul>
+      <p>Сервер считает исправления и подсказки и сразу отвечает. Расширение работает только
+        на сайтах, где вы сами его включили. Оно никогда не читает поля паролей, банковских карт,
+        одноразовых кодов, почты, телефона, ссылок и поиска.</p>
+
+      <h2>Что сохраняется</h2>
+      <ul>
+        <li>На сервере: ничего из набранного текста. Журнал запросов выключен.</li>
+        <li>В вашем браузере: настройки и тема на сайте, список включённых сайтов и адрес сервера
+          в расширении. Они не покидают ваш компьютер. История на странице живёт только
+          в открытой вкладке.</li>
+      </ul>
+
+      <h2>Журнал ошибок</h2>
+      <p>Если сервер не смог ответить или с одного адреса пришло слишком много запросов
+        (больше 20 в секунду), веб-сервер записывает строку с IP-адресом в журнал ошибок.
+        Текста там нет. Журнал удаляется через 14 дней.</p>
+
+      <h2>Кто ещё участвует</h2>
+      <ul>
+        <li>Cloudflare передаёт запросы до нашего сервера и защищает его от атак.</li>
+        <li>Сервер стоит в Amazon Web Services (Стокгольм).</li>
+      </ul>
+
+      <h2>Чего нет</h2>
+      <ul>
+        <li>Рекламы, трекеров, аккаунтов.</li>
+        <li>Продажи и передачи данных кому-либо.</li>
+        <li>Обучения модели на вашем тексте: модель собрана заранее и от ваших запросов
+          не меняется.</li>
+      </ul>
+
+      <h2>Модель</h2>
+      <p>Модель знает только частые слова и словосочетания, которые встречались у многих людей
+        в разных чатах, и общедоступные тексты. Имён из чатов в ней нет.</p>
+    </article>
+
+    <article id="en" lang="en">
+      <h1>Privacy</h1>
+      <p class="updated">Updated 16 December 2026</p>
+
+      <p class="lead">Shala Qazaq fixes and suggests words in mixed Kazakh-Russian text. It is
+        the site shala.alimberdi.tech and a Chrome extension. What you type is used only to answer
+        and is never stored.</p>
+
+      <h2>What is sent to the server</h2>
+      <ul>
+        <li>The current line up to the cursor, at most the last 300 characters.</li>
+        <li>The suggestion settings: which fixes are on.</li>
+      </ul>
+      <p>The server works out the fixes and suggestions and answers at once. The extension works
+        only on sites where you turned it on. It never reads password, card, one-time code, email,
+        phone, URL or search fields.</p>
+
+      <h2>What is kept</h2>
+      <ul>
+        <li>On the server: none of the typed text. Request logging is off.</li>
+        <li>In your browser: the settings and theme on the site, and the list of sites and the
+          server address in the extension. They never leave your computer. The history on the
+          page lives only in the open tab.</li>
+      </ul>
+
+      <h2>Error log</h2>
+      <p>If the server could not answer, or one address sent too many requests (more than 20 a
+        second), the web server writes a line with the IP address to its error log. It holds no
+        text. The log is deleted after 14 days.</p>
+
+      <h2>Who else is involved</h2>
+      <ul>
+        <li>Cloudflare carries requests to our server and protects it from attacks.</li>
+        <li>The server runs on Amazon Web Services (Stockholm).</li>
+      </ul>
+
+      <h2>What there is not</h2>
+      <ul>
+        <li>Ads, trackers or accounts.</li>
+        <li>Selling or sharing data with anyone.</li>
+        <li>Training on your text: the model was built in advance and your requests do not
+          change it.</li>
+      </ul>
+
+      <h2>The model</h2>
+      <p>The model knows only frequent words and phrases that many people used in different chats,
+        and public texts. It holds no names from the chats.</p>
+    </article>
+  </main>
+</body>
+</html>
