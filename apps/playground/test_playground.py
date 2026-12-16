@@ -104,6 +104,8 @@ def test_text_pages_icons_and_their_files_are_served(engine: Engine) -> None:
         assert get("/page.css") and get("/page.js")
         home = get("/")
         assert 'href="/privacy"' in home and 'href="/about"' in home
+        for path in ("/lang.js", "/texts.js", "/languages.css", "/letters.js"):
+            assert f'"{path}"' in home and get(path)
         for path in ("/icon.svg", "/icon-32.png", "/icon-180.png", "/favicon.ico"):
             with urllib.request.urlopen(base + path, timeout=5) as response:  # noqa: S310
                 assert response.headers["Content-Type"].startswith("image/")

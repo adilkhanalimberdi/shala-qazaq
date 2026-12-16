@@ -7,8 +7,7 @@ const TEXTS = {
     languages: "Тіл",
     title: "Жоба туралы",
     lead: "Shala Qazaq аралас қазақша-орысша мәтінді чатта жазатындай жазуға көмектеседі: қазақ " +
-      "әріптерін қайтарады, қателерді түзетеді және сөз ұсынады. Бұл SDU студенттерінің NLP " +
-      "курсына (INF 376) арналған жобасы.",
+      "әріптерін қайтарады, қателерді түзетеді және сөз ұсынады.",
     whatTitle: "Не істейді",
     whatLetters: "Қазақ әріптерін қайтарады: калай → қалай, жаксы → жақсы.",
     whatTypos: "Анық қателерді түзетеді: отрмын → отырмын. Сенімсіз болса, тек ұсынады.",
@@ -37,10 +36,9 @@ const TEXTS = {
     extensionTitle: "Chrome кеңейтпесі",
     extensionNote: "Дәл осылай Chrome-дағы кез келген енгізу өрісінде жұмыс істейді. Әдепкі " +
       "бойынша барлық сайтта өшірулі, жеке сайт үшін қосылады.",
-    teamTitle: "Команда",
-    teamNote: "SDU-дің үш студенті, NLP курсы (INF 376), 2026. Деректерді өз чаттарымыздан және " +
-      "survey.alimberdi.tech сауалнамасы арқылы жинадық. Хат-хабар команда компьютерлерінен " +
-      "шықпайды.",
+    dataTitle: "Деректер",
+    dataNote: "Модель шын чаттардағы хат-хабардан және survey.alimberdi.tech сауалнамасының " +
+      "жауаптарынан үйренді. Хат-хабардың өзі команда компьютерлерінен шықпайды.",
     tryLink: "Байқап көру",
     privacyLink: "Құпиялылық",
   },
@@ -49,8 +47,7 @@ const TEXTS = {
     languages: "Язык",
     title: "О проекте",
     lead: "Shala Qazaq помогает писать на смешанном казахско-русском так, как пишут в чатах: " +
-      "возвращает казахские буквы, исправляет опечатки и подсказывает слова. Это студенческий " +
-      "проект SDU для курса NLP (INF 376).",
+      "возвращает казахские буквы, исправляет опечатки и подсказывает слова.",
     whatTitle: "Что умеет",
     whatLetters: "Возвращает казахские буквы: калай → қалай, жаксы → жақсы.",
     whatTypos: "Исправляет явные опечатки: отрмын → отырмын. Если не уверена, только предлагает.",
@@ -81,9 +78,9 @@ const TEXTS = {
     extensionTitle: "Расширение для Chrome",
     extensionNote: "То же самое работает в любом поле ввода в Chrome. По умолчанию расширение " +
       "выключено везде и включается для отдельного сайта.",
-    teamTitle: "Команда",
-    teamNote: "Три студента SDU, курс NLP (INF 376), 2026. Данные собирали из своих чатов и " +
-      "через опрос survey.alimberdi.tech. Переписка не покидает компьютеры команды.",
+    dataTitle: "Данные",
+    dataNote: "Модель училась на настоящих чатах и ответах опроса survey.alimberdi.tech. Сама " +
+      "переписка не покидает компьютеры команды.",
     tryLink: "Попробовать",
     privacyLink: "Конфиденциальность",
   },
@@ -92,8 +89,7 @@ const TEXTS = {
     languages: "Language",
     title: "About",
     lead: "Shala Qazaq helps you write mixed Kazakh-Russian text the way people type it in " +
-      "chats: it puts Kazakh letters back, fixes typos and suggests words. It is a student " +
-      "project at SDU for the NLP course INF 376.",
+      "chats: it puts Kazakh letters back, fixes typos and suggests words.",
     whatTitle: "What it does",
     whatLetters: "Puts Kazakh letters back: калай → қалай, жаксы → жақсы.",
     whatTypos: "Fixes clear typos: отрмын → отырмын. When unsure, it only suggests.",
@@ -125,9 +121,9 @@ const TEXTS = {
     extensionTitle: "Chrome extension",
     extensionNote: "The same works in any text field in Chrome. The extension is off on every " +
       "site by default and you turn it on per site.",
-    teamTitle: "Team",
-    teamNote: "Three SDU students, NLP course INF 376, 2026. The data came from our own chats " +
-      "and the survey at survey.alimberdi.tech. The messages never leave the team's computers.",
+    dataTitle: "Data",
+    dataNote: "The model learned from real chats and the answers to the survey at " +
+      "survey.alimberdi.tech. The messages themselves never leave the team's computers.",
     tryLink: "Try it",
     privacyLink: "Privacy",
   },

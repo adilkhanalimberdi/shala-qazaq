@@ -1,33 +1,17 @@
 "use strict";
 
+// The settings tabs and what each holds. Their words, in three languages, are in texts.js.
 const GROUPS = [
-  ["Автозамена", [
-    ["autocorrect", "Менять слова сами", "Главный выключатель. Без него текст остаётся как напечатан."],
-    ["accept_on_space", "Заменять по пробелу", "Выключи, и менять слова будет только Tab."],
-    ["restore_letters", "Возвращать казахские буквы", "калай → қалай"],
-    ["complete_partial", "Доделывать частично набранные", "адемі → әдемі"],
-    ["fix_typos", "Исправлять опечатки", "Только когда одно слово явно ближе остальных."],
-    ["one_edit_fix", "Смелее с опечатками", "Незнакомое слово меняет на подсказку, если разница в одну букву. Чаще портит редкие слова."],
-    ["use_context", "Смотреть на соседние слова", "После русских слов меньше меняет на казахские."],
-    ["guess_letters", "Угадывать буквы в незнакомых словах", "Смелее, но чаще ошибается."],
-    ["replace_slang", "Раскрывать сокращения самой", "крч → короче. Обычно только предлагает."],
-    ["protect_names", "Не трогать слова с большой буквы", "Скорее всего это имя."],
-    ["protect_caps", "Не трогать СЛОВА КАПСОМ", ""],
-    ["backspace_undo", "Backspace отменяет замену", "Как на телефоне."],
+  ["autocorrect", [
+    "autocorrect", "accept_on_space", "restore_letters", "complete_partial", "fix_typos",
+    "one_edit_fix", "use_context", "guess_letters", "replace_slang", "protect_names", "protect_caps",
+    "backspace_undo",
   ]],
-  ["Подсказки", [
-    ["suggest_fixes", "Предлагать исправления", ""],
-    ["complete_word", "Дописывать слово", "кал → қалай"],
-    ["next_word", "Подсказывать следующее слово", ""],
-    ["use_language_model", "Порядок по соседним словам", "n-граммы выбирают, что показать первым."],
-  ]],
+  ["suggestions", ["suggest_fixes", "complete_word", "next_word", "use_language_model"]],
 ];
-const RANGE_TAB = "Тонко";
-const RANGES = [
-  ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
-  ["typo_reach", "Смелость с опечатками", "Чем больше, тем дальше слово от набранного она готова заменить.", 0, 2, 0.1],
-  ["count", "Сколько подсказок", "", 1, 8, 1],
-];
+const RANGE_TAB = "fine";
+// [name, min, max, step]
+const RANGES = [["margin", 0, 4, 0.5], ["typo_reach", 0, 2, 0.1], ["count", 1, 8, 1]];
 
 const DEFAULTS = {
   autocorrect: true, accept_on_space: true, restore_letters: true, complete_partial: true, fix_typos: true,
@@ -37,12 +21,10 @@ const DEFAULTS = {
 };
 
 const PRESETS = {
-  "Как в телефоне": {},
-  "Только подсказки": { autocorrect: false },
-  "Смелая": { guess_letters: true, replace_slang: true, one_edit_fix: true, margin: 0, typo_reach: 1.2 },
-  "Всё выключено": {
-    autocorrect: false, suggest_fixes: false, complete_word: false, next_word: false,
-  },
+  phone: {},
+  hints: { autocorrect: false },
+  bold: { guess_letters: true, replace_slang: true, one_edit_fix: true, margin: 0, typo_reach: 1.2 },
+  off: { autocorrect: false, suggest_fixes: false, complete_word: false, next_word: false },
 };
 
 // Switches that do nothing while autocorrect itself is off.
@@ -50,21 +32,6 @@ const NEEDS_AUTOCORRECT = [
   "accept_on_space", "restore_letters", "complete_partial", "fix_typos", "one_edit_fix", "guess_letters", "replace_slang",
   "protect_names", "protect_caps", "backspace_undo", "margin", "typo_reach",
 ];
-
-const REASONS = {
-  letters: "вернула казахские буквы",
-  partial: "доделала казахские буквы",
-  typo: "исправила опечатку",
-  close: "незнакомое слово, взяла ближайшее",
-  slang: "раскрыла сокращение",
-  keep_off: "автозамена выключена",
-  keep_known: "знает это слово, оставила",
-  keep_unsure: "не уверена, оставила",
-  keep_slang: "сленг, оставила как есть",
-  keep_name: "похоже на имя, не трогала",
-  keep_caps: "капсом, не трогала",
-  keep_latin: "не кириллица, не трогала",
-};
 
 const SEPARATOR = /[\s.,!?;:)…]/;
 const WORD_END = /\p{L}$/u;
@@ -76,21 +43,14 @@ const log = document.querySelector("#log");
 const empty = document.querySelector("#empty");
 const themeButton = document.querySelector("#theme");
 
-let settings = { ...DEFAULTS, ...stored("settings", {}) };
+let settings = { ...DEFAULTS, ...readStored("settings", {}) };
+let texts = SITE_TEXTS[pickLanguage()];
 let lastChange = null;
 let suggestRequest = 0;
 let queue = Promise.resolve();
 let choices = [];
 let selected = 0;
 let chosenByArrows = false;
-
-function stored(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -111,7 +71,12 @@ async function ask(path, text) {
 }
 
 function fail() {
-  preview.textContent = "Нет ответа от программы. Проверь, что server.py запущен.";
+  preview.textContent = texts.noAnswer;
+}
+
+// "{name}" in `template` becomes values.name.
+function fillIn(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 }
 
 // Replace text[start, end) and keep the cursor where the writer has it by now.
@@ -152,14 +117,14 @@ function addToLog(answer, start) {
     }
     word.append(result);
   }
-  item.append(word, element("span", "why", REASONS[answer.reason]));
+  item.append(word, element("span", "why", texts.reasons[answer.reason]));
   if (changed) {
-    const undo = element("button", "link", "Вернуть");
+    const undo = element("button", "link", texts.undo);
     undo.type = "button";
     undo.addEventListener("click", () => {
       if (textarea.value.startsWith(answer.result, start)) {
         replace(start, start + answer.result.length, answer.word);
-        undo.replaceWith(element("span", "why", "вернули"));
+        undo.replaceWith(element("span", "why", texts.undone));
         refresh();
       }
     });
@@ -167,7 +132,7 @@ function addToLog(answer, start) {
   }
   const others = answer.options.filter((option) => option !== answer.result);
   if (others.length) {
-    item.append(element("span", "other", `другие варианты: ${others.join(", ")}`));
+    item.append(element("span", "other", `${texts.others}: ${others.join(", ")}`));
   }
   log.prepend(item);
   while (log.children.length > 30) log.lastChild.remove();
@@ -290,9 +255,10 @@ async function refresh() {
     ];
   }
   showSuggestions(items, Boolean(will) && settings.accept_on_space);
+  const key = settings.accept_on_space ? texts.space : "Tab";
   preview.textContent = !answer.word ? ""
-    : will ? `${settings.accept_on_space ? "пробел" : "Tab"} заменит «${answer.word}» на «${answer.result}»`
-    : `«${answer.word}»: ${REASONS[answer.reason]}`;
+    : will ? fillIn(texts.willReplace, { key, from: answer.word, to: answer.result })
+    : `«${answer.word}»: ${texts.reasons[answer.reason]}`;
 }
 
 function then(job) {
@@ -364,58 +330,66 @@ function save(changes) {
   then(refresh);
 }
 
-function switchRow([name, label, note]) {
-  const row = element("label", "switch");
+// A settings row; its words come from showLanguage.
+function settingRow(name, className) {
+  const row = element("label", className);
+  row.dataset.setting = name;
   const input = element("input");
-  input.type = "checkbox";
   input.name = name;
+  row.append(element("span"), input, element("small"));
+  return row;
+}
+
+function switchRow(name) {
+  const row = settingRow(name, "switch");
+  const input = row.querySelector("input");
+  input.type = "checkbox";
   input.addEventListener("change", () => save({ [name]: input.checked }));
-  row.append(element("span", "", label), input);
-  if (note) row.append(element("small", "", note));
   return row;
 }
 
-function rangeRow([name, label, note, min, max, step]) {
-  const row = element("label", "range");
-  const input = element("input");
-  Object.assign(input, { type: "range", name, min, max, step });
+function rangeRow([name, min, max, step]) {
+  const row = settingRow(name, "range");
+  const input = row.querySelector("input");
+  Object.assign(input, { type: "range", min, max, step });
   input.addEventListener("input", () => save({ [name]: Number(input.value) }));
-  row.append(element("span", "", label), element("output"), input);
-  if (note) row.append(element("small", "", note));
+  input.before(element("output"));
   return row;
 }
 
-function openTab(title) {
+function openTab(id) {
   for (const tab of document.querySelectorAll("#tabs button")) {
-    tab.setAttribute("aria-selected", tab.textContent === title);
+    tab.setAttribute("aria-selected", tab.dataset.tab === id);
   }
   for (const panel of document.querySelectorAll("#settings > div")) {
-    panel.hidden = panel.dataset.tab !== title;
+    panel.hidden = panel.dataset.tab !== id;
   }
 }
 
 function buildSettings() {
   const tabs = [
-    ...GROUPS.map(([title, switches]) => [title, switches.map(switchRow)]),
+    ...GROUPS.map(([id, names]) => [id, names.map(switchRow)]),
     [RANGE_TAB, RANGES.map(rangeRow)],
   ];
-  for (const [title, rows] of tabs) {
-    const tab = element("button", "", title);
+  for (const [id, rows] of tabs) {
+    const tab = element("button");
     tab.type = "button";
+    tab.dataset.tab = id;
     tab.setAttribute("role", "tab");
-    tab.addEventListener("click", () => openTab(title));
+    tab.addEventListener("click", () => openTab(id));
     document.querySelector("#tabs").append(tab);
     const panel = element("div");
-    panel.dataset.tab = title;
+    panel.dataset.tab = id;
     panel.setAttribute("role", "tabpanel");
     panel.append(...rows);
     document.querySelector("#settings").append(panel);
   }
   openTab(tabs[0][0]);
 
-  for (const [name, changes] of Object.entries(PRESETS)) {
-    const button = element("button", "", name);
+  for (const [id, changes] of Object.entries(PRESETS)) {
+    const button = element("button");
     button.type = "button";
+    button.dataset.preset = id;
     button.addEventListener("click", () => save({ ...DEFAULTS, ...changes }));
     document.querySelector("#presets").append(button);
   }
@@ -430,15 +404,43 @@ function showSettings() {
     input.disabled = !settings.autocorrect && NEEDS_AUTOCORRECT.includes(input.name);
   }
   for (const button of document.querySelectorAll("#presets button")) {
-    const preset = { ...DEFAULTS, ...PRESETS[button.textContent] };
+    const preset = { ...DEFAULTS, ...PRESETS[button.dataset.preset] };
     const active = Object.keys(DEFAULTS).every((name) => preset[name] === settings[name]);
     button.setAttribute("aria-pressed", active);
   }
 }
 
+// Every word on the page in `lang`. The history keeps the words it was written in.
+function showLanguage(lang) {
+  texts = SITE_TEXTS[lang];
+  for (const node of document.querySelectorAll("[data-text]")) {
+    node.textContent = texts[node.dataset.text];
+  }
+  for (const node of document.querySelectorAll("[data-label]")) {
+    node.setAttribute("aria-label", texts[node.dataset.label]);
+  }
+  textarea.placeholder = texts.placeholder;
+  for (const row of document.querySelectorAll("[data-setting]")) {
+    const [label, note] = texts.switches[row.dataset.setting] ?? texts.ranges[row.dataset.setting];
+    row.querySelector("span").textContent = label;
+    const small = row.querySelector("small");
+    small.textContent = note;
+    small.hidden = !note;
+  }
+  for (const tab of document.querySelectorAll("#tabs button")) {
+    tab.textContent = texts.tabs[tab.dataset.tab];
+  }
+  for (const button of document.querySelectorAll("#presets button")) {
+    button.textContent = texts.presets[button.dataset.preset];
+  }
+  markLanguage(lang, texts.languages);
+  setTheme(document.documentElement.dataset.theme);
+  then(refresh);
+}
+
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const label = theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+  const label = theme === "dark" ? texts.themeLight : texts.themeDark;
   themeButton.setAttribute("aria-label", label);
   themeButton.title = label;
   localStorage.setItem("theme", JSON.stringify(theme));
@@ -448,7 +450,8 @@ themeButton.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
 
-setTheme(stored("theme", "dark"));
+setTheme(readStored("theme", "dark"));
 buildSettings();
+showLanguage(pickLanguage());
+listenForLanguage(showLanguage);
 showSettings();
-then(refresh);

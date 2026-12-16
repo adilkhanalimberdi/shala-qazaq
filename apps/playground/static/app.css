@@ -119,8 +119,9 @@ header {
   font-weight: 500;
 }
 
+.tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
+
 .icon {
-  justify-self: end;
   display: grid;
   place-items: center;
   width: 36px;
@@ -378,7 +379,6 @@ a.link { text-decoration: none; }
 @media (min-width: 961px) and (min-height: 560px) {
   body { display: flex; flex-direction: column; gap: 20px; height: 100dvh; overflow: hidden; }
   header, footer { flex: none; }
-  textarea { height: clamp(200px, 32vh, 280px); }
 
   /* A panel of a set height in the middle of the space under the header. */
   main {
@@ -391,8 +391,11 @@ a.link { text-decoration: none; }
   }
 
   .column, aside, .history { display: flex; flex-direction: column; min-height: 0; }
-  .composer, .history .bar, .tabs { flex: none; }
-  .history { flex: 1; }
+  .history .bar, .tabs, .composer-foot { flex: none; }
+  /* The message and the history share the column half and half. */
+  .composer, .history { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+  .field { flex: 1; min-height: 0; }
+  textarea { height: 100%; }
   .history ol { flex: 0 1 auto; max-height: none; min-height: 0; }
   #settings { min-height: 0; overflow-y: auto; }
 }

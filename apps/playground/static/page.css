@@ -27,6 +27,7 @@
 :root {
   --ground: #000000;
   --line: #24262a;
+  --strong: #3a3d42;
   --ink: #ffffff;
   --quiet: #8a8f98;
   --green: #34d59a;
@@ -36,6 +37,7 @@
 :root[data-theme="light"] {
   --ground: #ffffff;
   --line: #e4e5e7;
+  --strong: #c6c8cc;
   --ink: #000000;
   --quiet: #5f636b;
   --green: #067a52;
@@ -69,28 +71,6 @@ header {
   font-size: 1.05rem;
   letter-spacing: -0.02em;
   text-decoration: none;
-}
-
-.languages { display: flex; gap: 4px; }
-
-.languages button {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: none;
-  color: var(--quiet);
-  font: inherit;
-  font-size: 0.83rem;
-  cursor: pointer;
-}
-
-.languages button:hover { border-color: var(--ink); color: var(--ink); }
-
-.languages button[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--ground);
-  font-weight: 500;
 }
 
 main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
