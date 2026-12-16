@@ -11,19 +11,24 @@ Manifest V3, plain JavaScript, no build step, no dependencies.
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. **Load unpacked** and pick the `apps/extension` folder.
-3. Pin the extension and open its popup on the site where you want it.
-4. Turn on **На этом сайте**. It is off on every site until you do this.
+3. A short guide opens in a new tab (only on the first install; later it is **How to use** in
+   the popup).
+4. Pin the extension and open its popup on the site where you want it.
+5. Turn on **On this site** (**На этом сайте**). It is off on every site until you do this.
 
 After you change the code, press the reload button on the extension card and reload the page.
+
+The popup and the guide speak Kazakh, Russian and English: the browser's language first, then
+whatever the writer picks with **Қаз / Рус / Eng** at the bottom of the popup.
 
 ## Server
 
 By default the extension talks to the team's server, https://shala.alimberdi.tech, which runs
-the shared model (the chats' common language, `research/share`). The popup shows
-"Подключено. Общая модель..." when it answers.
+the shared model (the chats' common language, `research/share`). The server settings sit under
+**Advanced** in the popup; they open by themselves when the server does not answer.
 
-To use the full model on this computer instead, start the local server and type
-`http://127.0.0.1:8765` in the popup:
+To use the full model on this computer instead, start the local server, open **Advanced** and
+type `http://127.0.0.1:8765` (or `http://localhost:8765`), then press **Check**:
 
 ```bash
 uv run --project packages/qazaq_nlp python apps/playground/server.py
@@ -100,11 +105,15 @@ A word you took back with Backspace is not fixed again while you stay in that fi
 | `content.js` | asleep on every page; loads `content/main.js` once the site is turned on |
 | `content/main.js` | watches the focused field: debounced suggestions, autocorrect on space, keys |
 | `content/field.js` | reads the text before the caret and replaces it in all kinds of fields |
-| `content/strip.js` | the strip under the caret, in a closed Shadow DOM |
+| `content/strip.js` | the strip under the caret and the short glow over a changed word, in a closed Shadow DOM |
 | `lib/text.js` | what to send, when to replace, undo state (pure, tested in Node) |
 | `lib/fields.js` | which fields are allowed (pure, tested in Node) |
 | `lib/settings.js` | stored settings and server addresses (pure, tested in Node) |
+| `lib/i18n.js`, `lib/*-texts.js` | the language of the popup and the guide, and their words in three languages |
 | `popup.*` | the popup |
+| `welcome.*` | the guide opened after install |
+| `theme.css` | fonts and colours shared by the popup and the guide |
+| `store/` | the Chrome Web Store listing, its images and `source/shoot.py` that makes them |
 | `tools/make_icons.py` | draws `icons/*.png` with the standard library |
 
 The popup font is Inter from `@fontsource-variable/inter` 5.3.0 (SIL Open Font License,

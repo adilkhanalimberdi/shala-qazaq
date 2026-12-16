@@ -102,7 +102,7 @@ header {
 
 .presets { display: flex; gap: 6px; }
 
-.presets button, .chip {
+.presets button {
   border: 1px solid var(--strong);
   border-radius: 999px;
   background: none;
@@ -110,7 +110,7 @@ header {
 }
 
 .presets button { padding: 6px 14px; font-size: 0.83rem; }
-.presets button:hover, .chip:hover { border-color: var(--ink); }
+.presets button:hover { border-color: var(--ink); }
 
 .presets button[aria-pressed="true"] {
   border-color: var(--ink);
@@ -119,8 +119,9 @@ header {
   font-weight: 500;
 }
 
+.tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
+
 .icon {
-  justify-self: end;
   display: grid;
   place-items: center;
   width: 36px;
@@ -169,7 +170,23 @@ main {
 }
 
 .composer { background: var(--panel); }
-.field { position: relative; }
+.field { position: relative; isolation: isolate; }
+
+/* Behind the letters of a word the program just changed, then gone (app.js flashWord). */
+.flash {
+  position: absolute;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--tint);
+  box-shadow: inset 0 -2px var(--green);
+  pointer-events: none;
+  animation: flash 1.4s ease-out forwards;
+}
+
+@keyframes flash {
+  0%, 30% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 textarea {
   display: block;
@@ -244,20 +261,7 @@ kbd {
   font-weight: 500;
 }
 
-.samples {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 18px;
-  border-block: 1px solid var(--line);
-}
-
-.samples span { margin-right: 4px; color: var(--quiet); font-size: 0.83rem; }
-.chip { padding: 4px 13px; font-size: 0.83rem; }
-.samples .privacy { margin-left: auto; }
-
-.history .bar { margin: 0; }
+.history .bar { margin: 0; border-top: 1px solid var(--line); }
 .history ol { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
 .history ol, #settings, textarea { scrollbar-width: thin; scrollbar-color: var(--strong) transparent; }
 #empty { padding: 16px 18px; color: var(--quiet); font-size: 0.85rem; }
@@ -272,7 +276,7 @@ kbd {
 }
 
 .history li:last-child { border-bottom: 0; }
-.history .changed { padding: 1px 6px; background: var(--tint); color: var(--green); }
+.history mark { padding: 0 1px; border-radius: 2px; background: var(--tint); color: var(--green); }
 .history .why, .history .other { color: var(--quiet); font: 0.73rem/1.5 var(--mono); }
 .history .why { flex: 1; }
 .history .other { flex-basis: 100%; }
@@ -311,10 +315,6 @@ aside { min-width: 0; }
 }
 
 .switch:hover { background: var(--panel); }
-
-.about { padding: 10px 18px 12px; border-bottom: 1px solid var(--line); }
-.about h3 { margin: 0 0 3px; font-size: 0.85rem; font-weight: 500; }
-.about p { color: var(--quiet); font-size: 0.8rem; line-height: 1.45; }
 
 .switch small, .range small {
   grid-column: 1;
@@ -366,15 +366,23 @@ aside { min-width: 0; }
 .range output { color: var(--green); font: 0.8rem var(--mono); }
 .range small { grid-column: 1 / -1; }
 
+footer {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 0 20px 24px;
+}
+
+a.link { text-decoration: none; }
+
 /* On a desktop screen the page stands still: the text, the history and the settings scroll. */
 @media (min-width: 961px) and (min-height: 560px) {
-  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header { flex: none; }
-  textarea { height: 180px; }
+  body { display: flex; flex-direction: column; gap: 20px; height: 100dvh; overflow: hidden; }
+  header, footer { flex: none; }
 
   /* A panel of a set height in the middle of the space under the header. */
   main {
-    flex: 0 1 560px;
+    flex: 0 1 600px;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     width: calc(100% - 40px);
@@ -383,8 +391,11 @@ aside { min-width: 0; }
   }
 
   .column, aside, .history { display: flex; flex-direction: column; min-height: 0; }
-  .composer, .samples, .history .bar, .tabs { flex: none; }
-  .history { flex: 1; }
+  .history .bar, .tabs, .composer-foot { flex: none; }
+  /* The message and the history share the column half and half. */
+  .composer, .history { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+  .field { flex: 1; min-height: 0; }
+  textarea { height: 100%; }
   .history ol { flex: 0 1 auto; max-height: none; min-height: 0; }
   #settings { min-height: 0; overflow-y: auto; }
 }
@@ -399,4 +410,5 @@ aside { min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .flash { animation-timing-function: steps(1, end); }
 }

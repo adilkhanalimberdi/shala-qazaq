@@ -54,8 +54,8 @@ docker run --rm -p 7860:7860 shala-qazaq-shared
 ```
 
 Then open http://127.0.0.1:7860. The image is about 230 MB and starts in about a minute. Checked
-on 2026-12-16: `/api/health` says `"model": "shared"`, the about tab shows
-its own numbers (no badge: visitors do not need to know which model runs), a foreign Host gets 404, a `*.hf.space` Host gets the page, `калай` becomes
+on 2026-12-16: `/api/health` says `"model": "shared"`, the page shows no model badge
+(visitors do not need to know which model runs), a foreign Host gets 404, a `*.hf.space` Host gets the page, `калай` becomes
 `қалай`, `крч` stays with `короче` offered. The public build was checked the same way on
 2026-12-15.
 

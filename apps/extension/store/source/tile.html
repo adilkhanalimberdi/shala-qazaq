@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+@font-face { font-family: Inter; font-weight: 100 900; src: url(inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Inter; font-weight: 100 900; src: url(inter-cyrillic-wght-normal.woff2) format("woff2"); unicode-range: U+0400-045F; }
+@font-face { font-family: Inter; font-weight: 100 900; src: url(inter-cyrillic-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0460-052F; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #000; color: #fff; font-family: Inter, sans-serif; overflow: hidden; }
+mark { background: none; color: #34d59a; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+.from { color: #3a3d42; }
+.demo { font-weight: 650; letter-spacing: -0.04em; line-height: 1.02; }
+.note { color: #8a8f98; }
+/* Small tile 440x280 */
+.small { width: 440px; height: 280px; padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+.small .brand { font-size: 19px; }
+.small .brand img { width: 30px; height: 30px; }
+.small .demo { font-size: 46px; }
+.small .note { font-size: 14px; }
+/* Marquee 1400x560 */
+.wide { width: 1400px; height: 560px; padding: 70px 90px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 60px; }
+.wide .brand { font-size: 30px; }
+.wide .brand img { width: 46px; height: 46px; }
+.wide h1 { margin: 40px 0 16px; font-size: 44px; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.wide .note { font-size: 19px; max-width: 28em; }
+.wide .demo { font-size: 76px; }
+</style></head><body>
+<section class="small" id="small">
+  <div class="brand"><img src="icon.svg" alt="">Shala Qazaq</div>
+  <div class="demo"><div class="from">калай</div><div><mark>қ</mark>алай</div></div>
+  <div class="note">Kazakh letters and suggestions as you type</div>
+</section>
+<section class="wide" id="wide" hidden>
+  <div>
+    <div class="brand"><img src="icon.svg" alt="">Shala Qazaq</div>
+    <h1>Type the way you text.<br>The Kazakh letters come back.</h1>
+    <div class="note">Autocorrect, word completion and next-word suggestions for mixed Kazakh-Russian chats.</div>
+  </div>
+  <div class="demo"><div class="from">калай жагдай</div><div><mark>қ</mark>алай жа<mark>ғ</mark>дай</div></div>
+</section>
+</body></html>

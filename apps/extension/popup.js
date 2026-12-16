@@ -6,6 +6,8 @@ import {
   permissionFor,
   readState,
 } from "./lib/settings.js";
+import { applyTexts, listenForLanguage, loadLanguage, markLanguage } from "./lib/i18n.js";
+import { POPUP_TEXTS } from "./lib/popup-texts.js";
 
 const site = document.querySelector("#site");
 const siteNote = document.querySelector("#site-note");
@@ -15,9 +17,12 @@ const badge = document.querySelector("#state");
 const form = document.querySelector("#server-form");
 const server = document.querySelector("#server");
 const status = document.querySelector("#server-status");
+const more = document.querySelector("#more");
 
 let state = readState({});
 let origin = null;
+let texts = POPUP_TEXTS.en;
+let lastStatus = null; // [key, kind]: redrawn when the language changes
 
 async function load() {
   state = readState(await chrome.storage.local.get(null));
@@ -43,27 +48,40 @@ async function currentOrigin() {
 function render() {
   site.disabled = origin === null;
   site.checked = origin !== null && state.sites[origin] === true;
-  siteNote.textContent = origin ? new URL(origin).host : "Здесь расширение не работает.";
+  siteNote.textContent = origin ? new URL(origin).host : texts.siteUnavailable;
   paused.checked = state.paused;
   fixOnSpace.checked = state.fixOnSpace;
   const on = origin !== null && isSiteOn(state, origin);
-  badge.textContent = state.paused ? "пауза" : on ? "работает" : "выключено";
+  badge.textContent = state.paused ? texts.statePaused : on ? texts.stateOn : texts.stateOff;
   badge.dataset.on = on;
 }
 
-function showStatus(text, kind) {
-  status.textContent = text;
+// `key` names a text in POPUP_TEXTS; `extra` is added after it as is (an error message).
+function showStatus(key, kind, extra = "") {
+  lastStatus = [key, kind, extra];
+  status.textContent = extra ? `${texts[key]} ${extra}` : texts[key];
   status.dataset.kind = kind;
+  // The server settings stay folded away unless something is wrong with them.
+  if (kind === "error") more.open = true;
 }
 
 async function check() {
-  showStatus("Проверяю…", "wait");
+  showStatus("checking", "wait");
   const answer = await chrome.runtime.sendMessage({ type: "health", server: state.server });
   if (!answer?.ok) {
-    showStatus("Не отвечает. Сервер запущен?", "error");
+    showStatus("notAnswering", "error");
   } else {
-    showStatus("Подключено.", "ok");
+    showStatus("connected", "ok");
   }
+}
+
+function showLanguage(lang) {
+  texts = POPUP_TEXTS[lang];
+  applyTexts(document, texts);
+  markLanguage(document, lang);
+  document.querySelector(".languages").setAttribute("aria-label", texts.languages);
+  render();
+  if (lastStatus) showStatus(...lastStatus);
 }
 
 site.addEventListener("change", () => {
@@ -80,12 +98,12 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const address = normalizeServer(server.value);
   if (!address) {
-    return showStatus("Нужен адрес вида https://shala.alimberdi.tech или http://127.0.0.1:8765", "error");
+    return showStatus("badAddress", "error");
   }
   // Asked first: Chrome shows the prompt only right after a click.
   const permission = permissionFor(address);
   if (permission && !(await chrome.permissions.request({ origins: [permission] }))) {
-    return showStatus("Без разрешения расширение не может обращаться к этому серверу.", "error");
+    return showStatus("noPermission", "error");
   }
   server.value = address;
   await save({ server: address });
@@ -99,10 +117,16 @@ document.querySelector("#reset").addEventListener("click", async () => {
 });
 
 async function init() {
-  [origin] = await Promise.all([currentOrigin(), load()]);
+  let lang;
+  [origin, lang] = await Promise.all([currentOrigin(), loadLanguage(), load()]);
   server.value = state.server;
-  render();
+  showLanguage(lang);
+  listenForLanguage(document, showLanguage);
+  document.body.dataset.ready = "";
   await check();
 }
 
-init().catch((error) => showStatus(`Ошибка: ${error.message}`, "error"));
+init().catch((error) => {
+  document.body.dataset.ready = "";
+  showStatus("errorPrefix", "error", error.message);
+});

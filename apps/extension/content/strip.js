@@ -44,6 +44,25 @@ button:hover { background: var(--line); }
 button:first-child { background: var(--green); color: var(--on-green); font-weight: 500; }
 .key { color: var(--quiet); font: 11px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
 button:first-child .key { color: inherit; opacity: 0.7; }
+.flash {
+  --tint: rgb(6 122 82 / 0.16); --green: #067a52;
+  position: fixed;
+  border-radius: 3px;
+  background: var(--tint);
+  box-shadow: inset 0 -2px var(--green);
+  pointer-events: none;
+  animation: flash 1.4s ease-out forwards;
+}
+@media (prefers-color-scheme: dark) {
+  .flash { --tint: rgb(52 213 154 / 0.2); --green: #34d59a; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation-timing-function: steps(1, end); }
+}
+@keyframes flash {
+  0%, 30% { opacity: 1; }
+  100% { opacity: 0; }
+}
 `;
 
 const GAP = 6;
@@ -81,7 +100,7 @@ export class Strip {
     this.#bar.className = "bar";
     this.#bar.hidden = true;
     this.#bar.setAttribute("role", "listbox");
-    this.#bar.setAttribute("aria-label", "Подсказки");
+    this.#bar.setAttribute("aria-label", "Shala Qazaq");
     // Keep the caret in the field while an item is pressed.
     this.#bar.addEventListener("mousedown", (event) => event.preventDefault());
     this.#root.append(this.#bar);
@@ -123,7 +142,7 @@ export class Strip {
     key.className = "key";
     key.textContent = String(index + 1);
     button.append(key, item.word);
-    button.title = index === 0 ? "Tab или Alt+1" : `Alt+${index + 1}`;
+    button.title = index === 0 ? "Tab, Alt+1" : `Alt+${index + 1}`;
     button.addEventListener("click", () => this.#onPick(index));
     return button;
   }
@@ -143,9 +162,30 @@ export class Strip {
     this.#bar.replaceChildren();
   }
 
+  /**
+   * A short glow over `rect` ({left, top, width, height}), a word the extension just changed.
+   * It fades out by itself; only one is shown at a time.
+   */
+  flash(rect) {
+    this.unflash();
+    if (!rect) return;
+    this.#mount();
+    const flash = document.createElement("div");
+    flash.className = "flash";
+    for (const name of ["left", "top", "width", "height"]) flash.style[name] = `${rect[name]}px`;
+    flash.addEventListener("animationend", () => flash.remove());
+    this.#root.append(flash);
+  }
+
+  /** Take the glow away at once (the page scrolled or the word changed again). */
+  unflash() {
+    this.#root.querySelector(".flash")?.remove();
+  }
+
   /** Take the strip off the page. */
   remove() {
     this.hide();
+    this.unflash();
     this.#host.remove();
   }
 }

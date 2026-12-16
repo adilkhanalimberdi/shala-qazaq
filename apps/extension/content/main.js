@@ -13,7 +13,7 @@ import {
   UndoState,
   wordAtEnd,
 } from "../lib/text.js";
-import { caretRect, replaceBeforeCaret, textBeforeCaret } from "./field.js";
+import { caretRect, replaceBeforeCaret, textBeforeCaret, textRect } from "./field.js";
 import { Strip } from "./strip.js";
 
 const DEBOUNCE_MS = 120;
@@ -89,6 +89,7 @@ function setField(next) {
   if (next === field) return;
   field = next;
   undo.reset();
+  strip.unflash();
   hideStrip();
 }
 
@@ -158,6 +159,8 @@ async function correctLastWord() {
   if (!plan || !edit(target, plan)) return;
   const { word, result } = reply.data;
   undo.record(`${sent.slice(0, -word.length)}${result} `, word, result);
+  // The replacement is followed by the space the writer typed.
+  strip.flash(textRect(target, result.length, 1, strip.scratch));
   scheduleSuggest();
 }
 
@@ -224,15 +227,18 @@ function onKeyDown(event) {
   consume(event);
   edit(field, plan);
   undo.undone();
+  strip.unflash();
   hideStrip();
 }
 
 function onMouseDown(event) {
   if (strip.owns(event)) return;
   undo.clear();
+  strip.unflash();
   hideStrip();
 }
 
 function reposition() {
+  strip.unflash();
   if (strip.visible && field?.isConnected) strip.place(caretRect(field, strip.scratch));
 }

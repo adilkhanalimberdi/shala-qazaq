@@ -1,0 +1,29 @@
+/* The language switcher of every page: one compact segmented block, the same on the site,
+   the privacy and about pages (and in the extension's theme.css). */
+
+.languages {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--strong, var(--line));
+  border-radius: 999px;
+}
+
+.languages button {
+  min-width: 34px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--quiet);
+  font: 500 12px/24px "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.languages button:hover { color: var(--ink); }
+
+.languages button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+}
