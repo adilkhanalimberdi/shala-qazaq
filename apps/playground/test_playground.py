@@ -109,6 +109,12 @@ def test_text_pages_icons_and_their_files_are_served(engine: Engine) -> None:
         for path in ("/icon.svg", "/icon-32.png", "/icon-180.png", "/favicon.ico"):
             with urllib.request.urlopen(base + path, timeout=5) as response:  # noqa: S310
                 assert response.headers["Content-Type"].startswith("image/")
+        # Store link checks use HEAD: a page answers 200 with its length and no body.
+        for path in ("/", "/privacy"):
+            head = urllib.request.Request(base + path, method="HEAD")  # noqa: S310
+            with urllib.request.urlopen(head, timeout=5) as response:  # noqa: S310
+                assert response.status == 200 and int(response.headers["Content-Length"]) > 0
+                assert response.read() == b""
     finally:
         server.shutdown()
 
