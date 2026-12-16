@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, fields
 from pathlib import Path
 
-from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case
+from qazaq_nlp.alphabet import has_kazakh_letters, is_cyrillic_word, match_case, skeleton
 from qazaq_nlp.autocorrect import Autocorrect
 from qazaq_nlp.data import SlangEntry, load_slang
 from qazaq_nlp.export import load_keyboard
@@ -26,6 +26,7 @@ from qazaq_nlp.keyboard import (
     read_reference,
 )
 from qazaq_nlp.predict import Predictor, names
+from qazaq_nlp.slang import SlangSuggester
 from qazaq_nlp.tokenize import Kind, Token, tokenize
 
 
@@ -45,6 +46,7 @@ class Settings:
     margin: float = 1.0
     typo_reach: float = 0.6
     suggest_fixes: bool = True
+    suggest_slang: bool = False
     complete_word: bool = True
     next_word: bool = True
     use_language_model: bool = True
@@ -85,10 +87,28 @@ def words_of(tokens: list[Token]) -> list[str]:
 
 
 class Engine:
-    def __init__(self, autocorrect: Autocorrect, predictor: Predictor) -> None:
+    def __init__(
+        self,
+        autocorrect: Autocorrect,
+        predictor: Predictor,
+        slang: Mapping[str, SlangEntry] | None = None,
+        slang_suggester: SlangSuggester | None = None,
+    ) -> None:
         """`autocorrect` needs a spelling index and a language model."""
         self.base = autocorrect
         self.predictor = predictor
+        if slang_suggester is not None:
+            self.slang_suggester = slang_suggester
+        else:
+            entries = (
+                slang
+                if slang is not None
+                else {
+                    **{w: SlangEntry(w, w, "") for w in autocorrect.slang_words},
+                    **autocorrect.slang,
+                }
+            )
+            self.slang_suggester = SlangSuggester(entries, predictor.model)
 
     @classmethod
     def load(cls, data: Path, public_only: bool = False) -> Engine:
@@ -98,6 +118,7 @@ class Engine:
         """
         reference = read_reference(data / "processed")
         ru = json.loads((data / "models" / "ru_freq.json").read_text("utf-8"))
+        slang = load_slang(data / "processed" / "slang.csv")
         autocorrect = load_autocorrect(data, public_only)
         # Prediction also learns from the Kazakh YouTube comments when they were collected;
         # autocorrect does worse with them (research/coverage).
@@ -107,20 +128,25 @@ class Engine:
         else:
             chat = read_messages(path if path.exists() else data / "splits" / "train_full.csv")
         # Names of people from the chats are never offered (`names`).
-        predictor = build_predictor(reference, chat, ru, names(chat))
-        return cls(autocorrect, predictor)
+        hidden = names(chat)
+        predictor = build_predictor(reference, chat, ru, hidden)
+        slang_suggester = SlangSuggester(
+            slang, predictor.model, () if public_only else chat, hidden
+        )
+        return cls(autocorrect, predictor, slang_suggester=slang_suggester)
 
     @classmethod
     def from_file(cls, path: Path, data: Path) -> Engine:
         """The keyboard saved by `qazaq_nlp.export` (no chat needed), with the public files
         from `data/`: Russian frequencies, the slang list, the public word counts."""
+        slang = load_slang(data / "processed" / "slang.csv")
         autocorrect, predictor = load_keyboard(
             path,
             json.loads((data / "models" / "ru_freq.json").read_text("utf-8")),
-            load_slang(data / "processed" / "slang.csv"),
+            slang,
             read_public_counts(data),
         )
-        return cls(autocorrect, predictor)
+        return cls(autocorrect, predictor, slang=slang)
 
     def _configured(self, settings: Settings) -> Autocorrect:
         keyboard = copy.copy(self.base)
@@ -182,31 +208,135 @@ class Engine:
     def suggest(self, text: str, settings: Settings) -> dict:
         """The suggestion strip for the cursor at the end of `text`."""
         tokens, index = split_last_word(text)
+        line_words = words_of(tokens)
+        plain_script = (
+            settings.suggest_slang
+            and (not settings.autocorrect or not settings.restore_letters)
+            and not any(has_kazakh_letters(w) for w in line_words)
+        )
         if index is None:
-            left = words_of(tokens)
+            left = line_words
             found = self.predictor.next_words(left, settings.count) if settings.next_word else []
-            return {"word": "", "result": "", "reason": "", "items": _items(found, "next")}
+            if plain_script:
+                found = _to_plain_script(found)
+            items = _items(found, "next")
+            if settings.suggest_slang:
+                slang_found = self.slang_suggester.next_slang(
+                    left, settings.count, plain_script=plain_script
+                )
+                items = _merge_slang(items, slang_found, "next", settings.count)
+            return {"word": "", "result": "", "reason": "", "items": items}
 
         word, left = tokens[index].text, words_of(tokens[:index])
         result, reason = self.decide(tokens, index, settings)
         items = []
         if settings.suggest_fixes:
-            items += _items(self._configured(settings).suggest(word, left, settings.count), "fix")
+            fixes = self._configured(settings).suggest(word, left, settings.count)
+            if plain_script:
+                fixes = [w for w in fixes if not has_kazakh_letters(w)]
+            items += _items(fixes, "fix")
         if settings.complete_word:
-            seen = {item["word"].lower() for item in items} | {word.lower()}
+            seen = {str(item["word"]).lower() for item in items} | {word.lower()}
             found = self.predictor.complete(left, word, settings.count)
+            if plain_script:
+                found = _to_plain_script(found, skip=seen)
             items += _items([w for w in found if w.lower() not in seen], "complete")
-        return {"word": word, "result": result, "reason": reason, "items": _mix(items, settings)}
+        slang_found: list[str] = []
+        slang_kind = "complete"
+        if settings.suggest_slang and is_cyrillic_word(word):
+            slang_found = self.slang_suggester.for_word(
+                left, word, settings.count, plain_script=plain_script
+            )
+            if not slang_found and len(word) >= 3:
+                slang_found = self.slang_suggester.next_slang(
+                    [*left, word], settings.count, plain_script=plain_script
+                )
+                slang_kind = "next"
+        return {
+            "word": word,
+            "result": result,
+            "reason": reason,
+            "items": _mix(items, settings, slang_found, slang_kind),
+        }
 
 
-def _items(found: list[str], kind: str) -> list[dict[str, str]]:
+def _to_plain_script(words: Sequence[str], skip: set[str] | None = None) -> list[str]:
+    """Render suggestions without Kazakh-only letters while keeping letter case and order."""
+    seen = set(skip or ())
+    out: list[str] = []
+    for word in words:
+        plain = match_case(word, skeleton(word))
+        low = plain.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        out.append(plain)
+    return out
+
+
+def _items(found: list[str], kind: str) -> list[dict[str, object]]:
     return [{"word": word, "kind": kind} for word in found]
 
 
-def _mix(items: list[dict[str, str]], settings: Settings) -> list[dict[str, str]]:
-    """At most `count` items, keeping room for at least one completion."""
+def _merge_slang(
+    items: list[dict[str, object]], slang_found: list[str], kind: str, count: int
+) -> list[dict[str, object]]:
+    if not slang_found:
+        return items[:count]
+    slang_lower = {w.lower() for w in slang_found}
+    regular = [i for i in items if str(i["word"]).lower() not in slang_lower]
+    slang_items: list[dict[str, object]] = [
+        {"word": w, "kind": kind, "slang": True} for w in slang_found
+    ]
+    if not regular:
+        return slang_items[:count]
+    if count == 1:
+        top = items[0]
+        if str(top["word"]).lower() in slang_lower:
+            return [{**top, "slang": True}]
+        return [top]
+    slang_budget = min(2 if count >= 3 else 1, len(slang_items))
+    kept_regular = regular[: count - slang_budget]
+    return kept_regular + slang_items[: count - len(kept_regular)]
+
+
+def _mix(
+    items: list[dict[str, object]],
+    settings: Settings,
+    slang_found: Sequence[str] = (),
+    slang_kind: str = "complete",
+) -> list[dict[str, object]]:
+    """At most `count` items, keeping room for at least one completion (and slang when enabled)."""
     fixes = [i for i in items if i["kind"] == "fix"]
     completions = [i for i in items if i["kind"] == "complete"]
-    room = settings.count - min(1, len(completions))
-    fixes = fixes[:room]
-    return fixes + completions[: settings.count - len(fixes)]
+    if not slang_found:
+        room = settings.count - min(1, len(completions))
+        fixes = fixes[:room]
+        return fixes + completions[: settings.count - len(fixes)]
+
+    slang_lower = {w.lower() for w in slang_found}
+    fixes = [{**i, "slang": True} if str(i["word"]).lower() in slang_lower else i for i in fixes]
+    fix_words = {str(i["word"]).lower() for i in fixes}
+    completions = [i for i in completions if str(i["word"]).lower() not in slang_lower]
+    slang_items: list[dict[str, object]] = [
+        {"word": w, "kind": slang_kind, "slang": True}
+        for w in slang_found
+        if w.lower() not in fix_words
+    ]
+    if not slang_items:
+        room = settings.count - min(1, len(completions))
+        fixes = fixes[:room]
+        return fixes + completions[: settings.count - len(fixes)]
+
+    reserve_slang = min(
+        2 if settings.count >= 3 and not completions else 1,
+        len(slang_items),
+    )
+    if settings.count == 1 and fixes:
+        reserve_slang = 0
+    reserve_comp = 1 if completions and settings.count - reserve_slang >= 2 else 0
+    kept_fixes = fixes[: max(0, settings.count - reserve_slang - reserve_comp)]
+    remaining = settings.count - len(kept_fixes)
+    kept_slang = slang_items[: max(reserve_slang, remaining - len(completions))]
+    kept_comp = completions[: remaining - len(kept_slang)]
+    return kept_fixes + kept_slang + kept_comp

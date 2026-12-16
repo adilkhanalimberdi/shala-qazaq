@@ -315,10 +315,12 @@ kbd {
 
 .suggestions button:hover { background: var(--line); }
 .suggestions button.keep { color: var(--quiet); }
+.suggestions button.slang { color: var(--green); }
 
 .suggestions button[aria-selected="true"] { background: var(--line); }
 
-.suggestions.armed button[aria-selected="true"] {
+.suggestions.armed button[aria-selected="true"],
+.suggestions.armed button.slang[aria-selected="true"] {
   background: var(--green);
   color: var(--on-green);
   font-weight: 500;

@@ -57,7 +57,77 @@ def test_strip_offers_completions_and_next_words(engine: Engine) -> None:
     assert engine.suggest("қалай ", Settings(next_word=False))["items"] == []
 
 
-@pytest.mark.parametrize("bad", [None, {"x": 1}, {"autocorrect": 1}, {"margin": 9}, {"count": 0}])
+def test_slang_suggestions_are_off_by_default_and_follow_toggle() -> None:
+    texts = [
+        "бүгін сабаққа блмим барам",
+        "бүгін сабаққа блмим келем",
+        "мен айтайын крч үйге қайттым",
+        "мынау өте ұят кринж болды",
+    ] * 4
+    slang = {
+        "крч": SlangEntry("крч", "короче", "ru"),
+        "блмим": SlangEntry("блмим", "білмеймін", "kk"),
+        "кринж": SlangEntry("кринж", "стыдно", "mixed"),
+    }
+    lexicon = Lexicon.build(texts, texts, {"короче": 0.01, "стыдно": 0.01})
+    model = NGramModel(lexicon.vocabulary(), texts)
+    eng = Engine(Autocorrect(lexicon, slang, language_model=model), Predictor(model), slang=slang)
+
+    # Off by default (and backward-compatible when omitted from Settings.parse).
+    assert Settings.parse({}).suggest_slang is False
+    assert eng.suggest("короче", Settings())["items"] == []
+    assert eng.suggest("бүгін сабаққа ", Settings(next_word=False))["items"] == []
+
+    # On when toggled: reverse slang + context-aware next-word slang, without mutating autocorrect.
+    on = Settings(suggest_slang=True)
+    assert {"word": "крч", "kind": "complete", "slang": True} in eng.suggest("короче", on)["items"]
+    assert {"word": "кринж", "kind": "complete", "slang": True} in eng.suggest("стыдно", on)[
+        "items"
+    ]
+    assert {"word": "блмим", "kind": "complete", "slang": True} in eng.suggest("билмеймин", on)[
+        "items"
+    ]
+    next_items = eng.suggest("бүгін сабаққа ", on)["items"]
+    assert any(i["word"] == "блмим" and i["kind"] == "next" and i.get("slang") for i in next_items)
+    slang_only = eng.suggest("бүгін сабаққа ", Settings(next_word=False, suggest_slang=True))[
+        "items"
+    ]
+    assert slang_only[0] == {"word": "блмим", "kind": "next", "slang": True}
+    # Autocorrect itself never forces slang into the text.
+    assert eng.correct("короче", on)["result"] == "короче"
+
+    # Writing without Kazakh letters while suggest_slang is on keeps all strip items plain Cyrillic.
+    plain_mode = Settings(autocorrect=False, suggest_slang=True)
+    plain_items = eng.suggest("бугин сабакка ер", plain_mode)["items"]
+    assert all(not any(ch in "әғқңөұүһі" for ch in item["word"]) for item in plain_items)
+    plain_next = eng.suggest("бугин сабакка ", plain_mode)["items"]
+    assert plain_next and all(
+        not any(ch in "әғқңөұүһі" for ch in item["word"]) for item in plain_next
+    )
+    # Russian typo fixes still work in hints + slang mode, and Latin words do not trigger slang.
+    assert {"word": "короче", "kind": "fix"} in eng.suggest("корочч", plain_mode)["items"]
+    assert eng.suggest("экзамен python", plain_mode)["items"] == []
+
+    # With autocorrect + restore_letters on, completions keep consistent Kazakh letters.
+    with_restore = eng.suggest("бар", Settings(autocorrect=True, suggest_slang=True))["items"]
+    assert any(i["word"] == "барам" or "ң" in i["word"] for i in with_restore)
+
+    # Merging never drops the #1 slang item even when it overlaps past truncation cutoff.
+    from engine import _merge_slang
+
+    items = [
+        {"word": "w1", "kind": "next"},
+        {"word": "w2", "kind": "next"},
+        {"word": "блмим", "kind": "next"},
+    ]
+    merged = _merge_slang(items, ["блмим", "крч"], "next", 3)
+    assert [i["word"] for i in merged] == ["w1", "блмим", "крч"]
+    assert [i["word"] for i in _merge_slang(items, ["блмим"], "next", 1)] == ["w1"]
+
+
+@pytest.mark.parametrize(
+    "bad", [None, {"x": 1}, {"autocorrect": 1}, {"suggest_slang": 1}, {"margin": 9}, {"count": 0}]
+)
 def test_bad_settings_are_rejected(bad: object) -> None:
     with pytest.raises(ValueError, match="settings"):
         Settings.parse(bad)

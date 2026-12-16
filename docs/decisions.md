@@ -205,3 +205,15 @@ code every answer goes through, not in the model, so the list can grow without r
 roots match only at the start of a word or after a prefix, because plain substrings block
 ordinary words (`хлеб`, `корабля`, `тихую`, Kazakh `көтеру`). It blocks 72 of the 111,488 words of
 the shared model. Quality numbers are not rerun: these words are rare and never the right fix.
+
+## 2026-12-17 Slang suggestions are an opt-in switch
+
+Part of the team saw the keyboard as a helper that speaks the writer's chat language, not only
+one that restores letters. A first step (#59): a "Suggest slang" switch on the site, off by
+default. It offers slang for a standard word (`короче` -> `крч`, `білмеймін` -> `блмим`) and slang
+that fits the phrase, ranked by n-gram continuation and TF-IDF over a hand-made list of slang
+cues (`slang_lexicon.py`). Swear words and names are never offered. With the switch off every
+answer is the same as before (checked on 17 phrases against the shared model); it adds about
+2 MB and 0.2 s to loading. The extension does not use it yet. It was not evaluated: the final
+test stays as it was, and the cue list still needs a native speaker's check. Adapting to one
+writer's own style is a separate idea, not done.
