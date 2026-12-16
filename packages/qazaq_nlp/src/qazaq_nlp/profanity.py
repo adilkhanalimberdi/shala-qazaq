@@ -56,6 +56,7 @@ _PATTERNS = re.compile(
         [
             # Russian. `ё` is read as `е` before matching.
             r"пизд",
+            r"^пизь",
             r"пзд",
             r"пезд",
             r"залуп",
@@ -67,6 +68,11 @@ _PATTERNS = re.compile(
             rf"^(?:{_EB_PREFIXES})еб",
             r"^еб(?:а[лнтшк]|л|н|у|ет|ись|ыр|ок)",  # not `ебі`, Kazakh "knack"
             r"^еба+$",
+            # Chat spellings with `й` or `и` for `е` (`зайбал`, `заибал`), only after a prefix and
+            # before a swear ending: not `наиболее`, `шайба`, Kazakh `айбалта`, `ибалы`.
+            rf"^(?:{_EB_PREFIXES})(?:й|и|йе|йо)б(?:а[лнтшк]|у|ну|л|ок|ись)",
+            r"^йоб",
+            r"^[её]пт(?:а|ь)?$",
             r"^гр[её]бан",
             r"^бля+(?:$|д|т)",  # not `корабля`
             r"^су(?:ка|ки|ку|кой|ке|кам|ками|ках)$",
