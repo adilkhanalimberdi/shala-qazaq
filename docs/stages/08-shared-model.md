@@ -65,7 +65,8 @@ docker build -t shala-qazaq-shared .
 docker run --rm -p 7860:7860 shala-qazaq-shared
 ```
 
-Страница показывает значок «общая модель», `/api/health` отвечает `"model": "shared"`. Как
+Какая модель работает, видно только в `/api/health` (`"model": "shared"`) и в цифрах на
+вкладке «О модели». Значка на странице нет: людям это знать не нужно. Как
 выложить в Space: `docs/public-demo.md`.
 
 ## Где модель работает
