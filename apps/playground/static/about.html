@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shala Qazaq: о проекте</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/page.css">
+  <script src="/about.js"></script>
+  <script src="/page.js"></script>
+</head>
+<body>
+  <!-- The Russian text below is what shows without JavaScript; about.js holds all three languages. -->
+  <header>
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Shala Qazaq</a>
+    <div class="languages" role="group" aria-label="Язык">
+      <button type="button" data-lang="kk" lang="kk">Қаз</button>
+      <button type="button" data-lang="ru" lang="ru">Рус</button>
+      <button type="button" data-lang="en" lang="en">Eng</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 data-text="title">О проекте</h1>
+    <p class="lead" data-text="lead">Shala Qazaq помогает писать на смешанном казахско-русском так,
+      как пишут в чатах: возвращает казахские буквы, исправляет опечатки и подсказывает слова. Это
+      студенческий проект SDU для курса NLP (INF 376).</p>
+
+    <h2 data-text="whatTitle">Что умеет</h2>
+    <ul>
+      <li data-text="whatLetters">Возвращает казахские буквы: калай → қалай, жаксы → жақсы.</li>
+      <li data-text="whatTypos">Исправляет явные опечатки: отрмын → отырмын. Если не уверена,
+        только предлагает.</li>
+      <li data-text="whatComplete">Дописывает слово и подсказывает следующее: кал → қалай.</li>
+      <li data-text="whatSlang">Не трогает сленг: «крч» остаётся, «короче» появляется только в
+        подсказках.</li>
+    </ul>
+
+    <h2 data-text="howTitle">Как работает</h2>
+    <p data-text="howNote">Только классические методы обработки языка, без нейросетей. Каждое
+      законченное слово проходит пять шагов и меняется, только если замена явно вероятнее того, что
+      напечатано:</p>
+    <ol>
+      <li data-text="howGuard">Латиницу, капс, имена и сленг не трогает.</li>
+      <li data-text="howLetters">Убирает из слова казахские буквы (қалай → калай) и по этому
+        скелету находит варианты. N-граммная модель и язык соседних слов выбирают лучший.</li>
+      <li data-text="howForms">Незнакомые формы собирает из основы и окончания по закону
+        сингармонизма.</li>
+      <li data-text="howTypos">Для опечаток ищет похожие слова по буквенным n-граммам (TF-IDF) и
+        сравнивает взвешенным расстоянием Левенштейна: «к» вместо «қ» стоит намного дешевле
+        случайной опечатки.</li>
+      <li data-text="howUnsure">Если не уверена, оставляет слово и показывает подсказки.</li>
+    </ol>
+
+    <h2 data-text="accuracyTitle">Насколько точно</h2>
+    <p data-text="accuracyTest">Проверка один раз на 1 379 словах из чата, который программа не
+      видела: после автозамены верны 92.0% слов (без неё 91.8%: почти все слова в чате и так
+      правильные). Правильная форма ошибочного слова первая в 38.9% случаев, в первой тройке в
+      42.5%. Правильные слова портятся в 2.0% случаев.</p>
+    <p data-text="accuracyLetters">Казахские буквы на 346 размеченных словах возвращаются в 99.3%
+      случаев.</p>
+    <p data-text="accuracyLesson">Главный урок: в чате важнее не портить правильные слова, чем
+      исправить побольше.</p>
+    <p data-text="accuracyOnline">Модель на этом сайте знает только общий язык чатов и открытые
+      тексты, без самих сообщений и имён. Точность у неё почти та же, что у полной модели.</p>
+
+    <h2 data-text="extensionTitle">Расширение для Chrome</h2>
+    <p data-text="extensionNote">То же самое работает в любом поле ввода в Chrome. По умолчанию
+      расширение выключено везде и включается для отдельного сайта.</p>
+
+    <h2 data-text="teamTitle">Команда</h2>
+    <p data-text="teamNote">Три студента SDU, курс NLP (INF 376), 2026. Данные собирали из своих
+      чатов и через опрос survey.alimberdi.tech. Переписка не покидает компьютеры команды.</p>
+
+    <p class="links">
+      <a href="/" data-text="tryLink">Попробовать</a>
+      <a href="/privacy" data-text="privacyLink">Конфиденциальность</a>
+    </p>
+  </main>
+</body>
+</html>

@@ -23,33 +23,6 @@ const GROUPS = [
   ]],
 ];
 const RANGE_TAB = "Тонко";
-const ABOUT_TAB = "О модели";
-
-// Numbers from research/final (the real test, run once) and research/autocorrect (dev).
-const ABOUT = [
-  ["Что делает", "Возвращает казахские буквы (калай → қалай), исправляет опечатки, дописывает " +
-    "слово и подсказывает следующее. Сленг не трогает, только предлагает полную форму."],
-  ["Как", "Частоты слов, n-граммы до трёх слов, поиск похожих слов по буквенным " +
-    "n-граммам (TF-IDF) и взвешенное расстояние Левенштейна. Без нейросетей."],
-  ["Насколько точно", "Проверка на 1 379 словах из чата, который программа не видела: после " +
-    "автозамены верны 92.0% слов (без неё 91.8%, почти все слова и так правильные). Правильная " +
-    "форма первая в 38.9% случаев и в первой тройке в 42.5%, правильных слов меняет 2.0%. На " +
-    "346 словах dev, где больше казахских букв: 93.6% и 97.0%."],
-  ["Что видит программа", "Только текст до курсора. Ничего не сохраняет и не пишет в журнал."],
-];
-// The accuracy to show when the server runs a model other than the full one (`/api/health`).
-const MODEL_ACCURACY = {
-  public: ["Насколько точно", "Модель учится только " +
-    "на открытых текстах (Википедия, новости), без чатов. На 346 словах dev верны 81.2% слов, " +
-    "правильная форма первая в 86.8% случаев и в первой тройке в 91.9%. Опечатки из чатов " +
-    "знает хуже."],
-  shared: ["Насколько точно", "Модель учится на открытых текстах и на " +
-    "общем языке наших чатов: только слова и сочетания, которые встречаются хотя бы в 5 " +
-    "сообщениях из двух чатов и больше, без имён и без самих сообщений. На 346 словах dev " +
-    "верны 81.8% слов, правильная форма первая в 93.6% случаев и в первой тройке в 96.2%, " +
-    "правильные слова портятся в 1.1% случаев."],
-};
-
 const RANGES = [
   ["margin", "Осторожность с буквами", "Чем больше, тем увереннее должна быть, чтобы менять.", 0, 4, 0.5],
   ["typo_reach", "Смелость с опечатками", "Чем больше, тем дальше слово от набранного она готова заменить.", 0, 2, 0.1],
@@ -162,6 +135,7 @@ async function finishWord(end) {
   if (answer.result !== answer.word) {
     replace(start, end, answer.result);
     lastChange = { start, from: answer.word, to: answer.result };
+    flashWord(start, start + answer.result.length);
   }
   addToLog(answer, start);
   refresh();
@@ -171,7 +145,13 @@ function addToLog(answer, start) {
   const changed = answer.result !== answer.word;
   const item = element("li");
   const word = element("span", "word", changed ? `${answer.word} → ` : answer.word);
-  if (changed) word.append(element("span", "changed", answer.result));
+  if (changed) {
+    const result = element("span", "changed");
+    for (const [text, isNew] of changedLetters(answer.word, answer.result)) {
+      result.append(isNew ? element("mark", "", text) : text);
+    }
+    word.append(result);
+  }
   item.append(word, element("span", "why", REASONS[answer.reason]));
   if (changed) {
     const undo = element("button", "link", "Вернуть");
@@ -226,7 +206,9 @@ function select(index) {
 }
 
 // Where the cursor is inside the composer, measured on an invisible copy of the text.
-function cursorPosition() {
+// Where the text from `start` to `end` sits, in the field's own pixels: a hidden copy of the
+// textarea with the same font and width tells where its letters fall.
+function textBox(start, end) {
   const style = getComputedStyle(textarea);
   const copy = element("div");
   for (const name of ["font", "letterSpacing", "padding", "lineHeight", "boxSizing"]) {
@@ -236,12 +218,34 @@ function cursorPosition() {
     position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap",
     overflowWrap: "break-word", width: `${textarea.clientWidth}px`, top: "0", left: "0",
   });
-  const mark = element("span", "", "\u200b");
-  copy.append(textarea.value.slice(0, textarea.selectionStart), mark);
+  const mark = element("span", "", textarea.value.slice(start, end) || "\u200b");
+  copy.append(textarea.value.slice(0, start), mark);
   textarea.parentElement.append(copy);
-  const position = { left: mark.offsetLeft, top: mark.offsetTop + mark.offsetHeight };
+  const box = {
+    left: mark.offsetLeft, top: mark.offsetTop - textarea.scrollTop,
+    width: mark.offsetWidth, height: mark.offsetHeight,
+  };
   copy.remove();
-  return { left: position.left, top: position.top - textarea.scrollTop };
+  return box;
+}
+
+function cursorPosition() {
+  const { left, top, height } = textBox(textarea.selectionStart, textarea.selectionStart);
+  return { left, top: top + height };
+}
+
+// A short glow behind a word the program just changed; it fades out by itself (app.css).
+function flashWord(start, end) {
+  removeFlash();
+  const { left, top, width, height } = textBox(start, end);
+  const flash = element("div", "flash");
+  Object.assign(flash.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  flash.addEventListener("animationend", () => flash.remove());
+  textarea.parentElement.append(flash);
+}
+
+function removeFlash() {
+  document.querySelector(".flash")?.remove();
 }
 
 function placeSuggestions() {
@@ -336,27 +340,15 @@ textarea.addEventListener("keydown", (event) => {
 textarea.addEventListener("blur", hideSuggestions);
 textarea.addEventListener("focus", () => then(refresh));
 textarea.addEventListener("click", () => then(refresh));
-textarea.addEventListener("scroll", () => popup.hidden || placeSuggestions());
+textarea.addEventListener("scroll", () => {
+  removeFlash();
+  if (!popup.hidden) placeSuggestions();
+});
 addEventListener("resize", () => popup.hidden || placeSuggestions());
-
-// Type a sample one character at a time, so the program treats it like the writer's own typing.
-for (const chip of document.querySelectorAll(".chip")) {
-  chip.addEventListener("click", () => {
-    for (const char of chip.textContent) {
-      then(async () => {
-        const end = textarea.value.length;
-        textarea.value += char;
-        textarea.setSelectionRange(end + 1, end + 1);
-        if (SEPARATOR.test(char)) await finishWord(end);
-      });
-    }
-    then(refresh);
-    textarea.focus();
-  });
-}
 
 document.querySelector("#clear").addEventListener("click", () => {
   textarea.value = "";
+  removeFlash();
   log.replaceChildren();
   hideSuggestions();
   empty.hidden = false;
@@ -393,25 +385,6 @@ function rangeRow([name, label, note, min, max, step]) {
   return row;
 }
 
-function aboutRow([title, text]) {
-  const row = element("section", "about");
-  row.append(element("h3", "", title), element("p", "", text));
-  return row;
-}
-
-// A copy that runs another model quotes its own numbers in the about tab, and says nothing else.
-async function showModelAccuracy() {
-  const response = await fetch("/api/health");
-  if (!response.ok) return;
-  const health = await response.json();
-  const about = MODEL_ACCURACY[health.model ?? (health.public ? "public" : "full")];
-  if (!about) return;
-  const accuracy = [...document.querySelectorAll(".about")].find(
-    (row) => row.firstChild.textContent === about[0],
-  );
-  accuracy?.replaceWith(aboutRow(about));
-}
-
 function openTab(title) {
   for (const tab of document.querySelectorAll("#tabs button")) {
     tab.setAttribute("aria-selected", tab.textContent === title);
@@ -425,7 +398,6 @@ function buildSettings() {
   const tabs = [
     ...GROUPS.map(([title, switches]) => [title, switches.map(switchRow)]),
     [RANGE_TAB, RANGES.map(rangeRow)],
-    [ABOUT_TAB, ABOUT.map(aboutRow)],
   ];
   for (const [title, rows] of tabs) {
     const tab = element("button", "", title);
@@ -480,5 +452,3 @@ setTheme(stored("theme", "dark"));
 buildSettings();
 showSettings();
 then(refresh);
-// Without an answer the page keeps the full model's numbers; nothing else depends on it.
-showModelAccuracy().catch(() => {});
