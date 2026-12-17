@@ -5,7 +5,7 @@ No model and no data are needed, so the extension can be tried and tested anywhe
 Usage (from the repo root):
     uv run --project packages/qazaq_nlp python apps/extension/test/stub_server.py
 
-The API listens on http://127.0.0.1:8765 (where the extension looks by default) and a test
+The API listens on http://127.0.0.1:8765 (type it in the popup under Advanced) and a test
 page with every kind of field on http://127.0.0.1:8766. Turn the extension on for that page in
 its popup and type `калай `, `менин ` or `кал`.
 """
