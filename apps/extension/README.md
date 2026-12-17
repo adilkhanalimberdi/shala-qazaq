@@ -28,7 +28,9 @@ the shared model (the chats' common language, `research/share`). The server sett
 **Advanced** in the popup; they open by themselves when the server does not answer.
 
 To use the full model on this computer instead, start the local server, open **Advanced** and
-type `http://127.0.0.1:8765` (or `http://localhost:8765`), then press **Check**:
+type `http://127.0.0.1:8765` (or `http://localhost:8765`), then press **Check**. Chrome asks
+once for access to this computer: the manifest lists only the team's server, so installing the
+extension asks about nothing else.
 
 ```bash
 uv run --project packages/qazaq_nlp python apps/playground/server.py
@@ -94,8 +96,8 @@ A word you took back with Backspace is not fixed again while you stay in that fi
   and their CORS and CSP rules do not apply.
 - Nothing typed is logged, in the extension or in the server.
 - The extension asks for `storage`, `activeTab` (so the popup knows the current site),
-  `scripting`, the team's server and the local server. Sites are optional host permissions,
-  granted one by one, so installing it shows no "all websites" warning.
+  `scripting` and the team's server. Sites and any other server (one on this computer too) are
+  optional host permissions, granted one by one, so installing it names only the team's server.
 
 ## How it works
 

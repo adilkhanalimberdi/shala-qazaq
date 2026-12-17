@@ -10,12 +10,9 @@ export const DEFAULTS = Object.freeze({
   sites: {},
 });
 
-// Servers the manifest may reach without asking (`host_permissions`).
-const KNOWN_SERVERS = new Set([
-  DEFAULT_SERVER,
-  "http://127.0.0.1:8765",
-  "http://localhost:8765",
-]);
+// Servers the manifest may reach without asking (`host_permissions`). A server on this computer
+// is asked for when the writer types it, so installing the extension shows only the team's one.
+const KNOWN_SERVERS = new Set([DEFAULT_SERVER]);
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 /** The stored values with defaults filled in; wrong types fall back to the default. */
