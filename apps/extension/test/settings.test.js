@@ -73,10 +73,13 @@ describe("normalizeServer", () => {
 });
 
 describe("permissionFor", () => {
-  test("needs nothing for servers in the manifest", () => {
+  test("needs nothing for the team's server, the only one in the manifest", () => {
     assert.equal(permissionFor(DEFAULT_SERVER), null);
-    assert.equal(permissionFor("http://127.0.0.1:8765"), null);
-    assert.equal(permissionFor("http://localhost:8765"), null);
+  });
+
+  test("asks for a server on this computer when it is typed", () => {
+    assert.equal(permissionFor("http://127.0.0.1:8765"), "http://127.0.0.1/*");
+    assert.equal(permissionFor("http://localhost:8765"), "http://localhost/*");
   });
 
   test("asks for any other server", () => {

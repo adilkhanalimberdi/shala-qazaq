@@ -131,8 +131,7 @@ Fix and suggest words while the user types mixed Kazakh-Russian text, on the sit
 | `activeTab` | Lets the popup read the current site's address, so the user can turn the extension on or off for that site. |
 | `scripting` | Runs the extension's own script only on the sites the user turned on and allowed, including tabs that are already open. |
 | Host permission `https://shala.alimberdi.tech/*` | The extension's own server. It receives the line being typed and answers with fixes and suggestions. |
-| Host permissions `http://127.0.0.1:8765/*`, `http://localhost:8765/*` | Optional local server on the user's own computer, for people who run the model themselves. |
-| Optional host permissions `https://*/*`, `http://*/*` | Never granted up front. When the user turns the extension on for a site, Chrome asks for that one site only; turning it off gives the access back. Also asked for one address if the user types a different server in the popup. |
+| Optional host permissions `https://*/*`, `http://*/*` | Never granted up front. When the user turns the extension on for a site, Chrome asks for that one site only; turning it off gives the access back. Also asked for one address if the user types a different server in the popup, for example a server on their own computer. |
 
 In the dashboard the host field takes one text: paste the rows from "Host permission" down, one per
 line.

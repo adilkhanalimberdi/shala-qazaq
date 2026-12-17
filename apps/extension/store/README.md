@@ -9,7 +9,7 @@
 uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
 ```
 
-Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.4.1.
+Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.4.2.
 
 ## 2. Загрузить
 
