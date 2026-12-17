@@ -14,6 +14,7 @@ site up front: headless Chromium cannot click "Allow" in Chrome's own prompt.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import shutil
 import sys
@@ -22,6 +23,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Page, Worker, sync_playwright
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from stub_server import FakeEngine, serve
 
@@ -197,7 +199,11 @@ def run_site_switch(
     """The popup's "On this site" switch, as if it was opened on the test site."""
     set_storage(worker, {"paused": False})
     popup = context.new_page()
-    popup.add_init_script(f"chrome.tabs.query = async () => [{{ url: '{origin}/' }}];")
+    # As if opened from the test site's tab: the popup checks that tab can run scripts.
+    tab_id = worker.evaluate(f"async () => (await chrome.tabs.query({{url: '{origin}/*'}}))[0].id")
+    popup.add_init_script(
+        f"chrome.tabs.query = async () => [{{ id: {tab_id}, url: '{origin}/' }}];"
+    )
     popup.goto(f"chrome-extension://{extension_id}/popup.html")
     switch = popup.locator("#site")
     wait_for(lambda: switch.is_checked(), popup)
@@ -220,6 +226,28 @@ def run_site_switch(
     page.reload()
     check("a site turned on works after a reload", fixes_letters(page))
     popup.close()
+
+
+def run_closed_page(context: BrowserContext, worker: Worker, extension_id: str) -> None:
+    """A web address Chrome lets no extension run on (its store, an error page): the popup says so
+    instead of offering a switch that would do nothing. An error page needs no network."""
+    closed = context.new_page()
+    # Nothing listens there: the load fails, and Chrome shows its error page in the tab.
+    with contextlib.suppress(PlaywrightError):
+        closed.goto("http://127.0.0.1:9/")
+    url = "http://127.0.0.1:9/"
+    # The newest tab: without access to that address the worker cannot filter tabs by it.
+    tab_id = worker.evaluate(
+        "async () => Math.max(...(await chrome.tabs.query({})).map(t => t.id))"
+    )
+    popup = context.new_page()
+    popup.add_init_script(f"chrome.tabs.query = async () => [{{ id: {tab_id}, url: '{url}' }}];")
+    popup.goto(f"chrome-extension://{extension_id}/popup.html")
+    switch = popup.locator("#site")
+    ready = wait_for(lambda: popup.locator("#site-note").text_content() != "", popup)
+    check("a page closed to extensions has no site switch", ready and switch.is_disabled())
+    popup.close()
+    closed.close()
 
 
 def run(shots: Path | None) -> None:
@@ -290,6 +318,7 @@ def run(shots: Path | None) -> None:
         popup.click("button[type=submit]")
         check("popup refuses plain http to another computer", "Нужен адрес" in status.inner_text())
         run_site_switch(context, worker, extension_id, page, origin, engine)
+        run_closed_page(context, worker, extension_id)
         context.close()
     api.shutdown()
     site.shutdown()

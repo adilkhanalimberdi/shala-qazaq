@@ -82,6 +82,9 @@ A word you took back with Backspace is not fixed again while you stay in that fi
 
 ## Privacy
 
+- On pages Chrome keeps every extension off (its store, `chrome://`, other extensions, the PDF
+  viewer) the popup offers no switch. It asks Chrome instead of keeping a list: with `activeTab`
+  it runs an empty script in the tab, and a refusal means the page is closed.
 - Off by default on every site, and without access to any. Turning a site on in the popup asks
   Chrome for that one site (`chrome.permissions.request`); turning it off gives the access back.
   The background worker registers the page script only for sites that are on and allowed

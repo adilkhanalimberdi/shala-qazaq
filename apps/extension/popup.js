@@ -35,14 +35,29 @@ async function save(changes) {
   render();
 }
 
-// The page in the current tab. The popup sees its address thanks to `activeTab`.
+// The site of the page in the current tab, or null when the extension cannot work there.
+// The popup sees its address thanks to `activeTab`.
 async function currentOrigin() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let url;
   try {
-    const url = new URL(tab?.url ?? "");
-    return isWebOrigin(url.origin) ? url.origin : null;
+    url = new URL(tab?.url ?? "");
   } catch {
     return null;
+  }
+  if (!isWebOrigin(url.origin)) return null;
+  return (await canRunOn(tab.id)) ? url.origin : null;
+}
+
+// Chrome keeps every extension off some web pages too: its own store, for one. Rather than keep a
+// list, the popup asks Chrome: `activeTab` lets it run a script in this tab, and this one does
+// nothing at all. A refusal is the answer, not a failure.
+async function canRunOn(tabId) {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, func: () => true });
+    return true;
+  } catch {
+    return false;
   }
 }
 
