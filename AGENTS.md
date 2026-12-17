@@ -56,7 +56,7 @@ uv run --project packages/qazaq_nlp python apps/playground/server.py    # http:/
 
 # Extension
 cd apps/extension && node --test
-uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py   # store zip in dist/
+uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py   # Chrome and Firefox zips in dist/
 
 # Web
 cd apps/survey-web

@@ -6,9 +6,9 @@ Not part of CI (it downloads a browser). Run from the repo root:
     uv run --project packages/qazaq_nlp --with playwright==1.65.3 \\
         python apps/extension/test/e2e.py --shots <folder for screenshots>
 
-The extension is copied to a temporary folder and its manifest gets the stub server's random
-port, so a real server on 8765 does not get in the way. The copy is also allowed on the test
-site up front: headless Chromium cannot click "Allow" in Chrome's own prompt.
+The stub server listens on random ports, so a real server on 8765 does not get in the way. The
+extension is copied to a temporary folder, and the copy is allowed on 127.0.0.1 up front:
+headless Chromium cannot click "Allow" in Chrome's own prompt.
 """
 
 from __future__ import annotations
@@ -30,6 +30,10 @@ from stub_server import FakeEngine, serve
 EXTENSION = Path(__file__).resolve().parents[1]
 SETTLE_MS = 600  # longer than the debounce plus a local answer
 
+# Patterns carry no port (see sitePattern in lib/settings.js), so this one pattern covers the
+# stub API and the test site.
+LOCAL_PATTERN = "http://127.0.0.1/*"
+
 failures: list[str] = []
 
 
@@ -39,12 +43,12 @@ def check(name: str, ok: bool) -> None:
         failures.append(name)
 
 
-def copy_extension(target: Path, api_port: int, site: str) -> Path:
+def copy_extension(target: Path) -> Path:
     folder = target / "extension"
     shutil.copytree(EXTENSION, folder, ignore=shutil.ignore_patterns("test", "tools"))
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8"))
-    manifest["host_permissions"] += [f"http://127.0.0.1:{api_port}/*", f"{site}/*"]
+    manifest["host_permissions"].append(LOCAL_PATTERN)
     manifest_path.write_text(json.dumps(manifest, indent=2), "utf-8")
     return folder
 
@@ -219,7 +223,7 @@ def run_site_switch(
     check("a site turned off is not touched after a reload", quiet)
 
     switch.check()
-    on = wait_for(lambda: registered(worker) == [f"{origin}/*"], popup)
+    on = wait_for(lambda: registered(worker) == [LOCAL_PATTERN], popup)
     check("turning the site on registers the script again", on)
     pending = worker.evaluate("() => chrome.storage.local.get('pendingSite')")
     check("nothing is left pending after the switch", pending == {})
@@ -255,7 +259,7 @@ def run(shots: Path | None) -> None:
     api, site = serve(engine, 0, 0)
     origin = f"http://127.0.0.1:{site.server_port}"
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as playwright:
-        extension = copy_extension(Path(temp), api.server_port, origin)
+        extension = copy_extension(Path(temp))
         context: BrowserContext = playwright.chromium.launch_persistent_context(
             str(Path(temp) / "profile"),
             channel="chromium",
@@ -276,7 +280,7 @@ def run(shots: Path | None) -> None:
         check("off by default: nothing is sent", engine.calls == 0)
 
         set_storage(worker, {"sites": {origin: True}})
-        on = wait_for(lambda: registered(worker) == [f"{origin}/*"], page)
+        on = wait_for(lambda: registered(worker) == [LOCAL_PATTERN], page)
         check("the script is registered for this site only", on)
         check("the open tab starts without a reload", fixes_letters(page))
         run_textarea_checks(page, engine, shots)

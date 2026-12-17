@@ -33,8 +33,8 @@ const TEXTS = {
     accuracyLesson: "Басты сабақ: чатта көп түзетуден гөрі дұрыс сөздерді бұзбау маңыздырақ.",
     accuracyOnline: "Бұл сайттағы модель тек чаттардың ортақ тілін және ашық мәтіндерді біледі, " +
       "хабарламалар мен есімдерсіз. Дәлдігі толық модельмен шамалас.",
-    extensionTitle: "Chrome кеңейтпесі",
-    extensionNote: "Дәл осылай Chrome-дағы кез келген енгізу өрісінде жұмыс істейді. Әдепкі " +
+    extensionTitle: "Браузер кеңейтпесі",
+    extensionNote: "Дәл осылай Chrome мен Firefox-тағы кез келген енгізу өрісінде жұмыс істейді. Әдепкі " +
       "бойынша барлық сайтта өшірулі, жеке сайт үшін қосылады.",
     dataTitle: "Деректер",
     dataNote: "Модель шын чаттардағы хат-хабардан және survey.alimberdi.tech сауалнамасының " +
@@ -75,9 +75,9 @@ const TEXTS = {
       "побольше.",
     accuracyOnline: "Модель на этом сайте знает только общий язык чатов и открытые тексты, без " +
       "самих сообщений и имён. Точность у неё почти та же, что у полной модели.",
-    extensionTitle: "Расширение для Chrome",
-    extensionNote: "То же самое работает в любом поле ввода в Chrome. По умолчанию расширение " +
-      "выключено везде и включается для отдельного сайта.",
+    extensionTitle: "Расширение для браузера",
+    extensionNote: "То же самое работает в любом поле ввода в Chrome и Firefox. По умолчанию " +
+      "расширение выключено везде и включается для отдельного сайта.",
     dataTitle: "Данные",
     dataNote: "Модель училась на настоящих чатах и ответах опроса survey.alimberdi.tech. Сама " +
       "переписка не покидает компьютеры команды.",
@@ -118,9 +118,9 @@ const TEXTS = {
     accuracyOnline: "The model on this site knows only the common language of the chats and " +
       "public texts, without the messages themselves or names. It is almost as accurate as the " +
       "full model.",
-    extensionTitle: "Chrome extension",
-    extensionNote: "The same works in any text field in Chrome. The extension is off on every " +
-      "site by default and you turn it on per site.",
+    extensionTitle: "Browser extension",
+    extensionNote: "The same works in any text field in Chrome and Firefox. The extension is off on " +
+      "every site by default and you turn it on per site.",
     dataTitle: "Data",
     dataNote: "The model learned from real chats and the answers to the survey at " +
       "survey.alimberdi.tech. The messages themselves never leave the team's computers.",

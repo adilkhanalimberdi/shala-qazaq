@@ -63,9 +63,14 @@ export function permissionFor(server) {
   return `${server}/*`;
 }
 
-/** The permission and script pattern for every page of a site. */
+/**
+ * The permission and script pattern for every page of a site. Without the port: Firefox's
+ * patterns cannot hold one, and in both browsers a pattern without a port covers every port.
+ * The page script still checks the exact site (with its port) before it does anything.
+ */
 export function sitePattern(origin) {
-  return `${origin}/*`;
+  const url = new URL(origin);
+  return `${url.protocol}//${url.hostname}/*`;
 }
 
 /** The site of a permission pattern such as "https://example.com/*", or null for any other. */
