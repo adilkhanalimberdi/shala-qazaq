@@ -37,7 +37,8 @@ FIREFOX_ID = "shala-qazaq@alimberdi.tech"
 # The first versions that ask the user's consent for the data an add-on sends
 # (data_collection_permissions): with them no consent screen of our own is needed.
 FIREFOX_MIN_VERSION = "140.0"
-FIREFOX_ANDROID_MIN_VERSION = "142.0"
+# No `gecko_android` key: with it AMO marks the add-on for Firefox for Android and locks that
+# choice. The extension is not checked on phones, so it is offered on desktop only.
 # What leaves the browser, in Mozilla's words, the same two kinds as in the Chrome Web Store form:
 # the line being typed is a chat message being written ("personalCommunications"), read from a
 # field on the page ("websiteContent"). The server keeps none of it, but sending counts too.
@@ -67,7 +68,6 @@ def firefox_manifest(manifest: dict) -> dict:
             "strict_min_version": FIREFOX_MIN_VERSION,
             "data_collection_permissions": {"required": FIREFOX_DATA},
         },
-        "gecko_android": {"strict_min_version": FIREFOX_ANDROID_MIN_VERSION},
     }
     return out
 

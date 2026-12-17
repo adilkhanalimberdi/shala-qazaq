@@ -92,7 +92,8 @@ The code is the same; `pack.py` changes only the manifest (`firefox_manifest`):
 - `browser_specific_settings.gecko`: the add-on id `shala-qazaq@alimberdi.tech` (it can never
   change) and `data_collection_permissions`, the data Firefox names at install and asks consent
   for: personal communications and website content, the same two as in the Chrome form.
-  Firefox 140 (142 on Android) is the first with that consent screen, so it is the minimum.
+  Firefox 140 is the first with that consent screen, so it is the minimum.
+- No `gecko_android`: with it AMO offers the add-on on Firefox for Android and locks that choice.
 - No `minimum_chrome_version`.
 
 Two things in the code are there for Firefox: site patterns carry no port (`sitePattern`), as
