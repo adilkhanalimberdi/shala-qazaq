@@ -13,10 +13,10 @@
 | Расширение для Firefox | ссылка появится после проверки Mozilla (пока zip, как поставить: ниже) |
 | Опрос, через который собирали данные | https://survey.alimberdi.tech |
 
-**Поставить расширение из zip.** Chrome: распаковать `shala-qazaq-extension-0.5.0.zip` в папку,
+**Поставить расширение из zip.** Chrome: распаковать `shala-qazaq-extension-0.5.1.zip` в папку,
 открыть `chrome://extensions`, включить «Режим разработчика», нажать «Загрузить распакованное» и
 выбрать папку. Firefox: открыть `about:debugging#/runtime/this-firefox`, «Загрузить временное
-дополнение…» и выбрать `shala-qazaq-extension-0.5.0-firefox.zip` (до перезапуска Firefox). Потом на
+дополнение…» и выбрать `shala-qazaq-extension-0.5.1-firefox.zip` (до перезапуска Firefox). Потом на
 нужном сайте открыть значок расширения и включить «На этом сайте».
 
 ## Защита

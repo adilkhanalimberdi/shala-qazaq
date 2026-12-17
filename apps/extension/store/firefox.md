@@ -11,8 +11,9 @@ uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py --unpack
 cd dist/shala-qazaq-extension-<версия>-firefox && npx web-ext@10.8.0 lint
 ```
 
-В магазин идёт `dist/shala-qazaq-extension-<версия>-firefox.zip`. Линтер должен показать 0 ошибок:
-это та же проверка, которую AMO делает при загрузке.
+В магазин идёт `dist/shala-qazaq-extension-<версия>-firefox.zip`. Линтер должен показать 0 ошибок
+(одно предупреждение про Android ожидаемо, см. ниже): это та же проверка, которую AMO делает
+при загрузке.
 
 Проверить у себя: в Firefox открыть `about:debugging#/runtime/this-firefox`, **Загрузить временное
 дополнение…** (Load Temporary Add-on…), выбрать `manifest.json` в папке
@@ -30,10 +31,13 @@ cd dist/shala-qazaq-extension-<версия>-firefox && npx web-ext@10.8.0 lint
 
 1. **Submit a New Add-on.**
 2. Где распространять: **On this site** (в каталоге AMO, его найдут в поиске).
-3. Загрузить `...-firefox.zip`. Галочки платформ: **Firefox** да, **Firefox for Android** пока
-   нет. На телефоне расширение не проверено, это можно добавить позже.
-4. AMO сразу прогонит автоматическую проверку. Предупреждения можно прочитать, ошибок быть не
-   должно.
+3. Загрузить `...-firefox.zip`. Галочки платформ: **Firefox** да, **Firefox for Android** нет.
+   Её не нужно снимать руками: в манифесте нет ключа `gecko_android`, и AMO сам ставит только
+   компьютер. Если галочка Android серая и стоит, в zip попал этот ключ, тогда сборка старая.
+   На телефоне расширение не проверено.
+4. AMO сразу прогонит автоматическую проверку. Ошибок быть не должно. Будет одно предупреждение
+   `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` про Firefox for Android: на Android мы не
+   выходим, его можно пропустить.
 5. Вопрос про исходники (**Do you need to submit source code?**): **No**. Код обычный
    JavaScript без сборки и сжатия, AMO видит его как есть.
 
@@ -66,7 +70,9 @@ https://shala.alimberdi.tech
 
 **Notes to Reviewer:** текст из раздела «Notes to reviewer» ниже. Его видит только проверяющий.
 
-**Screenshots** (1280×800, те же, что в Chrome), по порядку, с подписями:
+**Screenshots** (1280×800, те же, что в Chrome). В форме отправки их нет: AMO просит их уже
+после отправки, на странице **Edit Product Page** (Изменить страницу продукта), раздел
+**Images** / **Media**. Там же можно поправить описание. По порядку, с подписями:
 
 1. `screenshot-1-letters.png`: Kazakh letters come back on space.
 2. `screenshot-2-suggestions.png`: Suggestions under the cursor.
