@@ -11,7 +11,7 @@
 uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
 ```
 
-Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.5.0 (рядом `...-firefox.zip` для Firefox).
+Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.5.1 (рядом `...-firefox.zip` для Firefox).
 
 ## 2. Загрузить
 
