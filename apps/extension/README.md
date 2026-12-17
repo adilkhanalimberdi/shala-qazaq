@@ -1,11 +1,12 @@
-# Chrome extension
+# Browser extension (Chrome and Firefox)
 
 The keyboard helper on any website: autocorrect on space (`калай → қалай`), and a small strip
 of suggestions under the caret (fixes, word completions, next words). It is a thin client: the
 models stay in Python and run in the playground server. The extension sends the text before the
 caret and shows the answer.
 
-Manifest V3, plain JavaScript, no build step, no dependencies.
+Manifest V3, plain JavaScript, no build step, no dependencies. One code for Chrome and Firefox;
+only the manifest differs, and `tools/pack.py` writes the Firefox one (see Firefox below).
 
 ## Load it
 
@@ -17,6 +18,11 @@ Manifest V3, plain JavaScript, no build step, no dependencies.
 5. Turn on **On this site** (**На этом сайте**). It is off on every site until you do this.
 
 After you change the code, press the reload button on the extension card and reload the page.
+
+In Firefox, build the Firefox copy first (`pack.py --unpacked`, see Publish), then open
+`about:debugging#/runtime/this-firefox`, **Load Temporary Add-on…** and pick `manifest.json` in
+`dist/shala-qazaq-extension-<version>-firefox`. A temporary add-on stays until Firefox restarts;
+**Reload** on its card picks up a new build.
 
 The popup and the guide speak Kazakh, Russian and English: the browser's language first, then
 whatever the writer picks with **Қаз / Рус / Eng** at the bottom of the popup.
@@ -53,19 +59,44 @@ It also serves a test page on http://127.0.0.1:8766 with every kind of field.
 
 ## Publish
 
-Zip the files Chrome needs (no tests, no tools) for the Chrome Web Store:
+Zip the files a browser needs (no tests, no tools), for the Chrome Web Store and for
+addons.mozilla.org:
 
 ```bash
-uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
+uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py --unpacked
 ```
 
-It writes `dist/shala-qazaq-extension-<version>.zip`. The store listing is ready in
+It writes `dist/shala-qazaq-extension-<version>.zip` (Chrome) and
+`dist/shala-qazaq-extension-<version>-firefox.zip` (Firefox), and with `--unpacked` a folder
+next to each to load by hand. The Chrome Web Store listing is ready in
 [`store/`](store/): texts in Russian, Kazakh and English, the privacy form answers, four
 screenshots and the promo tile, and the steps in [`store/README.md`](store/README.md). The
 privacy policy is https://shala.alimberdi.tech/privacy (`apps/playground/static/privacy.html`,
 linked from the popup).
 
 Before the store approves it, share the zip: unpack it and use **Load unpacked**.
+
+Firefox: the steps and texts for addons.mozilla.org are in
+[`store/firefox.md`](store/firefox.md). Check the build with Mozilla's own linter first:
+
+```bash
+cd dist/shala-qazaq-extension-<version>-firefox && npx web-ext@10.8.0 lint
+```
+
+### What differs in Firefox
+
+The code is the same; `pack.py` changes only the manifest (`firefox_manifest`):
+
+- The background runs as a module script (`background.scripts`): Firefox has no service worker
+  for extensions.
+- `browser_specific_settings.gecko`: the add-on id `shala-qazaq@alimberdi.tech` (it can never
+  change) and `data_collection_permissions`, the data Firefox names at install and asks consent
+  for: personal communications and website content, the same two as in the Chrome form.
+  Firefox 140 (142 on Android) is the first with that consent screen, so it is the minimum.
+- No `minimum_chrome_version`.
+
+Two things in the code are there for Firefox: site patterns carry no port (`sitePattern`), as
+Firefox patterns cannot hold one, and the texts say "the browser" where they said "Chrome".
 
 ## Keys
 
@@ -156,13 +187,25 @@ It checks that the site is off by default, the strip, Tab, Alt+2, Esc, autocorre
 Backspace undo, a late answer that must not change newer text, the `<input>` and editable div,
 the private fields, the pause and the popup.
 
+The same in Firefox, with the Firefox manifest (needs Firefox installed; Selenium fetches
+geckodriver):
+
+```bash
+uv run --project packages/qazaq_nlp --with selenium==4.54.0 \
+    python apps/extension/test/e2e_firefox.py --shots /tmp/shala-shots
+```
+
+WebDriver may not touch extension pages in Firefox, so it does not drive the popup; it checks
+the welcome page, off by default, the script on one site, autocorrect, Tab, the editable div,
+that a page Firefox keeps extensions off refuses the popup's check, and turning a site off.
+
 ## Known limits
 
 - Rich editors (Google Docs, some chat apps) are a best effort. Simple editable divs work.
 - Only the top frame of a page; editors inside iframes are not used.
 - If you type the next word before the server answers, the finished word is left as typed.
 - Autocorrect runs on space only, not on punctuation or Enter.
-- Chrome only for now (Manifest V3 with a module service worker).
+- Chrome and Firefox desktop. Firefox for Android is not checked yet.
 - Tabs that were open before the extension was installed or reloaded need a page reload.
 - The keyboard modules are web-accessible resources, so a page could tell the extension is
   installed. Chrome's `use_dynamic_url` would hide that, but it breaks module imports.

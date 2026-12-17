@@ -8,10 +8,9 @@ export const WELCOME_TEXTS = {
     lead: "Әдеттегідей жаза беріңіз: қазақ әріптері, түзетулер мен ұсыныстар өздері шығады.",
     stepsTitle: "Үш қадам",
     step1Title: "Белгішені бекітіңіз",
-    step1Note: "Мекенжай жолының оң жағындағы пазлды басып, Shala Qazaq жанындағы түйреуішті " +
-      "басыңыз.",
+    step1Note: "Мекенжай жолының оң жағындағы пазлды басып, Shala Qazaq-ты тақтаға бекітіңіз.",
     step2Title: "Керек сайтта қосыңыз",
-    step2Note: "Хат жазатын сайтты ашып, белгішені басыңыз да, «Осы сайтта» қосыңыз. Chrome " +
+    step2Note: "Хат жазатын сайтты ашып, белгішені басыңыз да, «Осы сайтта» қосыңыз. Браузер " +
       "осы сайтқа рұқсат сұрайды: «Рұқсат ету» басыңыз. Оған дейін кеңейтпе ешбір сайтты оқи алмайды.",
     step3Title: "Әдеттегідей жазыңыз",
     step3Note: "Бос орын қазақ әріптерін қайтарады, курсордың астында ұсыныстар шығады.",
@@ -36,10 +35,10 @@ export const WELCOME_TEXTS = {
     lead: "Пишите как привыкли: казахские буквы, исправления и подсказки появятся сами.",
     stepsTitle: "Три шага",
     step1Title: "Закрепите значок",
-    step1Note: "Нажмите на пазл справа от адресной строки и на булавку рядом с Shala Qazaq.",
+    step1Note: "Нажмите на пазл справа от адресной строки и закрепите Shala Qazaq на панели.",
     step2Title: "Включите на нужном сайте",
     step2Note: "Откройте сайт, где переписываетесь, нажмите на значок и включите «На этом " +
-      "сайте». Chrome спросит доступ к этому сайту: нажмите «Разрешить». До этого расширение " +
+      "сайте». Браузер спросит доступ к этому сайту: нажмите «Разрешить». До этого расширение " +
       "не может читать ни один сайт.",
     step3Title: "Пишите как обычно",
     step3Note: "Пробел вернёт казахские буквы, под курсором появятся подсказки.",
@@ -64,11 +63,11 @@ export const WELCOME_TEXTS = {
     lead: "Type the way you always do: Kazakh letters, fixes and suggestions show up by themselves.",
     stepsTitle: "Three steps",
     step1Title: "Pin the icon",
-    step1Note: "Click the puzzle piece to the right of the address bar, then the pin next to " +
-      "Shala Qazaq.",
+    step1Note: "Click the puzzle piece to the right of the address bar and pin Shala Qazaq to " +
+      "the toolbar.",
     step2Title: "Turn it on where you write",
-    step2Note: "Open the site you chat on, click the icon and switch on \"On this site\". Chrome " +
-      "asks for access to that site: press \"Allow\". Until then the extension cannot read any site.",
+    step2Note: "Open the site you chat on, click the icon and switch on \"On this site\". The " +
+      "browser asks for access to that site: press \"Allow\". Until then the extension cannot read any site.",
     step3Title: "Type as usual",
     step3Note: "Space puts the Kazakh letters back, suggestions appear under the cursor.",
     keysTitle: "Keys",
