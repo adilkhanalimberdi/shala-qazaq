@@ -6,6 +6,7 @@ import {
   permissionFor,
   readState,
   sitePattern,
+  turnedOnSites,
 } from "./lib/settings.js";
 import { applyTexts, listenForLanguage, loadLanguage, markLanguage } from "./lib/i18n.js";
 import { POPUP_TEXTS } from "./lib/popup-texts.js";
@@ -113,8 +114,10 @@ async function turnSite(on) {
 async function releaseSite() {
   const pattern = sitePattern(origin);
   const required = chrome.runtime.getManifest().host_permissions ?? [];
-  // The server's own permission stays, or the extension could no longer reach it.
+  // The server's own permission stays, or the extension could no longer reach it. So does a
+  // pattern another site still uses (the same host on another port).
   if (required.includes(pattern) || permissionFor(state.server) === pattern) return;
+  if (turnedOnSites(state.sites).some((other) => sitePattern(other) === pattern)) return;
   await chrome.permissions.remove({ origins: [pattern] });
 }
 

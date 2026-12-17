@@ -217,3 +217,15 @@ answer is the same as before (checked on 17 phrases against the shared model); i
 2 MB and 0.2 s to loading. The extension does not use it yet. It was not evaluated: the final
 test stays as it was, and the cue list still needs a native speaker's check. Adapting to one
 writer's own style is a separate idea, not done.
+
+## 2026-12-17 The extension also goes to Firefox
+
+The owner uses Firefox, and the extension's code is plain WebExtension JavaScript, so it is one
+code for both browsers. `pack.py` writes a second zip whose manifest Firefox accepts: the
+background as a module script instead of a service worker, the add-on id, and the data it sends
+(`data_collection_permissions`: personal communications and website content, as in the Chrome
+form). Firefox 140 is the minimum, the first that shows that consent itself. One fix came from
+testing in real Firefox: its site patterns cannot hold a port, so `sitePattern` drops it (a
+pattern without a port covers every port in both browsers; the page script still checks the exact
+site). Texts say "the browser" instead of "Chrome". `test/e2e_firefox.py` checks the Firefox
+build in Firefox 162. Firefox for Android is not checked yet, so it is not offered there.

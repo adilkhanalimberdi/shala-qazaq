@@ -114,7 +114,8 @@ async function doSyncSites(wake) {
     id: SCRIPT_ID,
     js: ["content.js"],
     runAt: "document_idle",
-    matches: allowed.map(sitePattern),
+    // Two sites on one host (other ports) share a pattern.
+    matches: [...new Set(allowed.map(sitePattern))],
   };
   const [registered] = await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
   if (!allowed.length) {

@@ -1,5 +1,7 @@
 # Как выложить расширение в Chrome Web Store
 
+Для Firefox (addons.mozilla.org) отдельная инструкция: [`firefox.md`](firefox.md).
+
 Всё для витрины лежит в этой папке: тексты и ответы для формы в `listing.md`, скриншоты и плитка
 рядом. В zip для магазина эта папка не попадает.
 
@@ -9,7 +11,7 @@
 uv run --project packages/qazaq_nlp python apps/extension/tools/pack.py
 ```
 
-Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.4.3.
+Получится `dist/shala-qazaq-extension-<версия>.zip`, сейчас 0.5.0 (рядом `...-firefox.zip` для Firefox).
 
 ## 2. Загрузить
 

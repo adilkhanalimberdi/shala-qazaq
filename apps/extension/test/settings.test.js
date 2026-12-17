@@ -92,6 +92,8 @@ describe("permissionFor", () => {
 describe("site patterns", () => {
   test("a site's pattern covers its pages and maps back to the site", () => {
     assert.equal(sitePattern("https://web.whatsapp.com"), "https://web.whatsapp.com/*");
+    // Firefox's patterns cannot hold a port; without one they cover every port.
+    assert.equal(sitePattern("http://localhost:3000"), "http://localhost/*");
     assert.equal(originOfPattern("https://web.whatsapp.com/*"), "https://web.whatsapp.com");
     assert.equal(originOfPattern("http://localhost:3000/*"), "http://localhost:3000");
   });

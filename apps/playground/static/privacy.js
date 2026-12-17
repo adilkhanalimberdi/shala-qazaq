@@ -6,13 +6,13 @@ const TEXTS = {
     languages: "Тіл",
     title: "Құпиялылық",
     lead: "Shala Qazaq аралас қазақша-орысша мәтіндегі сөздерді түзетеді және ұсынады. Бұл " +
-      "shala.alimberdi.tech сайты және Chrome кеңейтпесі. Терілген мәтін тек жауап беру үшін " +
+      "shala.alimberdi.tech сайты және Chrome мен Firefox-қа арналған кеңейтпе. Терілген мәтін тек жауап беру үшін " +
       "керек және ешқайда сақталмайды.",
     sentTitle: "Серверге не жіберіледі",
     sentLine: "Курсорға дейінгі ағымдағы жол, соңғы 300 таңбадан аспайды.",
     sentSettings: "Ұсыныс баптаулары: қай түзетулер қосулы екені.",
     sentNote: "Сервер түзетулер мен ұсыныстарды есептеп, бірден жауап береді. Кеңейтпе тек өзіңіз " +
-      "қосқан сайттарда жұмыс істейді: басқа сайттарға Chrome оған рұқсат бермейді. Ол құпиясөз, банк картасы, бір реттік код, пошта, телефон, " +
+      "қосқан сайттарда жұмыс істейді: басқа сайттарға браузер оған рұқсат бермейді. Ол құпиясөз, банк картасы, бір реттік код, пошта, телефон, " +
       "сілтеме және іздеу өрістерін ешқашан оқымайды.",
     tryLink: "Байқап көру",
     aboutLink: "Жоба туралы",
@@ -42,13 +42,13 @@ const TEXTS = {
     languages: "Язык",
     title: "Конфиденциальность",
     lead: "Shala Qazaq исправляет и подсказывает слова в смешанном казахско-русском тексте. Это " +
-      "сайт shala.alimberdi.tech и расширение для Chrome. Набранный текст нужен только для ответа " +
-      "и нигде не сохраняется.",
+      "сайт shala.alimberdi.tech и расширение для Chrome и Firefox. Набранный текст нужен только " +
+      "для ответа и нигде не сохраняется.",
     sentTitle: "Что уходит на сервер",
     sentLine: "Текущая строка до курсора, не больше 300 последних символов.",
     sentSettings: "Настройки подсказок: какие исправления включены.",
     sentNote: "Сервер считает исправления и подсказки и сразу отвечает. Расширение работает только " +
-      "на сайтах, где вы сами его включили: к остальным Chrome не даёт ему доступа. Оно никогда не читает поля паролей, банковских карт, " +
+      "на сайтах, где вы сами его включили: к остальным браузер не даёт ему доступа. Оно никогда не читает поля паролей, банковских карт, " +
       "одноразовых кодов, почты, телефона, ссылок и поиска.",
     tryLink: "Попробовать",
     aboutLink: "О проекте",
@@ -78,13 +78,13 @@ const TEXTS = {
     languages: "Language",
     title: "Privacy",
     lead: "Shala Qazaq fixes and suggests words in mixed Kazakh-Russian text. It is the site " +
-      "shala.alimberdi.tech and a Chrome extension. What you type is used only to answer and is " +
-      "never stored.",
+      "shala.alimberdi.tech and an extension for Chrome and Firefox. What you type is used only " +
+      "to answer and is never stored.",
     sentTitle: "What is sent to the server",
     sentLine: "The current line up to the cursor, at most the last 300 characters.",
     sentSettings: "The suggestion settings: which fixes are on.",
     sentNote: "The server works out the fixes and suggestions and answers at once. The extension " +
-      "works only on sites where you turned it on: Chrome gives it no access to any other site. It never reads password, card, one-time code, " +
+      "works only on sites where you turned it on: the browser gives it no access to any other site. It never reads password, card, one-time code, " +
       "email, phone, URL or search fields.",
     tryLink: "Try it",
     aboutLink: "About",
