@@ -128,7 +128,7 @@ Fix and suggest words while the user types mixed Kazakh-Russian text, on the sit
 | Permission | Why |
 |---|---|
 | `storage` | Keeps the user's settings on this computer: which sites are turned on, the pause switch, the server address. |
-| `activeTab` | Lets the popup read the current site's address, so the user can turn the extension on or off for that site. |
+| `activeTab` | Lets the popup read the current site's address, so the user can turn the extension on or off for that site, and check that Chrome lets extensions work on that page (it does not on the Chrome Web Store, for example). The check runs an empty script that reads nothing. |
 | `scripting` | Runs the extension's own script only on the sites the user turned on and allowed, including tabs that are already open. |
 | Host permission `https://shala.alimberdi.tech/*` | The extension's own server. It receives the line being typed and answers with fixes and suggestions. |
 | Optional host permissions `https://*/*`, `http://*/*` | Never granted up front. When the user turns the extension on for a site, Chrome asks for that one site only; turning it off gives the access back. Also asked for one address if the user types a different server in the popup, for example a server on their own computer. |
